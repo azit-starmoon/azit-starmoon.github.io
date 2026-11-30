@@ -69,6 +69,8 @@ class Snap {
 
 // ── 규칙 계산 ──
 const NOW = Date.now();
+// 규칙 문자열 함수 matches(정규식)를 자바스크립트에서도 쓸 수 있게 한다
+if (!String.prototype.matches) Object.defineProperty(String.prototype, 'matches', { value(re) { return re.test(String(this)); } });
 function evalRule(expr, ctx) {
   if (expr === true || expr === false) return expr;
   const names = Object.keys(ctx);
@@ -187,6 +189,17 @@ TREE.invites = { [INV]: invite('mem'), [EXP]: invite('mem', { createdAt: NOW - 9
 TREE.submissions = { [INV]: { coping: sub('coping') } };
 TREE.inviteIndex = { mem: { [INV]: sent() } };
 
+// 조하리의 창: 내담자 링크(INV)와 따로 쓰는 지인 링크 셋(열린 것, 기한 지난 것, 멈춘 것). 열린 지인 링크 1번 칸에 답이 하나 있다
+const PT = 'PeErAbCdEfGhJkMnPqRs2345';
+const PEXP = 'PeExPiReDaBcDeFgHjKm2345';
+const PCAN = 'PeCaNcElLeDaBcDeFgHj2345';
+const NEWPT = 'PeNeWaBcDeFgHjKmNpQr6789';
+const peerInv = (uid, extra = {}) => ({ uid, ownerName: '상담1', name: '내담자', min: 3, createdAt: NOW - 1000, expiresAt: NOW + 3 * 864e5, ...extra });
+const peerAns = (extra = {}) => ({ v: '1.0', answers: { jw1: ['a3', 'a5'], jw2: ['b1', 'b7'] }, ...extra });
+TREE.invites[INV].peer = PT;
+TREE.peerInvites = { [PT]: peerInv('mem'), [PEXP]: peerInv('mem', { createdAt: NOW - 5 * 864e5, expiresAt: NOW - 2 * 864e5 }), [PCAN]: peerInv('mem', { cancelledAt: NOW }) };
+TREE.peers = { [PT]: { 1: peerAns() } };
+
 // [설명, 누구, 읽기/쓰기, 자리, (쓸 값), 기대]
 const CASES = [
   ['담당자: 모든 결과 보기', 'owner', 'read', 'results', true],
@@ -293,6 +306,33 @@ const CASES = [
   ['로그인 안 함: 냈는지 보기 (낸 시각만)', 'anon', 'read', `submissions/${INV}/coping/submittedAt`, true],
   ['로그인 안 함: 들어온 답 지우기', 'anon', 'write', `submissions/${INV}/coping`, null, false],
   ['로그인 안 함: 보낸 링크 목록 보기', 'anon', 'read', 'inviteIndex/mem', false],
+
+  ['상담사: 지인 링크 만들기', 'member', 'write', `peerInvites/${NEWPT}`, peerInv('mem'), true],
+  ['상담사: 다른 계정 이름으로 지인 링크 만들기', 'member', 'write', `peerInvites/${NEWPT}`, peerInv('mem2'), false],
+  ['상담사: 최소 인원 2명인 지인 링크', 'member', 'write', `peerInvites/${NEWPT}`, peerInv('mem', { min: 2 }), false],
+  ['상담사: 지인 링크에 다른 칸 넣기', 'member', 'write', `peerInvites/${NEWPT}`, { ...peerInv('mem'), token: INV }, false],
+  ['상담사: 내 지인 링크 기한 늘리기(8일 안쪽)', 'member', 'write', `peerInvites/${PT}/expiresAt`, NOW + 6 * 864e5, true],
+  ['상담사: 내 지인 링크 기한 8일 넘게 늘리기', 'member', 'write', `peerInvites/${PT}/expiresAt`, NOW + 9 * 864e5, false],
+  ['상담사: 내 지인 링크로 들어온 답 보기', 'member', 'read', `peers/${PT}`, true],
+  ['상담사: 지인 답 모두 지우기', 'member', 'write', `peers/${PT}`, null, true],
+  ['상담사: 내담자 링크에 지인 링크·결과 공유 적기', 'member', 'write', [[`invites/${INV}/peer`, PT], [`invites/${INV}/share`, NEWTOK]], true],
+  ['관리자: 남의 지인 답 보기', 'admin', 'read', `peers/${PT}`, false],
+  ['승인 전: 지인 링크 만들기', 'pending', 'write', `peerInvites/${NEWPT}`, peerInv('req'), false],
+  ['로그인 안 함: 지인 링크 보기', 'anon', 'read', `peerInvites/${PT}`, true],
+  ['로그인 안 함: 지인 링크 목록 보기', 'anon', 'read', 'peerInvites', false],
+  ['로그인 안 함: 지인 답 내기(빈칸)', 'anon', 'write', `peers/${PT}/7`, peerAns(), true],
+  ['로그인 안 함: 이미 찬 칸에 내기', 'anon', 'write', `peers/${PT}/1`, peerAns(), false],
+  ['로그인 안 함: 13번 칸에 내기(12명까지)', 'anon', 'write', `peers/${PT}/13`, peerAns(), false],
+  ['로그인 안 함: 칸 이름을 바꿔 내기', 'anon', 'write', `peers/${PT}/07`, peerAns(), false],
+  ['로그인 안 함: 기한 지난 지인 링크로 내기', 'anon', 'write', `peers/${PEXP}/2`, peerAns(), false],
+  ['로그인 안 함: 멈춘 지인 링크로 내기', 'anon', 'write', `peers/${PCAN}/2`, peerAns(), false],
+  ['로그인 안 함: 없는 지인 링크로 내기', 'anon', 'write', `peers/${NEWPT}/2`, peerAns(), false],
+  ['로그인 안 함: 지인 답에 이름 넣기', 'anon', 'write', `peers/${PT}/8`, peerAns({ name: '엄마' }), false],
+  ['로그인 안 함: 지인 답에 시각 넣기', 'anon', 'write', `peers/${PT}/8`, peerAns({ submittedAt: NOW }), false],
+  ['로그인 안 함: 지인 답 보기', 'anon', 'read', `peers/${PT}`, false],
+  ['로그인 안 함: 지인 답 한 칸 보기', 'anon', 'read', `peers/${PT}/1`, false],
+  ['로그인 안 함: 지인 답 지우기', 'anon', 'write', `peers/${PT}/1`, null, false],
+  ['로그인 안 함: 내담자 링크에 공유 토큰 적기', 'anon', 'write', `invites/${INV}/share`, NEWTOK, false],
 ];
 
 const split = (p) => p.split('/').filter(Boolean);

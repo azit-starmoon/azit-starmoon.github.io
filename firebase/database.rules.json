@@ -120,6 +120,12 @@
         "cancelledAt": {
           ".validate": "newData.isNumber()"
         },
+        "peer": {
+          ".validate": "newData.isString() && newData.val().length >= 20 && newData.val().length <= 40"
+        },
+        "share": {
+          ".validate": "newData.isString() && newData.val().length >= 20 && newData.val().length <= 64"
+        },
         "$other": {
           ".validate": false
         }
@@ -173,6 +179,63 @@
         ".write": "auth != null && auth.uid === $uid && (root.child('members').child(auth.uid).exists() || root.child('admins').child(auth.uid).exists() || (auth.token.email === 'petter350329@gmail.com' && auth.token.email_verified === true))",
         "$token": {
           ".validate": "$token.length >= 20 && newData.hasChildren(['name', 'tests', 'createdAt', 'expiresAt'])"
+        }
+      }
+    },
+
+    "peerInvites": {
+      "$ptoken": {
+        ".read": true,
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid && (root.child('members').child(auth.uid).exists() || root.child('admins').child(auth.uid).exists() || (auth.token.email === 'petter350329@gmail.com' && auth.token.email_verified === true))) || (data.exists() && (data.child('uid').val() === auth.uid || (auth.token.email === 'petter350329@gmail.com' && auth.token.email_verified === true))))",
+        ".validate": "!newData.exists() || ($ptoken.length >= 20 && newData.hasChildren(['uid', 'ownerName', 'name', 'min', 'createdAt', 'expiresAt']) && (!data.exists() || newData.child('uid').val() === data.child('uid').val()) && newData.child('expiresAt').val() <= newData.child('createdAt').val() + 691200000)",
+        "uid": {
+          ".validate": "newData.isString()"
+        },
+        "ownerName": {
+          ".validate": "newData.isString() && newData.val().length <= 30"
+        },
+        "name": {
+          ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20"
+        },
+        "min": {
+          ".validate": "newData.isNumber() && newData.val() >= 3 && newData.val() <= 12"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber() && newData.val() <= now + 60000"
+        },
+        "expiresAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "cancelledAt": {
+          ".validate": "newData.isNumber()"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+
+    "peers": {
+      "$ptoken": {
+        ".read": "auth != null && (root.child('peerInvites').child($ptoken).child('uid').val() === auth.uid || (auth.token.email === 'petter350329@gmail.com' && auth.token.email_verified === true))",
+        ".write": "auth != null && !newData.exists() && (root.child('peerInvites').child($ptoken).child('uid').val() === auth.uid || (auth.token.email === 'petter350329@gmail.com' && auth.token.email_verified === true))",
+        "$slot": {
+          ".write": "(!data.exists() && newData.exists() && $slot.matches(/^([1-9]|1[0-2])$/) && root.child('peerInvites').child($ptoken).exists() && !root.child('peerInvites').child($ptoken).child('cancelledAt').exists() && root.child('peerInvites').child($ptoken).child('expiresAt').val() > now) || (auth != null && !newData.exists() && (root.child('peerInvites').child($ptoken).child('uid').val() === auth.uid || (auth.token.email === 'petter350329@gmail.com' && auth.token.email_verified === true)))",
+          ".validate": "!newData.exists() || newData.hasChildren(['v', 'answers'])",
+          "v": {
+            ".validate": "newData.isString() && newData.val().length <= 10"
+          },
+          "answers": {
+            "$item": {
+              ".validate": "$item.length <= 20 && ((newData.isNumber() && newData.val() >= 0 && newData.val() <= 3) || newData.hasChildren())",
+              "$i": {
+                ".validate": "$i.length <= 2 && newData.isString() && newData.val().length <= 20"
+              }
+            }
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     }
