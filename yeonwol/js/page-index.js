@@ -1,6 +1,6 @@
 // 연월명리 — 사주 보기
 import { enter, esc, EL_CLASS, openCard, stemCard, branchCard, elementCard, salCard, stageCard, pillarCard, godCard } from './common.js';
-import { compute, CITIES, EL_KO, PILLAR_KO, ganEl, zhiEl, zi, ganKo, zhiKo, ZHI_ANIMAL } from './saju.js';
+import { compute, CITIES, EL_KO, PILLAR_KO, ganEl, zhiEl, zi, ganKo, zhiKo, ZHI_ANIMAL, tenGod, mainHidden, stage } from './saju.js';
 import { STEMS, SHINSAL, ELEMENTS } from './content.js';
 
 const form = document.querySelector('[data-form]');
@@ -143,7 +143,7 @@ function render(r) {
 
   // 대운
   const dw = r.daewoon.length ? `<section class="yw-block" aria-labelledby="dw-t">
-      <div class="yw-block-head"><h2 id="dw-t">대운</h2><p>10년마다 바뀌는 큰 흐름이에요. ${r.daewoonStart ? `대운수 ${r.daewoon[0].age} (첫 대운까지 ${r.daewoonStart.years}년 ${r.daewoonStart.months}개월)` : ''}</p></div>
+      <div class="yw-block-head"><h2 id="dw-t">대운</h2><p>10년마다 바뀌는 큰 흐름이에요. ${r.daewoonStart ? `대운수 ${r.daewoonStart.su}, ${r.daewoonForward ? '순행' : '역행'}. 나이는 한국 나이예요.` : ''}</p></div>
       <div class="yw-dw" role="list">${r.daewoon.map((d) => {
         const now = r.age >= d.age && r.age < d.age + 10;
         return `<div class="yw-dw-col${now ? ' is-now' : ''}" role="listitem">
@@ -155,6 +155,24 @@ function render(r) {
           <span class="yw-dw-year">${d.year}년~</span></div>`;
       }).join('')}</div>
     </section>` : '';
+
+  // 세운: 올해 앞뒤 해의 간지 (입춘부터 그해로 봐요)
+  const thisYear = new Date().getFullYear();
+  const GZ_G = '甲乙丙丁戊己庚辛壬癸', GZ_Z = '子丑寅卯辰巳午未申酉戌亥';
+  const sewoon = Array.from({ length: 10 }, (_, i) => thisYear - 2 + i).map((yy) => {
+    const g = GZ_G[(yy - 4) % 10], z = GZ_Z[(yy - 4) % 12];
+    return { yy, g, z, gg: tenGod(r.me, g), zg: tenGod(r.me, mainHidden(z)), st: stage(r.me, z) };
+  });
+  const sw = `<section class="yw-block" aria-labelledby="sw-t">
+      <div class="yw-block-head"><h2 id="sw-t">세운</h2><p>해마다 들어오는 기운이에요. 그해 입춘부터 바뀌어요.</p></div>
+      <div class="yw-dw" role="list">${sewoon.map((x) => `<div class="yw-dw-col${x.yy === thisYear ? ' is-now' : ''}" role="listitem">
+          <span class="yw-dw-age">${x.yy}${x.yy === thisYear ? ' · 올해' : ''}</span>
+          <button type="button" class="yw-dw-god" data-god="${esc(x.gg)}">${esc(x.gg)}</button>
+          ${glyph(x.g, EL_KO[ganEl(x.g)], `data-stem="${x.g}" aria-label="${x.yy}년 천간 ${ganKo(x.g)}"`)}
+          ${glyph(x.z, EL_KO[zhiEl(x.z)], `data-branch="${x.z}" aria-label="${x.yy}년 지지 ${zhiKo(x.z)}"`)}
+          <button type="button" class="yw-dw-god" data-god="${esc(x.zg)}">${esc(x.zg)}</button>
+          <button type="button" class="yw-dw-god" data-stage="${esc(x.st)}">${esc(x.st)}</button></div>`).join('')}</div>
+    </section>`;
 
   out.innerHTML = `<div class="wrap">
     <div class="yw-who">
@@ -189,6 +207,7 @@ function render(r) {
     </section>
 
     ${dw}
+    ${sw}
 
     <div class="yw-again"><button type="button" class="btn btn--ghost" data-again>다른 사주 보기</button> <a class="btn btn--soft" href="learn.html">개념 사전</a></div>
   </div>`;

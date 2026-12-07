@@ -136,9 +136,14 @@ export function compute(input) {
   try {
     const yun = ecA.getYun(input.gender === 'f' ? 0 : 1);
     daewoonStart = { years: yun.getStartYear(), months: yun.getStartMonth(), days: yun.getStartDay() };
-    daewoon = yun.getDaYun(9).slice(1).map((dy) => {
+    // 대운수: 절기까지의 날 수 ÷ 3을 반올림(딱 반이면 내림), 가장 작아도 1. 나이는 한국 나이(태어난 해 1세)로 적는다.
+    const s0 = daewoonStart;
+    const su = Math.max(1, s0.years + (s0.months > 6 || (s0.months === 6 && s0.days > 0) ? 1 : 0));
+    daewoonStart.su = su;
+    daewoon = yun.getDaYun(9).slice(1).map((dy, i) => {
       const gz = dy.getGanZhi();
-      return { gan: gz[0], zhi: gz[1], age: dy.getStartAge(), year: dy.getStartYear(), ganGod: tenGod(me, gz[0]), zhiGod: tenGod(me, mainHidden(gz[1])) };
+      const age = su + i * 10;
+      return { gan: gz[0], zhi: gz[1], age, year: y + age - 1, ganGod: tenGod(me, gz[0]), zhiGod: tenGod(me, mainHidden(gz[1])) };
     });
   } catch (e) { console.error(e); }
 
@@ -150,6 +155,7 @@ export function compute(input) {
     localTime: known ? `${String(loc[3]).padStart(2, '0')}:${String(loc[4]).padStart(2, '0')}` : '',
     lunarText: lunarLabel(y, m, d),
     pillars, me, count, daewoon, daewoonStart, shinsal,
+    daewoonForward: daewoon.length > 0 && (gi(daewoon[0].gan) - gi(pillars.month.gan) + 10) % 10 === 1,
     age: now.getFullYear() - y + 1,
   };
 }
@@ -182,7 +188,11 @@ export function findShinsal(pillars, base = 'both') {
   const out = []; // { id, at: [pillar keys], basis }
   const add = (id, at, basis) => {
     const ex = out.find((s) => s.id === id);
-    if (ex) { at.forEach((a) => { if (!ex.at.includes(a)) ex.at.push(a); }); return; }
+    if (ex) {
+      at.forEach((a) => { if (!ex.at.includes(a)) ex.at.push(a); });
+      if (!ex.basis.includes(basis)) ex.basis += ` / ${basis}`;
+      return;
+    }
     out.push({ id, at: [...at], basis });
   };
 
@@ -192,10 +202,11 @@ export function findShinsal(pillars, base = 'both') {
     const g = SAMHAP(pillars[b].zhi);
     const basis = `${PILLAR_KO[b].replace('주', '지')} ${zhiKo(pillars[b].zhi)}(${pillars[b].zhi}) 기준`;
     for (const p of list) {
+      // 화개는 기준 지지 자신(辰戌丑未)도 센다. 도화·역마는 자기 자신이 될 수 없다.
+      if (p.zhi === HWAGAE[g]) add('hwagae', [p.key], basis);
       if (p.key === b) continue;
       if (p.zhi === DOHWA[g]) add('dohwa', [p.key], basis);
       if (p.zhi === YEOKMA[g]) add('yeokma', [p.key], basis);
-      if (p.zhi === HWAGAE[g]) add('hwagae', [p.key], basis);
     }
   }
   for (const p of list) {
@@ -204,17 +215,20 @@ export function findShinsal(pillars, base = 'both') {
     if (YANGIN[me] === p.zhi) add('yangin', [p.key], `일간 ${ganKo(me)}(${me}) 기준`);
     if (BAEKHO.includes(p.gan + p.zhi)) add('baekho', [p.key], '기둥의 간지로 봄');
   }
-  if (GOEGANG.includes(me + pillars.day.zhi)) add('goegang', ['day'], '일주로 봄');
+  for (const p of list) if (GOEGANG.includes(p.gan + p.zhi)) add('goegang', [p.key], '기둥의 간지로 봄');
   for (let i = 0; i < list.length; i++) {
     for (let j = i + 1; j < list.length; j++) {
       if (isPair(WONJIN, list[i].zhi, list[j].zhi)) add('wonjin', [list[i].key, list[j].key], '두 지지의 짝으로 봄');
       if (isPair(GWIMUN, list[i].zhi, list[j].zhi)) add('gwimun', [list[i].key, list[j].key], '두 지지의 짝으로 봄');
     }
   }
-  // 공망: 일주가 속한 순(旬)에서 빠진 두 지지
-  const kong = gongmang(me, pillars.day.zhi);
-  for (const p of list) {
-    if (p.key !== 'day' && kong.includes(p.zhi)) add('gongmang', [p.key], `일주 ${ganKo(me)}${zhiKo(pillars.day.zhi)} 기준 공망 ${kong.map(zhiKo).join('·')}`);
+  // 공망: 일주(그리고 연주)가 속한 순(旬)에서 빠진 두 지지
+  for (const b of ['day', 'year']) {
+    const bp = pillars[b];
+    const kong = gongmang(bp.gan, bp.zhi);
+    for (const p of list) {
+      if (p.key !== b && kong.includes(p.zhi)) add('gongmang', [p.key], `${PILLAR_KO[b]} 기준 ${kong.map(zhiKo).join('·')}`);
+    }
   }
   const order = ['cheoneul', 'munchang', 'dohwa', 'yeokma', 'hwagae', 'yangin', 'baekho', 'goegang', 'wonjin', 'gwimun', 'gongmang'];
   return out.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
