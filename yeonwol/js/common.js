@@ -2,7 +2,7 @@
 // 로그인·승인·검사 코드 잠금은 AZIT : Star&Moon 것을 그대로 쓴다.
 import { ready, accessStatus, onUser, signOut, isDemo, myRole, ROLE_NAME } from '../../assets/js/backend.js';
 import { requireUnlock, relockAll, reveal } from '../../assets/js/lock.js';
-import { STEMS, BRANCHES, ELEMENTS, TEN_GOD_INFO, STAGE_INFO, SHINSAL, PILLAR_INFO } from './content.js';
+import { STEMS, BRANCHES, ELEMENTS, TEN_GOD_INFO, STAGE_INFO, SHINSAL, PILLAR_INFO, TWELVE_INFO } from './content.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const EL_CLASS = { 목: 'el-wood', 화: 'el-fire', 토: 'el-earth', 금: 'el-metal', 수: 'el-water' };
@@ -100,15 +100,21 @@ function ensureSheet() {
       <button type="button" class="yw-sheet-x" data-close aria-label="닫기">×</button>
       <div data-body></div>
     </div>`;
-  sheet.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) closeCard(); });
+  sheet.addEventListener('click', (e) => {
+    if (e.target.closest('[data-close]')) { closeCard(); return; }
+    const b = e.target.closest('button');
+    if (b && b.dataset.sal) openCard(salCard(b.dataset.sal), true);
+    else if (b && b.dataset.twelve) openCard(twelveCard(b.dataset.twelve), true);
+  });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCard(); });
   document.body.appendChild(sheet);
   return sheet;
 }
 let lastFocus = null;
-export function openCard(html) {
+export function openCard(html, inner = false) {
   const s = ensureSheet();
-  lastFocus = document.activeElement;
+  if (!inner) lastFocus = document.activeElement;
+  s.querySelector('.yw-sheet-card').scrollTop = 0;
   s.querySelector('[data-body]').innerHTML = html;
   s.hidden = false;
   document.documentElement.classList.add('yw-sheet-open');
@@ -125,25 +131,52 @@ export function closeCard() {
 
 const facts = (rows) => `<dl class="yw-facts">${rows.filter((r) => r[1]).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>`;
 
-export function stemCard(g, god) {
+const josa = (w) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return c >= 0 && c % 28 ? '이' : '가'; };
+
+// 자리(기둥) 이야기: 어느 기둥의 천간/지지인지
+function placeBlock(key, part, god) {
+  if (!key) return '';
+  const p = PILLAR_INFO[key];
+  const t = god && TEN_GOD_INFO[god];
+  const where = `${p.name} ${part}`;
+  const line = t
+    ? `${p.people}의 자리이자 ${p.age}를 보여 주는 곳에 <strong>${esc(god)}</strong>${josa(god)} 있어요. 이 시기와 관계에서 ${esc(t.key.replace(/ · /g, ', '))}의 모습이 두드러지기 쉬워요.`
+    : `${esc(p.body)}`;
+  return `<div class="yw-card-place"><p class="yw-card-kicker">이 자리에서는 · ${esc(where)}</p><p>${line}</p></div>`;
+}
+
+function salChips(list) {
+  if (!list || !list.length) return '';
+  return `<div class="yw-card-sub"><p class="yw-card-kicker">이 기둥의 신살</p><div class="yw-chip-row">${list.map((x) => `<button type="button" class="yw-sal-chip is-${SHINSAL[x.id].tone}" data-sal="${x.id}">${esc(SHINSAL[x.id].name)}</button>`).join('')}</div></div>`;
+}
+
+// ctx: { key, pillar, sals }
+export function stemCard(g, god, ctx = {}) {
   const s = STEMS[g];
-  return `<p class="yw-card-kicker">천간 · ${s.yang ? '양' : '음'}의 ${s.el}</p>
+  const e = ELEMENTS[s.el];
+  return `<p class="yw-card-kicker">천간 · ${s.yang ? '양' : '음'}의 ${s.el}${ctx.key ? ` · ${esc(PILLAR_INFO[ctx.key].name)}` : ''}</p>
     <h2 id="yw-sheet-title" class="yw-card-title"><span class="yw-glyph-big ${EL_CLASS[s.el]}">${g}</span>${s.ko} · ${esc(s.image)}</h2>
     <p class="yw-card-key">${esc(s.key)}</p>
     <p>${esc(s.body)}</p>
-    ${god && god !== '일간' ? godBlock(god) : ''}
-    ${god === '일간' ? '<p class="yw-note">이 글자가 일간, 곧 사주의 주인인 \'나\'예요. 나머지 글자의 십신은 모두 이 글자를 기준으로 정해져요.</p>' : ''}`;
+    ${facts([['오행', `${s.el}(${e.han}) · ${e.short}`], ['음양', s.yang ? '양: 드러나고 뻗는 쪽' : '음: 모으고 다듬는 쪽'], ['계절', e.season]])}
+    ${god === '일간' ? '<p class="yw-note">이 글자가 일간, 곧 사주의 주인인 \'나\'예요. 나머지 글자의 십신은 모두 이 글자를 기준으로 정해져요.</p>' : placeBlock(ctx.key, '천간', god)}
+    ${god && god !== '일간' ? godBlock(god) : ''}`;
 }
 
-export function branchCard(z, p) {
+export function branchCard(z, p, ctx = {}) {
   const b = BRANCHES[z];
-  return `<p class="yw-card-kicker">지지 · ${b.el} · ${esc(b.animal)}</p>
+  const tw = p && p.twelve ? `<div class="yw-card-sub"><p class="yw-card-kicker">12신살</p>
+      ${[['연지 기준', p.twelve.year], ['일지 기준', p.twelve.day]].map(([k, n]) => `<p><button type="button" class="yw-link" data-twelve="${esc(n)}">${esc(n)}</button> <small>${k}</small> · ${esc(TWELVE_INFO[n].now)}</p>`).join('')}</div>` : '';
+  return `<p class="yw-card-kicker">지지 · ${b.el} · ${esc(b.animal)}${ctx.key ? ` · ${esc(PILLAR_INFO[ctx.key].name)}` : ''}</p>
     <h2 id="yw-sheet-title" class="yw-card-title"><span class="yw-glyph-big ${EL_CLASS[b.el]}">${z}</span>${b.ko} · ${esc(b.animal)}</h2>
     <p class="yw-card-key">${esc(b.key)}</p>
     <p>${esc(b.body)}</p>
     ${facts([['계절(달)', b.month], ['시간', b.time], ['지장간', p ? p.hidden.map((h) => `${h.gan}(${STEMS[h.gan].ko}, ${h.god})`).join(' · ') : ''], ['12운성', p ? p.stage : '']])}
+    ${p ? placeBlock(ctx.key, '지지', p.zhiGod) : ''}
     ${p ? godBlock(p.zhiGod, '지지 속 정기(본기)로 본 십신') : ''}
-    ${p ? `<p class="yw-note"><strong>${esc(p.stage)}</strong> · ${esc(STAGE_INFO[p.stage])}</p>` : ''}`;
+    ${p ? `<p class="yw-note"><strong>12운성 ${esc(p.stage)}</strong> · ${esc(STAGE_INFO[p.stage])}</p>` : ''}
+    ${tw}
+    ${salChips(ctx.sals)}`;
 }
 
 function godBlock(god, label = '십신') {
@@ -151,7 +184,8 @@ function godBlock(god, label = '십신') {
   return `<div class="yw-card-sub"><p class="yw-card-kicker">${esc(label)}</p>
     <h3>${esc(god)} <small>${esc(t.group)}</small></h3>
     <p class="yw-card-key">${esc(t.key)}</p><p>${esc(t.body)}</p>
-    ${facts([['관계', t.rel], ['사람', t.people]])}</div>`;
+    ${facts([['관계', t.rel], ['사람', t.people]])}
+    ${t.good ? `<p class="yw-note"><strong>강점</strong> ${esc(t.good)}</p><p class="yw-note"><strong>살필 점</strong> ${esc(t.care)}</p>` : ''}</div>`;
 }
 
 export function godCard(god) {
@@ -159,7 +193,18 @@ export function godCard(god) {
   return `<p class="yw-card-kicker">십신 · ${esc(t.group)}</p>
     <h2 id="yw-sheet-title" class="yw-card-title">${esc(god)}</h2>
     <p class="yw-card-key">${esc(t.key)}</p><p>${esc(t.body)}</p>
-    ${facts([['관계', t.rel], ['사람', t.people]])}`;
+    ${facts([['관계', t.rel], ['사람', t.people]])}
+    ${t.good ? `<p class="yw-note"><strong>강점</strong> ${esc(t.good)}</p><p class="yw-note"><strong>살필 점</strong> ${esc(t.care)}</p>` : ''}`;
+}
+
+export function twelveCard(name, where = '') {
+  const t = TWELVE_INFO[name];
+  return `<p class="yw-card-kicker">12신살</p>
+    <h2 id="yw-sheet-title" class="yw-card-title">${esc(name)} <small>${esc(t.han)}</small></h2>
+    ${where ? `<p class="yw-sal-where">${esc(where)}</p>` : ''}
+    <div class="yw-sal-old"><p class="yw-card-kicker">전통 풀이</p><p>${esc(t.old)}</p></div>
+    <div class="yw-sal-now"><p class="yw-card-kicker">성향으로 읽기</p><p>${esc(t.now)}</p></div>
+    <p class="yw-note"><strong>찾는 법</strong> 연지(또는 일지)가 속한 삼합(申子辰·寅午戌·巳酉丑·亥卯未)을 기준으로, 겁살부터 재살·천살·지살·년살·월살·망신살·장성살·반안살·역마살·육해살·화개살 순서로 열두 지지에 이름을 붙여요.</p>`;
 }
 
 export function elementCard(name) {

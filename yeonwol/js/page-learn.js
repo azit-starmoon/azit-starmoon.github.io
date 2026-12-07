@@ -1,6 +1,7 @@
 // 연월명리 — 개념 사전
-import { enter, esc, EL_CLASS, openCard, stemCard, branchCard, elementCard, godCard, salCard, stageCard, pillarCard } from './common.js';
-import { STEMS, BRANCHES, ELEMENTS, TEN_GOD_INFO, STAGE_INFO, SHINSAL, PILLAR_INFO } from './content.js';
+import { enter, esc, EL_CLASS, openCard, stemCard, branchCard, elementCard, godCard, salCard, stageCard, pillarCard, twelveCard } from './common.js';
+import { STEMS, BRANCHES, ELEMENTS, TEN_GOD_INFO, STAGE_INFO, SHINSAL, PILLAR_INFO, TWELVE_INFO } from './content.js';
+import { SAL_ORDER } from './saju.js';
 
 const TABS = [
   { id: 'el', name: '오행' },
@@ -8,6 +9,7 @@ const TABS = [
   { id: 'branch', name: '지지' },
   { id: 'god', name: '십신' },
   { id: 'sal', name: '신살' },
+  { id: 'twelve', name: '12신살' },
   { id: 'stage', name: '12운성' },
   { id: 'pillar', name: '네 기둥' },
 ];
@@ -29,7 +31,9 @@ const PANELS = {
   god: () => `<p class="yw-panel-lead">일간(나)과 다른 글자의 관계를 열 가지로 나눈 거예요. 같은 오행이면 비겁, 내가 낳으면 식상, 내가 누르면 재성, 나를 누르면 관성, 나를 낳으면 인성이고, 음양이 같은지에 따라 둘씩 나뉘어요.</p>
     <div class="yw-grid">${Object.entries(TEN_GOD_INFO).map(([k, t]) => tile(`data-god="${k}"`, k.slice(0, 1), `${k} <small>${t.group}</small>`, esc(t.key))).join('')}</div>`,
   sal: () => `<p class="yw-panel-lead">특정 글자의 조합에 붙이는 별칭이에요. 학파마다 기준이 조금씩 달라서, 연월명리는 어떤 기준으로 찾았는지 함께 적어요. 전통 풀이는 직설적으로 그대로 적고, 성향으로 읽는 풀이를 나란히 뒀어요.</p>
-    <div class="yw-grid">${Object.entries(SHINSAL).map(([id, s]) => tile(`data-sal="${id}"`, s.han.slice(0, 2), `${s.name}`, s.tone === 'good' ? '길신' : s.tone === 'hard' ? '흉살' : '길흉이 함께', `is-${s.tone}`)).join('')}</div>`,
+    <div class="yw-grid">${SAL_ORDER.map((id) => [id, SHINSAL[id]]).map(([id, s]) => tile(`data-sal="${id}"`, s.han.slice(0, 2), `${s.name}`, s.tone === 'good' ? '길신' : s.tone === 'hard' ? '흉살' : '길흉이 함께', `is-${s.tone}`)).join('')}</div>`,
+  twelve: () => `<p class="yw-panel-lead">연지(또는 일지)가 속한 삼합을 기준으로 열두 지지에 차례로 붙이는 이름이에요. 겁살에서 시작해 화개살로 끝나요. 년살은 도화, 역마살·화개살은 신살의 역마·화개와 같아요.</p>
+    <div class="yw-grid">${Object.entries(TWELVE_INFO).map(([k, t], i) => tile(`data-twelve="${k}"`, String(i + 1), `${k} <small>${esc(t.han)}</small>`, esc(t.now.split('.')[0]))).join('')}</div>`,
   stage: () => `<p class="yw-panel-lead">일간이 각 지지에서 얼마나 힘을 받는지를 사람의 한살이에 빗대어 열둘로 나눈 거예요.</p>
     <div class="yw-grid">${Object.keys(STAGE_INFO).map((k, i) => tile(`data-stage="${k}"`, String(i + 1), k, esc(STAGE_INFO[k].split('.')[0]))).join('')}</div>`,
   pillar: () => `<p class="yw-panel-lead">사주(四柱)는 네 기둥이라는 뜻이에요. 태어난 해·달·날·시를 각각 천간 하나와 지지 하나로 적어 모두 여덟 글자(팔자)가 돼요.</p>
@@ -87,6 +91,7 @@ panel.addEventListener('click', (e) => {
   else if (b.dataset.god) openCard(godCard(b.dataset.god));
   else if (b.dataset.sal) openCard(salCard(b.dataset.sal));
   else if (b.dataset.stage) openCard(stageCard(b.dataset.stage));
+  else if (b.dataset.twelve) openCard(twelveCard(b.dataset.twelve));
   else if (b.dataset.pillar) openCard(pillarCard(b.dataset.pillar));
 });
 

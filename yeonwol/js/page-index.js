@@ -1,5 +1,5 @@
 // 연월명리 — 사주 보기
-import { enter, esc, EL_CLASS, openCard, stemCard, branchCard, elementCard, salCard, stageCard, pillarCard, godCard } from './common.js';
+import { enter, esc, EL_CLASS, openCard, stemCard, branchCard, elementCard, salCard, stageCard, pillarCard, godCard, twelveCard } from './common.js';
 import { compute, CITIES, EL_KO, PILLAR_KO, ganEl, zhiEl, zi, ganKo, zhiKo, ZHI_ANIMAL, tenGod, mainHidden, stage } from './saju.js';
 import { STEMS, SHINSAL, ELEMENTS } from './content.js';
 
@@ -94,24 +94,24 @@ function render(r) {
     ? `${inp.time} 출생${inp.trueSolar ? ` · ${esc(inp.city)} 경도 보정 후 ${r.localTime}` : ''}${offsetNote ? ` · ${offsetNote}` : ''}`
     : '태어난 시각을 몰라서 시주 없이 여섯 글자로 봤어요.';
 
-  // 원국표
-  const col = (k) => {
+  // 원국표: 행 단위로 그려서 네 기둥의 칸 높이가 늘 같게 한다
+  const cells = (label, fn, cls = '') => `<div class="yw-cell yw-cell--label ${cls}">${label}</div>${ORDER.map((k) => {
     const x = p[k];
-    if (!x) {
-      return `<div class="yw-col is-empty"><button type="button" class="yw-col-head" data-pillar="${k}">${PILLAR_KO[k]}</button><div class="yw-god">&nbsp;</div><div class="yw-glyph yw-glyph--empty">?</div><div class="yw-glyph yw-glyph--empty">?</div><div class="yw-god">&nbsp;</div><div class="yw-hidden">시각 모름</div><div class="yw-stage">&nbsp;</div><div class="yw-sals"></div></div>`;
-    }
-    const sals = r.shinsal.filter((s) => s.at.includes(k));
-    return `<div class="yw-col${k === 'day' ? ' is-me' : ''}">
-      <button type="button" class="yw-col-head" data-pillar="${k}">${PILLAR_KO[k]}</button>
-      <button type="button" class="yw-god" data-god="${esc(x.ganGod)}" ${x.ganGod === '일간' ? 'disabled' : ''}>${esc(x.ganGod === '일간' ? '나 (일간)' : x.ganGod)}</button>
-      ${glyph(x.gan, EL_KO[ganEl(x.gan)], `data-stem="${x.gan}" data-p="${k}" aria-label="${PILLAR_KO[k]} 천간 ${ganKo(x.gan)}"`)}
-      ${glyph(x.zhi, EL_KO[zhiEl(x.zhi)], `data-branch="${x.zhi}" data-p="${k}" aria-label="${PILLAR_KO[k]} 지지 ${zhiKo(x.zhi)}"`)}
-      <button type="button" class="yw-god" data-god="${esc(x.zhiGod)}">${esc(x.zhiGod)}</button>
-      <div class="yw-hidden" title="지장간">${x.hidden.map((h) => `<span class="${EL_CLASS[EL_KO[ganEl(h.gan)]]}">${h.gan}</span>`).join('')}</div>
-      <button type="button" class="yw-stage" data-stage="${esc(x.stage)}">${esc(x.stage)}</button>
-      <div class="yw-sals">${sals.map((s) => `<button type="button" class="yw-sal-chip is-${SHINSAL[s.id].tone}" data-sal="${s.id}">${esc(SHINSAL[s.id].name)}</button>`).join('')}</div>
-    </div>`;
-  };
+    const me = k === 'day' ? ' is-me' : '';
+    return `<div class="yw-cell ${cls}${me}${x ? '' : ' is-empty'}">${x ? fn(x, k) : (cls === 'yw-r-glyph' ? '<div class="yw-glyph yw-glyph--empty">?</div>' : '')}</div>`;
+  }).join('')}`;
+  const salsOf = (k) => r.shinsal.filter((s) => s.at.includes(k));
+  const chartRows = [
+    `<div class="yw-cell yw-cell--label yw-r-head"></div>${ORDER.map((k) => `<div class="yw-cell yw-r-head${k === 'day' ? ' is-me is-top' : ''}"><button type="button" class="yw-col-head" data-pillar="${k}">${PILLAR_KO[k]}</button></div>`).join('')}`,
+    cells('십신', (x) => `<button type="button" class="yw-god" data-god="${esc(x.ganGod)}" ${x.ganGod === '일간' ? 'disabled' : ''}>${esc(x.ganGod === '일간' ? '나 (일간)' : x.ganGod)}</button>`),
+    cells('천간', (x, k) => glyph(x.gan, EL_KO[ganEl(x.gan)], `data-stem="${x.gan}" data-p="${k}" aria-label="${PILLAR_KO[k]} 천간 ${ganKo(x.gan)}"`), 'yw-r-glyph'),
+    cells('지지', (x, k) => glyph(x.zhi, EL_KO[zhiEl(x.zhi)], `data-branch="${x.zhi}" data-p="${k}" aria-label="${PILLAR_KO[k]} 지지 ${zhiKo(x.zhi)}"`), 'yw-r-glyph'),
+    cells('십신', (x) => `<button type="button" class="yw-god" data-god="${esc(x.zhiGod)}">${esc(x.zhiGod)}</button>`),
+    cells('지장간', (x) => `<div class="yw-hidden">${x.hidden.map((h) => `<span class="${EL_CLASS[EL_KO[ganEl(h.gan)]]}">${h.gan}</span>`).join('')}</div>`),
+    cells('12운성', (x) => `<button type="button" class="yw-stage" data-stage="${esc(x.stage)}">${esc(x.stage)}</button>`),
+    cells('12신살', (x, k) => `<div class="yw-twelve"><button type="button" data-twelve="${esc(x.twelve.year)}" data-tw-where="${PILLAR_KO[k]} · 연지 기준">${esc(x.twelve.year)}</button><button type="button" data-twelve="${esc(x.twelve.day)}" data-tw-where="${PILLAR_KO[k]} · 일지 기준">${esc(x.twelve.day)}</button></div>`),
+    cells('신살', (x, k) => `<div class="yw-sals">${salsOf(k).map((s) => `<button type="button" class="yw-sal-chip is-${SHINSAL[s.id].tone}" data-sal="${s.id}">${esc(SHINSAL[s.id].name)}</button>`).join('')}</div>`, 'yw-r-sal is-bottom'),
+  ].join('');
 
   // 오행 분포
   const total = r.count.reduce((a, b) => a + b, 0);
@@ -139,7 +139,7 @@ function render(r) {
         <span class="yw-sal-at">${s.at.map((a) => PILLAR_KO[a]).join(' · ')} · ${esc(s.basis)}</span>
         <span class="yw-sal-old-line">${esc(info.old)}</span></button></li>`;
     }).join('')
-    : '<li class="yw-empty">이 원국에는 1단계에서 보는 11가지 신살이 붙지 않았어요.</li>';
+    : '<li class="yw-empty">이 원국에는 연월명리가 보는 신살이 붙지 않았어요.</li>';
 
   // 대운
   const dw = r.daewoon.length ? `<section class="yw-block" aria-labelledby="dw-t">
@@ -181,11 +181,8 @@ function render(r) {
       <p class="yw-who-line">${esc(timeLine)}</p>
     </div>
 
-    <div class="yw-chart" role="group" aria-label="사주 원국표">
-      <div class="yw-col yw-col--labels" aria-hidden="true"><span>&nbsp;</span><span>십신</span><span>천간</span><span>지지</span><span>십신</span><span>지장간</span><span>12운성</span><span>신살</span></div>
-      ${ORDER.map(col).join('')}
-    </div>
-    <p class="yw-tip">글자, 십신, 12운성, 신살을 누르면 설명이 열려요.</p>
+    <div class="yw-chart" role="group" aria-label="사주 원국표">${chartRows}</div>
+    <p class="yw-tip">글자, 십신, 12운성, 신살을 누르면 설명이 열려요. 12신살은 위가 연지 기준, 아래가 일지 기준이에요.</p>
 
     <section class="yw-block" aria-labelledby="me-t">
       <div class="yw-block-head"><h2 id="me-t">나 · 일간 ${r.me} ${me.ko}</h2><p>사주의 주인인 일간은 ${me.yang ? '양' : '음'}의 ${me.el}, ${esc(me.image)}예요.</p></div>
@@ -218,14 +215,17 @@ out.addEventListener('click', (e) => {
   if (!b || !current) return;
   if (b.dataset.again != null) { window.scrollTo({ top: 0, behavior: 'smooth' }); form.birth.focus(); return; }
   if (b.dataset.stem) {
-    const p = b.dataset.p ? current.pillars[b.dataset.p] : null;
-    return openCard(stemCard(b.dataset.stem, p ? p.ganGod : null));
+    const k = b.dataset.p;
+    const p = k ? current.pillars[k] : null;
+    return openCard(stemCard(b.dataset.stem, p ? p.ganGod : null, { key: k }));
   }
   if (b.dataset.branch) {
-    const p = b.dataset.p ? current.pillars[b.dataset.p] : null;
-    return openCard(branchCard(b.dataset.branch, p));
+    const k = b.dataset.p;
+    const p = k ? current.pillars[k] : null;
+    return openCard(branchCard(b.dataset.branch, p, { key: k, sals: k ? current.shinsal.filter((s) => s.at.includes(k)) : [] }));
   }
   if (b.dataset.god) return openCard(godCard(b.dataset.god));
+  if (b.dataset.twelve) return openCard(twelveCard(b.dataset.twelve, b.dataset.twWhere || ''));
   if (b.dataset.stage) return openCard(stageCard(b.dataset.stage));
   if (b.dataset.el) return openCard(elementCard(b.dataset.el));
   if (b.dataset.pillar) return openCard(pillarCard(b.dataset.pillar));

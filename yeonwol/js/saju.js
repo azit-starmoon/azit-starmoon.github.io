@@ -121,6 +121,10 @@ export function compute(input) {
     p.hidden = hiddenOf(p.zhi).map((g) => ({ gan: g, god: tenGod(me, g) }));
     p.stage = stage(me, p.zhi);
   }
+  for (const p of Object.values(pillars)) {
+    if (!p) continue;
+    p.twelve = { year: twelveSal(pillars.year.zhi, p.zhi), day: twelveSal(pillars.day.zhi, p.zhi) };
+  }
 
   // 오행 개수 (천간 + 지지 본래 오행)
   const count = [0, 0, 0, 0, 0];
@@ -180,6 +184,34 @@ const WONJIN = ['子未', '丑午', '寅酉', '卯申', '辰亥', '巳戌'];
 const GWIMUN = ['子酉', '丑午', '寅未', '卯申', '辰亥', '巳戌'];
 const isPair = (list, a, b) => list.some((p) => (p[0] === a && p[1] === b) || (p[0] === b && p[1] === a));
 
+
+const GEONROK = { 甲: '寅', 乙: '卯', 丙: '巳', 丁: '午', 戊: '巳', 己: '午', 庚: '申', 辛: '酉', 壬: '亥', 癸: '子' };
+const AMROK = { 甲: '亥', 乙: '戌', 丙: '申', 丁: '未', 戊: '申', 己: '未', 庚: '巳', 辛: '辰', 壬: '寅', 癸: '丑' };
+const HYEOPROK = { 甲: '丑卯', 乙: '寅辰', 丙: '辰午', 丁: '巳未', 戊: '辰午', 己: '巳未', 庚: '未酉', 辛: '申戌', 壬: '戌子', 癸: '亥丑' };
+const GEUMYEO = { 甲: '辰', 乙: '巳', 丙: '未', 丁: '申', 戊: '未', 己: '申', 庚: '戌', 辛: '亥', 壬: '丑', 癸: '寅' };
+const TAEGUK = { 甲: '子午', 乙: '子午', 丙: '卯酉', 丁: '卯酉', 戊: '辰戌丑未', 己: '辰戌丑未', 庚: '寅亥', 辛: '寅亥', 壬: '巳申', 癸: '巳申' };
+const CHEONBOK = { 甲: '酉', 乙: '申', 丙: '子', 丁: '亥', 戊: '卯', 己: '寅', 庚: '午', 辛: '巳', 壬: '午', 癸: '巳' };
+const BOKSUNG = { 甲: '寅', 乙: '丑', 丙: '子', 丁: '酉', 戊: '申', 己: '未', 庚: '午', 辛: '巳', 壬: '辰', 癸: '卯' };
+const CHEONJU = { 甲: '巳', 乙: '午', 丙: '巳', 丁: '午', 戊: '申', 己: '酉', 庚: '亥', 辛: '子', 壬: '寅', 癸: '卯' };
+const HAKDANG = { 甲: '亥', 乙: '午', 丙: '寅', 丁: '酉', 戊: '寅', 己: '酉', 庚: '巳', 辛: '子', 壬: '申', 癸: '卯' };
+const MUNGOK = { 甲: '亥', 乙: '子', 丙: '寅', 丁: '卯', 戊: '寅', 己: '卯', 庚: '巳', 辛: '午', 壬: '申', 癸: '酉' };
+const GWANGWI = { 甲: '巳', 乙: '巳', 丙: '申', 丁: '申', 戊: '亥', 己: '亥', 庚: '寅', 辛: '寅', 壬: '申', 癸: '申' };
+const HONGYEOM = { 甲: '午申', 乙: '午申', 丙: '寅', 丁: '未', 戊: '辰', 己: '辰', 庚: '戌', 辛: '酉', 壬: '子', 癸: '申' };
+const BIIN = { 甲: '酉', 乙: '戌', 丙: '子', 丁: '丑', 戊: '子', 己: '丑', 庚: '卯', 辛: '辰', 壬: '午', 癸: '未' };
+const GORAN = ['甲寅', '乙巳', '丁巳', '戊申', '辛亥'];
+const CHEONDEOK = { 寅: '丁', 卯: '申', 辰: '壬', 巳: '辛', 午: '亥', 未: '甲', 申: '癸', 酉: '寅', 戌: '丙', 亥: '乙', 子: '巳', 丑: '庚' };
+const WOLDEOK = ['壬', '丙', '庚', '甲']; // 申子辰, 寅午戌, 巳酉丑, 亥卯未
+export const SAL_ORDER = ['cheoneul', 'cheondeok', 'woldeok', 'taeguk', 'cheonbok', 'boksung', 'cheonju', 'munchang', 'mungok', 'hakdang', 'gwangwi',
+  'geonrok', 'amrok', 'hyeoprok', 'geumyeo', 'dohwa', 'hongyeom', 'yeokma', 'hwagae', 'yangin', 'biin', 'baekho', 'goegang', 'hyeonchim', 'goran', 'wonjin', 'gwimun', 'gongmang'];
+
+// 12신살: 기준 지지(연지·일지)의 삼합에서 겁살부터 한 칸씩
+export const TWELVE = ['겁살', '재살', '천살', '지살', '년살', '월살', '망신살', '장성살', '반안살', '역마살', '육해살', '화개살'];
+const TWELVE_START = ['巳', '亥', '寅', '申']; // 申子辰, 寅午戌, 巳酉丑, 亥卯未의 겁살
+export function twelveSal(baseZhi, z) {
+  const start = zi(TWELVE_START[SAMHAP(baseZhi)]);
+  return TWELVE[(zi(z) - start + 12) % 12];
+}
+
 export const PILLAR_KO = { year: '연주', month: '월주', day: '일주', hour: '시주' };
 
 export function findShinsal(pillars, base = 'both') {
@@ -230,7 +262,36 @@ export function findShinsal(pillars, base = 'both') {
       if (p.key !== b && kong.includes(p.zhi)) add('gongmang', [p.key], `${PILLAR_KO[b]} 기준 ${kong.map(zhiKo).join('·')}`);
     }
   }
-  const order = ['cheoneul', 'munchang', 'dohwa', 'yeokma', 'hwagae', 'yangin', 'baekho', 'goegang', 'wonjin', 'gwimun', 'gongmang'];
+  // ── 일간 기준 귀인·록 ──
+  const byDay = (id, table) => {
+    const t = table[me];
+    if (!t) return;
+    for (const p of list) if (t.includes(p.zhi)) add(id, [p.key], `일간 ${ganKo(me)}(${me}) 기준`);
+  };
+  byDay('geonrok', GEONROK);
+  byDay('amrok', AMROK);
+  byDay('hyeoprok', HYEOPROK);
+  byDay('geumyeo', GEUMYEO);
+  byDay('taeguk', TAEGUK);
+  byDay('cheonbok', CHEONBOK);
+  byDay('boksung', BOKSUNG);
+  byDay('cheonju', CHEONJU);
+  byDay('hakdang', HAKDANG);
+  byDay('mungok', MUNGOK);
+  byDay('gwangwi', GWANGWI);
+  byDay('hongyeom', HONGYEOM);
+  byDay('biin', BIIN);
+  // 글자 모양 (현침: 甲·辛·卯·午·申)
+  for (const p of list) {
+    if ('甲辛'.includes(p.gan) || '卯午申'.includes(p.zhi)) add('hyeonchim', [p.key], '뾰족한 글자(甲·辛·卯·午·申)로 봄');
+    if (GORAN.includes(p.gan + p.zhi)) add('goran', [p.key], '기둥의 간지로 봄');
+  }
+  // 월지 기준 천덕·월덕 (천간 또는 지지에 그 글자가 있으면)
+  const mz = pillars.month.zhi;
+  for (const [id, ch] of [['cheondeok', CHEONDEOK[mz]], ['woldeok', WOLDEOK[SAMHAP(mz)]]]) {
+    for (const p of list) if (p.gan === ch || p.zhi === ch) add(id, [p.key], `월지 ${zhiKo(mz)}(${mz}) 기준 ${ch}`);
+  }
+  const order = SAL_ORDER;
   return out.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
 }
 
