@@ -370,21 +370,29 @@ async def run(args):
                 await unlock('test')
                 await pg.goto(base + 'send.html?t=johari')
                 await pg.wait_for_selector('#sf-name', timeout=10000)
+                await pg.check('[data-pick][value="rumination"]')
+                await pg.check('[data-pick][value="johari"]')
+                only = await pg.eval_on_selector_all('[data-pick]:checked', 'els => els.map((e) => e.value)')
+                ok('조하리의 창: 따로만 보내기', only == ['johari'], str(only))
                 await pg.fill('#sf-name', '조하리점검')
                 await pg.fill('#sf-birth', '19900101')
                 await pg.click('[data-make]')
                 link = peer = msg = ''
+                peer_row = 0
                 try:
-                    await pg.wait_for_selector('#sh-peer', timeout=6000)
+                    await pg.wait_for_selector('#sh-url', timeout=6000)
                     link = await pg.input_value('#sh-url')
-                    peer = await pg.input_value('#sh-peer')
                     msg = await pg.input_value('#sh-msg')
+                    st0 = await pg.evaluate(db_js)
+                    pt = ((st0['db'].get('invites') or {}).get(link.split('k=')[-1]) or {}).get('peer', '')
+                    peer = (base + f'peer.html?p={pt}') if pt else ''
+                    peer_row = await pg.locator('#sh-peer').count()
                     await shot('johari-share')
                     await pg.locator('.modal-actions [data-i="0"]').scroll_into_view_if_needed()
                     await pg.click('.modal-actions [data-i="0"]')
                 except Exception as e:
                     msg = f'보내기 창: {str(e)[:60]}'
-                ok('조하리의 창: 링크 만들기', 'take.html?k=' in link and 'peer.html?p=' in peer and '지인 응답은' in msg, f"링크 {'있음' if link else '없음'}, 지인 링크 {'있음' if peer else '없음'}, 안내문 끝 '{' '.join(msg.split())[-70:]}'")
+                ok('조하리의 창: 링크 만들기', 'take.html?k=' in link and 'peer.html?p=' in peer and '조하리의 창 안내' in msg and '진행 순서' in msg and not peer_row, f"링크 {'있음' if link else '없음'}, 지인 링크 {'있음' if peer else '없음'}, 안내문 끝 '{' '.join(msg.split())[-70:]}'")
                 if not link or not peer:
                     return
                 token = link.split('k=')[-1]
@@ -393,7 +401,8 @@ async def run(args):
                 pc.on('pageerror', lambda e: report['errors'].append(f'pageerror (조하리 받은 분) {pc.url.split("/")[-1]}: {e}'))
                 await pc.goto(link)
                 await pc.wait_for_selector('.take-list', timeout=10000)
-                card = await pc.inner_text('.take-peer') if await pc.locator('.take-peer').count() else ''
+                before = await pc.inner_text('.take-peer') if await pc.locator('.take-peer').count() else ''
+                before_btns = await pc.locator('[data-peer-copy], [data-peer-share]').count()
                 await pc.click('.take-list a.btn')
                 await pc.wait_for_selector('[data-act="start"]', timeout=10000)
                 await pc.click('[data-act="start"]')
@@ -410,8 +419,13 @@ async def run(args):
                     await pc.screenshot(path=str(shots / 'johari-item.png'))
                 done, n = await answer_until_done(120, page=pc)
                 note = await pc.inner_text('.done .take-notice') if await pc.locator('.done .take-notice').count() else ''
-                ok('조하리의 창: 받는 분 답하기', '지인에게 부탁하기' in card and '3명 이상' in card and sub and n_opts == 4 and done and n == 40 and '지인 3명' in note,
-                   f"부탁 칸 {'있음' if card else '없음'}, 풀이 '{sub}', 보기 {n_opts}개, {n}단어 답함, 끝 안내 {'있음' if note else '없음'}")
+                card = ''
+                if done:
+                    await pc.click('.done-actions a.btn')
+                    await pc.wait_for_selector('.take-peer', timeout=8000)
+                    card = await pc.inner_text('.take-peer')
+                ok('조하리의 창: 받는 분 먼저 답하고 부탁하기', '먼저' in before and before_btns == 0 and '3명 이상' in card and await pc.locator('[data-peer-copy]').count() == 1 and sub and n_opts == 4 and done and n == 40 and '2단계' in note,
+                   f"답하기 전 부탁 단추 {before_btns}개, 답한 뒤 부탁 칸 {'있음' if card else '없음'}, 풀이 '{sub}', 보기 {n_opts}개, {n}단어 답함, 끝 안내 {'있음' if note else '없음'}")
                 if shots:
                     await pc.goto(link)
                     await pc.wait_for_selector('.take-peer', timeout=8000)

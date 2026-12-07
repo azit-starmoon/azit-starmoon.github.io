@@ -4,7 +4,7 @@
 import { mountHeader, mountFooter, esc, toast, modal, copyText, fmtDate } from '../ui.js';
 import {
   createInvite, listMyInvites, cancelInvite, removeInvite, inviteTests, inviteUrl, resultUrl, greetingName, currentUser, INVITE_DAYS,
-  PEER_TEST, PEER_MIN, PEER_DAYS, peerUrl,
+  PEER_TEST, PEER_MIN, PEER_DAYS,
 } from '../backend.js';
 import { TESTS, groupIds, BUNDLES, getTestMeta, codeOf } from '../registry.js';
 import { parseBirth, fmtBirth, longBirth } from '../examinee.js';
@@ -70,7 +70,7 @@ function draw() {
     </section>
     <section class="send-card" id="sent" aria-labelledby="sl-h">
       <div class="send-head"><h2 id="sl-h">보낸 링크</h2><span class="tag" data-sent-count hidden></span><span class="spacer"></span><button type="button" class="btn btn--small btn--ghost" data-recheck>답 다시 확인</button></div>
-      <p class="send-note">링크는 ${INVITE_DAYS}일 동안 열려 있어요. 받는 분이 답을 보내면 이 화면이나 첫 화면을 열 때 채점해서 '검사 결과'로 옮겨요. 조하리의 창은 받는 분 답과 지인 ${PEER_MIN}명 이상의 답이 모여야 결과가 생기고, 지인 응답은 ${PEER_DAYS}일 동안 받아요.</p>
+      <p class="send-note">링크는 ${INVITE_DAYS}일 동안 열려 있어요. 받는 분이 답을 보내면 이 화면이나 첫 화면을 열 때 채점해서 '검사 결과'로 옮겨요. 조하리의 창은 다른 검사와 따로 보내고, ${PEER_DAYS}일 안에 받는 분 답과 지인 ${PEER_MIN}명 이상의 답이 모여야 결과가 생겨요.</p>
       <ul class="sent-list" data-sent><li class="loading">보낸 링크를 불러오고 있어요</li></ul>
     </section>`;
 
@@ -92,8 +92,14 @@ function draw() {
   box.querySelector('.send-tests').addEventListener('change', (e) => {
     const c = e.target.closest('[data-pick]');
     if (!c) return;
-    if (c.checked) { if (F.tests.length < MAX && !F.tests.includes(c.value)) F.tests.push(c.value); }
-    else F.tests = F.tests.filter((id) => id !== c.value);
+    if (c.checked) {
+      // 조하리의 창은 따로만 보낸다: 고르면 다른 검사를 풀고, 다른 검사를 고르면 조하리의 창을 푼다
+      if (c.value === PEER_TEST) { F.tests = [PEER_TEST]; F.bundle = ''; }
+      else {
+        F.tests = F.tests.filter((id) => id !== PEER_TEST);
+        if (F.tests.length < MAX && !F.tests.includes(c.value)) F.tests.push(c.value);
+      }
+    } else F.tests = F.tests.filter((id) => id !== c.value);
     const b = bundles.find((x) => x.id === F.bundle);
     if (b && b.tests.join(',') !== F.tests.join(',')) F.bundle = '';
     drawPicks();
@@ -119,14 +125,16 @@ function drawPicks() {
   box.querySelectorAll('[data-pick]').forEach((c) => {
     const at = F.tests.indexOf(c.value);
     c.checked = at >= 0;
-    c.disabled = at < 0 && F.tests.length >= MAX;
+    c.disabled = at < 0 && F.tests.length >= MAX && c.value !== PEER_TEST;
     c.closest('.send-opt').querySelector('[data-no]').textContent = at >= 0 ? String(at + 1) : '';
   });
   box.querySelectorAll('[data-bundle]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.bundle === F.bundle)));
   const sum = box.querySelector('[data-sum]');
   const typed = F.birthText.replace(/\D/g, '');
   const birthOk = !typed || !!F.birth;
-  sum.innerHTML = F.tests.length
+  sum.innerHTML = F.tests.includes(PEER_TEST)
+    ? `<strong>조하리의 창</strong>은 따로 보내요 · 받는 분이 먼저 답하고 지인 ${PEER_MIN}명 이상께 부탁해요 · 기한 ${PEER_DAYS}일`
+    : F.tests.length
     ? `<strong>${F.tests.length}개</strong>, 약 ${inviteMinutes(F.tests)}분 · ${F.tests.map((id) => esc(getTestMeta(id).title)).join(' → ')}`
     : '보낼 검사를 골라 주세요.';
   box.querySelector('[data-make]').disabled = !(F.name && F.tests.length && birthOk);
@@ -159,12 +167,12 @@ async function make(e) {
 function openShare(inv) {
   const tests = inviteTests(inv);
   const url = inviteUrl(inv.token);
-  const msg = inviteMessage({ name: inv.name, ownerName, org: ownerOrg, tests, expiresAt: inv.expiresAt, token: inv.token, peerExpiresAt: inv.peer ? inv.peerExpiresAt : 0 });
+  const msg = inviteMessage({ name: inv.name, ownerName, org: ownerOrg, tests, expiresAt: inv.expiresAt, token: inv.token });
   const hasPeer = !!inv.peer && tests.includes(PEER_TEST);
   const canShare = typeof navigator.share === 'function';
   modal({
     title: `${inv.name} 님께 보낼 링크`,
-    body: `<p class="modal-sub">${esc(dueText(inv.expiresAt))}까지 열려 있어요. 받는 분은 로그인 없이 열고, 결과는 보지 않아요.${hasPeer ? ` 조하리의 창은 지인 ${PEER_MIN}명 이상이 답하면 받는 분도 결과를 봐요(지인 응답 ${esc(dueText(inv.peerExpiresAt))}까지).` : ''}</p>
+    body: `<p class="modal-sub">${esc(dueText(inv.expiresAt))}까지 열려 있어요. ${hasPeer ? `받는 분이 먼저 답한 뒤 링크 화면에서 지인에게 부탁하고, 지인 ${PEER_MIN}명 이상이 답하면 받는 분도 결과를 봐요.` : '받는 분은 로그인 없이 열고, 결과는 보지 않아요.'}</p>
       <label class="share-k" for="sh-msg">보낼 글 <span>고쳐서 보내도 돼요</span></label>
       <textarea class="input share-msg" id="sh-msg" rows="12">${esc(msg)}</textarea>
       <div class="share-acts">
@@ -178,11 +186,7 @@ function openShare(inv) {
       <div class="share-row">
         <label for="sh-url">링크만</label>
         <div class="copy-row"><input class="input" id="sh-url" readonly value="${esc(url)}"><button type="button" class="btn btn--small btn--ghost" data-copy-url>복사</button></div>
-      </div>
-      ${hasPeer ? `<div class="share-row">
-        <label for="sh-peer">조하리의 창 지인 부탁 링크 <span class="lbl-note">받는 분 화면에도 있어요</span></label>
-        <div class="copy-row"><input class="input" id="sh-peer" readonly value="${esc(peerUrl(inv.peer))}"><button type="button" class="btn btn--small btn--ghost" data-copy-peer>복사</button></div>
-      </div>` : ''}`,
+      </div>`,
     actions: [{ label: '닫기', value: true }],
     onOpen: (back) => {
       const text = () => back.querySelector('#sh-msg').value.trim() || msg;
@@ -196,10 +200,7 @@ function openShare(inv) {
       back.querySelector('[data-copy-url]').addEventListener('click', async () => {
         toast((await copyText(url)) ? '링크를 복사했어요.' : '복사하지 못했어요. 링크를 길게 눌러 복사해 주세요.');
       });
-      const cpPeer = back.querySelector('[data-copy-peer]');
-      if (cpPeer) cpPeer.addEventListener('click', async () => {
-        toast((await copyText(peerUrl(inv.peer))) ? '지인 부탁 링크를 복사했어요.' : '복사하지 못했어요. 링크를 길게 눌러 복사해 주세요.');
-      });
+
       // 문자: 번호와 글을 채운 문자 앱을 연다. 번호는 어디에도 저장하지 않는다
       back.querySelector('[data-sms]').addEventListener('click', (e) => {
         const num = back.querySelector('#sh-tel').value.replace(/[^\d+]/g, '');

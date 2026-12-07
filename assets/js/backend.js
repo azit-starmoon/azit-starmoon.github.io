@@ -651,19 +651,21 @@ export async function createInvite({ name, birth = '', tests = [], bundle = '', 
   const u = requireUser();
   const clean = String(name || '').trim().slice(0, 20);
   if (!clean) throw new Error('받는 분 이름을 적어 주세요.');
-  const list = [...new Set(tests)].filter(Boolean).slice(0, 6);
+  let list = [...new Set(tests)].filter(Boolean).slice(0, 6);
   if (!list.length) throw new Error('보낼 검사를 골라 주세요.');
+  if (list.includes(PEER_TEST)) list = [PEER_TEST]; // 조하리의 창은 다른 검사와 함께 보내지 않는다
   const token = newToken();
   const now = Date.now();
   // 7일 뒤 그날 밤 23시 59분까지 열어 둔다(안내문의 '○월 ○일까지'가 그날 하루 내내 맞게). 규칙은 8일 안쪽만 받는다
-  const end = new Date(now + INVITE_DAYS * 864e5);
+  // 조하리의 창 링크는 내 답과 지인 답을 모두 3일 안에 받는다(링크와 지인 부탁 링크의 기한이 같다)
+  const end = new Date(now + (list.includes(PEER_TEST) ? PEER_DAYS : INVITE_DAYS) * 864e5);
   end.setHours(23, 59, 59, 0);
   const expiresAt = end.getTime();
   const owner = String(ownerName || u.name || '').trim().slice(0, 30) || '상담사';
   const order = list.join(',');
   // 조하리의 창: 지인에게 보낼 부탁 링크를 따로 만든다(주소가 달라서 지인은 내담자 링크·결과를 볼 수 없다)
   const peer = list.includes(PEER_TEST) ? newToken() : '';
-  const peerExpiresAt = peer ? peerEnd(now) : 0;
+  const peerExpiresAt = peer ? expiresAt : 0;
   await dbSet(`inviteIndex/${u.uid}/${token}`, {
     name: clean, ...(birth ? { birth } : {}), tests: order, ...(bundle ? { bundle } : {}), ownerName: owner, createdAt: now, expiresAt,
     ...(peer ? { peer, peerExpiresAt } : {}),
@@ -776,12 +778,6 @@ export const PEER_TEST = 'johari';
 export const PEER_DAYS = 3;
 export const PEER_MIN = 3;
 export const PEER_MAX = 12;
-// 3일 뒤 그날 밤 23시 59분까지 (안내의 '○월 ○일까지'가 그날 하루 내내 맞게)
-function peerEnd(now) {
-  const end = new Date(now + PEER_DAYS * 864e5);
-  end.setHours(23, 59, 59, 0);
-  return end.getTime();
-}
 
 export async function getPeerInvite(ptoken) {
   if (!validToken(ptoken)) return null;

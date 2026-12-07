@@ -206,7 +206,37 @@ export const dueLong = (ts) => { const d = new Date(ts); return `${d.getFullYear
 
 // 받는 분께 보내는 안내문(문자·카카오톡 공통). 기관 공지 형식: 머리말, 인사와 보낸 사람, 항목별 안내, 유의 사항
 //  org: 상담사의 소속(승인할 때 적은 소속, 예: AZIT 상담팀). 없으면 이름만 쓴다
-export function inviteMessage({ name, ownerName, org = '', tests, expiresAt, token, peerExpiresAt = 0 }) {
+// 조하리의 창 링크의 안내문: 1단계 내가 보는 나, 2단계 지인에게 부탁하기
+export function johariMessage({ name, ownerName, org = '', expiresAt, token }) {
+  const who = ownerName ? `${org ? `${org} ` : ''}${ownerName} 상담사입니다.` : `${org || 'AZIT : Star&Moon'}입니다.`;
+  return [
+    '[AZIT : Star&Moon] 조하리의 창 안내',
+    '',
+    `${name} 님, 안녕하세요.`,
+    who,
+    "상담에 앞서 '내가 보는 나'와 '곁의 사람들이 보는 나'를 견줘 보는 조하리의 창에 함께해 주시기를 부탁드립니다.",
+    '',
+    '■ 진행 순서',
+    '1. 내가 보는 나: 단어 40개가 나를 얼마나 잘 나타내는지 답합니다 (약 4분)',
+    "2. 지인에게 부탁하기: 답을 마치면 나오는 '지인에게 부탁하기'로 나를 잘 아는 분 3명 이상께 링크를 보내 주세요",
+    '',
+    '■ 응답 기한',
+    `${dueLong(expiresAt)}까지 (지인 응답 포함)`,
+    '',
+    '■ 시작하기',
+    '아래 링크를 누르시면 바로 시작하실 수 있습니다.',
+    inviteUrl(token),
+    '',
+    '※ 회원가입이나 로그인은 필요하지 않습니다.',
+    '※ 지인께는 이름이나 관계를 묻지 않으며, 결과에는 여러 분의 답을 합친 값만 보입니다.',
+    '※ 지인 3명 이상이 답하면 결과가 열리고, 같은 링크에서 결과를 보실 수 있습니다. 상담 시간에 함께 살펴보겠습니다.',
+    '',
+    '감사합니다.',
+  ].join('\n');
+}
+
+export function inviteMessage({ name, ownerName, org = '', tests, expiresAt, token }) {
+  if (tests.includes(PEER_TEST)) return johariMessage({ name, ownerName, org, expiresAt, token });
   const rows = tests.map((id, i) => {
     const m = getTestMeta(id) || { title: id, items: 0, minutes: 0 };
     return `${i + 1}. ${m.title} (${m.items}${m.linkOnly ? '단어' : '문항'}, 약 ${m.minutes}분)`;
@@ -233,9 +263,6 @@ export function inviteMessage({ name, ownerName, org = '', tests, expiresAt, tok
     '※ 응답은 자동으로 저장되며, 같은 기기에서 링크를 다시 여시면 이어서 하실 수 있습니다.',
     '※ 정답이 없는 검사이니, 평소의 모습에 가깝게 편안히 응답해 주세요.',
     '※ 응답은 담당 상담사에게 전달되며, 결과는 상담 시간에 함께 살펴보겠습니다.',
-    ...(tests.includes(PEER_TEST) && peerExpiresAt ? [
-      `※ 조하리의 창은 링크 화면의 '지인에게 부탁하기'로 가까운 분 3명 이상에게 답을 부탁해 주세요. 지인 응답은 ${dueLong(peerExpiresAt)}까지 받습니다.`,
-    ] : []),
     '',
     '감사합니다.',
   ].join('\n');

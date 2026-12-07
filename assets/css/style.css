@@ -2496,3 +2496,6 @@ table.list .r-owner .r-move { display: inline-flex; min-height: 26px; margin-top
 }
 .tcard-glyph .jw-name, .tcard-glyph .jw-ax { display: none; }
 .sent-tests li.is-peer { background: var(--star-soft); color: var(--star-ink); font-weight: 600; }
+.take-step { color: var(--brand); font-size: var(--fs-xs); font-weight: 800; letter-spacing: .04em; margin-bottom: 4px; }
+.take-peer--wait { background: var(--tint); box-shadow: none; }
+.take-peer--wait h2 { color: var(--ink-2); }
