@@ -19,6 +19,7 @@
       모두 마친 뒤 다시 내기 막힘, 상담사 쪽에서 채점해 결과로 옮기기(보낸 링크 화면·첫 화면, 열린 링크의 답은 남김), 어긋난 답 막기,
       다른 기기에서도 '보냄', 그사이 다른 곳에서 보낸 검사는 뒤로 가기·검사 중·시작할 때 막기,
       멈춘·기한 지난·없는 링크 안내, 닫힌 링크의 답 정리, 보낸 링크 지우기
+    - '보통이다' 알림: 처음 고를 때 한 번('다시 고를게요'면 같은 문항), 10문항 넘게 답한 뒤 3분의 1을 넘으면 한 번 더
     - 결과 골라서 PDF로: 체크 상자와 아래 띠, 두 결과지를 이어 그린 인쇄 화면(인쇄 창 한 번, 인쇄할 때 결과지마다 새 쪽),
       검사자별 '결과지 PDF' 주소
  4. 첫 화면 검사 고르기 탭(추천 묶음 + 분류, 한 칸씩, 고른 탭 기억), 검사 결과 목록과 결과지마다: 목차, 스크롤이 막힘 없이 내려가는지, 목차 표시가 따라오는지
@@ -276,6 +277,11 @@ async def run(args):
                 for _ in range(limit):
                     if await pg_.locator('.done').count():
                         return True, answered
+                    if await pg_.locator('.modal-backdrop').count():
+                        # '보통이다' 알림: '이대로 둘게요'로 넘어간다 (알림 자체는 따로 점검한다)
+                        await pg_.click('.modal-backdrop .modal-actions [data-i="0"]')
+                        await pg_.wait_for_timeout(250)
+                        continue
                     if await pg_.locator('[data-act="retry"]').count():
                         return False, answered
                     if stop_after is not None and answered >= stop_after and await pg_.locator('.part-meta .where').count():
@@ -659,6 +665,54 @@ async def run(args):
               const names = ['정리하나', '정리둘', '정리셋', '정리넷'];
               Object.entries((db.results || {})[u.uid] || {}).forEach(([k, r]) => { if (names.includes(r.name)) delete db.results[u.uid][k]; });
               Object.entries((db.drafts || {})[u.uid] || {}).forEach(([k, d]) => { if (names.includes(d.name)) delete db.drafts[u.uid][k]; });
+              localStorage.setItem('azit:demo:db', JSON.stringify(db));
+            }""")
+
+            # '보통이다' 알림: 처음 고르면 한 번('다시 고를게요'면 같은 문항에 머묾), 10문항 넘게 답한 뒤 3분의 1을 넘으면 한 번 더, 그 뒤로는 없음
+            mid_first = mid_second = ''
+            stayed = False
+            extra = -1
+            try:
+                await unlock('test')
+                await pg.goto(base + 'test.html?t=hspnow')
+                await pg.wait_for_selector('[data-act="start"]', timeout=10000)
+                await pg.click('[data-act="start"]')
+                await pg.fill('#pf-name', '가운데점검')
+                await pg.fill('#pf-birth', '19900101')
+                await pg.check('#pf-consent')
+                await pg.click('[data-act="begin"]')
+                await pg.wait_for_timeout(300)
+                if await pg.locator('[data-act="enter"]').count():
+                    await pg.click('[data-act="enter"]')
+                    await pg.wait_for_timeout(300)
+                where0 = await pg.inner_text('.part-meta .where')
+                await pg.keyboard.press('3')
+                await pg.wait_for_selector('.modal-backdrop', timeout=4000)
+                mid_first = await pg.inner_text('.modal h2')
+                await shot('mid-first')
+                await pg.click('.modal-actions [data-i="1"]')  # 다시 고를게요
+                await pg.wait_for_timeout(300)
+                stayed = (await pg.inner_text('.part-meta .where')) == where0
+                for _ in range(11):
+                    await pg.keyboard.press('3')
+                    await pg.wait_for_timeout(450)
+                    if await pg.locator('.modal-backdrop').count():
+                        mid_second = await pg.inner_text('.modal h2') + ' ' + await pg.inner_text('.modal-body')
+                        await pg.click('.modal-actions [data-i="0"]')  # 이대로 둘게요
+                        await pg.wait_for_timeout(300)
+                        break
+                await pg.keyboard.press('3')
+                await pg.wait_for_timeout(450)
+                extra = await pg.locator('.modal-backdrop').count()
+                await pg.wait_for_selector('.done', timeout=8000)
+            except Exception as e:
+                mid_second = mid_second or f'멈춤: {str(e)[:60]}'
+            ok("'보통이다' 알림", '흐려져요' in mid_first and stayed and '너무 많아요' in mid_second and '11문항' in mid_second and extra == 0,
+               f"처음 '{mid_first}', 다시 고르면 {'같은 문항' if stayed else '넘어감'}, 두 번째 '{' '.join(mid_second.split())[:46]}', 그 뒤 알림 {extra}개")
+            await pg.evaluate("""() => {
+              const u = JSON.parse(localStorage.getItem('azit:demo:user'));
+              const db = JSON.parse(localStorage.getItem('azit:demo:db') || '{}');
+              Object.entries((db.results || {})[u.uid] || {}).forEach(([k, r]) => { if (r.name === '가운데점검') delete db.results[u.uid][k]; });
               localStorage.setItem('azit:demo:db', JSON.stringify(db));
             }""")
 

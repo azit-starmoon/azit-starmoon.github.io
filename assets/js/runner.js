@@ -746,12 +746,68 @@ export async function runTest(def, mount, opts = {}) {
     }
   }
 
+  // ── 가운데 답('보통이다') 알림 ─────────────────────
+  // 가운데 칸이 있는 척도(5점처럼 홀수 점)에서 처음 가운데를 고르면 한 번 알리고,
+  // 10문항 넘게 답한 뒤 가운데가 답한 문항의 3분의 1을 넘으면 한 번 더 알린다.
+  // 이 기준(10문항, 3분의 1)은 정해진 표준이 아니라, 가운데가 이만큼 쌓이면 결과가 흐려지기 시작한다고 본 어림값이다.
+  const MID_MIN = 10;
+  const MID_SHARE = 1 / 3;
+  const midOf = (p) => (p && p.kind === 'likert' && p.scale.length % 2 === 1 ? p.scale[(p.scale.length - 1) / 2] : null);
+  function midStats() {
+    let n = 0;
+    let m = 0;
+    def.parts.forEach((p, pi) => {
+      const mid = midOf(p);
+      if (!mid) return;
+      itemsFor(pi).forEach((it) => {
+        const v = S.answers[it.id];
+        if (typeof v !== 'number') return;
+        n++;
+        if (v === mid.value) m++;
+      });
+    });
+    return { n, m };
+  }
+  // 이어서 하는 진행은 앞에서 이미 알렸을 수 있으니, 지금까지의 답으로 어디까지 알렸는지 맞춘다
+  function midLevel() {
+    const { n, m } = midStats();
+    return !m ? 0 : n > MID_MIN && m / n > MID_SHARE ? 2 : 1;
+  }
+  function midWarning(value) {
+    const mid = midOf(def.parts[S.pi]);
+    if (!mid || value !== mid.value || (S.midWarn || 0) >= 2) return null;
+    const actions = [{ label: '이대로 둘게요', value: 'keep' }, { label: '다시 고를게요', value: 'redo', primary: true }];
+    if (!S.midWarn) {
+      S.midWarn = 1;
+      return {
+        title: `'${mid.label}'가 많으면 결과가 흐려져요`,
+        body: `<p>가운데 답이 많을수록 어느 쪽 모습인지 드러나지 않아서 결과지가 흐릿하게 나와요.</p><p class="modal-sub">조금이라도 기우는 쪽이 있으면 그쪽을 골라 주세요. 정말 반반일 때만 '${esc(mid.label)}'를 골라요.</p>`,
+        actions,
+      };
+    }
+    const { n, m } = midStats();
+    if (n > MID_MIN && m / n > MID_SHARE) {
+      S.midWarn = 2;
+      return {
+        title: `'${mid.label}'가 너무 많아요`,
+        body: `<p>지금까지 답한 ${n}문항 가운데 ${m}문항(${Math.round((m / n) * 100)}%)이 '${esc(mid.label)}'예요. 이대로면 결과가 어느 쪽으로도 뚜렷하게 나오지 않을 수 있어요.</p><p class="modal-sub">앞으로는 조금이라도 가까운 쪽을 골라 주세요. 지나온 문항은 뒤로 가서 고칠 수 있어요.</p>`,
+        actions,
+      };
+    }
+    return null;
+  }
+
   async function answer(id, value) {
     if (S.busy) return;
     S.busy = true;
     S.answers[id] = value;
     persist();
     await delay(180);
+    const warn = midWarning(value);
+    if (warn) {
+      const pick = await modal(warn); // 알림이 떠 있는 동안은 숫자 키로 답이 넘어가지 않는다(busy)
+      if (pick === 'redo') { S.busy = false; return; } // 같은 문항에 머물러 다시 고른다
+    }
     S.busy = false;
     next();
   }
@@ -859,6 +915,7 @@ export async function runTest(def, mount, opts = {}) {
       S.synced = !!sid && (remote.has(sid) || !!(readLocal(sid) || {}).syncedAt); // 계정에 올라간 진행인지
       S.sid = sid || newSid(); // 예전 한 칸짜리 저장은 새 칸으로 옮긴다
       S.answers = prog.answers || {};
+      S.midWarn = midLevel();
       S.name = prog.name || S.name;
       S.birth = prog.birth || S.birth || ''; // 생년월일 없이 저장된 예전 진행이면 지금 적은 생년월일을 쓴다
       S.birthText = '';
@@ -878,6 +935,7 @@ export async function runTest(def, mount, opts = {}) {
       if (L) gone.delete(S.sid); // 링크는 세션 이름이 하나라서, '처음부터 다시'로 지운 뒤에도 같은 이름을 다시 쓴다
       S.synced = false;
       S.answers = {};
+      S.midWarn = 0;
       const bs = L ? null : bundleState();
       S.carried = bs && bs.name ? { name: bs.name, birth: bs.birth || '' } : null;
       S.name = L ? L.invite.name : S.carried ? S.carried.name : '';
