@@ -1,4 +1,4 @@
-import { mountHeader, mountFooter, esc, toast, modal, copyText } from '../ui.js';
+import { mountHeader, mountFooter, esc, toast, modal, copyText, fmtDate } from '../ui.js';
 import { ready, getResult, getMember, getShare, createShare, revokeShare, deleteResult, shareUrl, personUrl } from '../backend.js';
 import { requireApproved } from '../guard.js';
 import { requireUnlock, watchLock } from '../lock.js';
@@ -59,7 +59,7 @@ async function renderOwned() {
   let rec = null;
   try { rec = await getResult(uid, rid); } catch (e) { rec = null; }
   if (!rec) {
-    gate('결과지를 열 수 없어요', '결과가 지워졌거나, 이 계정으로는 볼 수 없는 결과예요.', '<a class="btn" href="me.html">검사 결과 목록으로</a>');
+    gate('결과지를 열 수 없어요', '결과가 지워졌거나, 다른 상담사에게 옮겨졌거나, 이 계정으로는 볼 수 없는 결과예요.', '<a class="btn" href="me.html">검사 결과 목록으로</a>');
     return;
   }
   const def = await loadTest(rec.testId);
@@ -69,6 +69,7 @@ async function renderOwned() {
   const canEdit = mine || st.owner; // 다른 계정 결과의 공유·지우기는 담당자만
   const acct = admin && !mine ? await getMember(uid) : null; // 관리 화면에서 이름을 고쳤으면 지금 이름으로
   const who = esc((acct && acct.name) || rec.ownerName || rec.email || '');
+  const mv = Array.isArray(rec.moves) ? rec.moves[rec.moves.length - 1] : null; // 담당자가 다른 상담사 계정에서 옮겨 준 결과
   document.title = `${rec.name || ''} 님의 ${def.title} 결과지 | AZIT : Star&Moon`;
   // 왼쪽은 돌아가는 길, 오른쪽은 이 결과지로 하는 일. 지우기는 조용한 글자 단추로 맨 끝에
   box.innerHTML = `<div class="report-actions no-print"><div class="ra-inner">
@@ -85,6 +86,7 @@ async function renderOwned() {
     ${admin && !mine ? `<div class="shared-note">${st.owner
       ? `${who} 상담사님 계정의 결과를 담당자 권한으로 보고 있어요.`
       : `${who} 상담사님 계정의 결과를 관리자 권한으로 보고 있어요. 공유와 지우기는 담당자만 할 수 있어요.`}</div>` : ''}
+    ${mv ? `<div class="shared-note moved-note">${esc(mv.fromName ? `${mv.fromName} 상담사님 계정에서` : '다른 상담사 계정에서')} ${esc(fmtDate(mv.at))}에 옮겨 온 결과예요.</div>` : ''}
     <div data-body></div>`;
   draw(def, box.querySelector('[data-body]'), rec, { shared: false, rid }, '담당자');
   markCode(box, rec.testId);

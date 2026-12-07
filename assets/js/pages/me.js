@@ -1,11 +1,12 @@
 import { mountHeader, mountFooter, esc, toast, modal, fmtDate, copyText } from '../ui.js';
-import { listMyResults, deleteResult, createShare, revokeShare, resultUrl, personUrl, shareUrl } from '../backend.js';
+import { listMyResults, deleteResult, createShare, revokeShare, resultUrl, personUrl, shareUrl, printUrl } from '../backend.js';
 import { TESTS, groupIds, codeOf } from '../registry.js';
 import { personKey, fmtBirth, matchPerson } from '../examinee.js';
 import { requireApproved } from '../guard.js';
 import { requireUnlock, watchLock } from '../lock.js';
 import { summaryOf } from '../summaries.js';
 import { importLinks } from '../links.js';
+import { createPicker } from '../pick.js';
 
 const box = document.querySelector('[data-list]');
 const title = (id) => (TESTS.find((t) => t.id === id) || {}).title || id;
@@ -14,6 +15,9 @@ const title = (id) => (TESTS.find((t) => t.id === id) || {}).title || id;
 const testLine = (id) => `${codeOf(id) ? `<span class="tcard-code">${esc(codeOf(id))}</span>` : ''}${esc(title(id))}`;
 const view = { q: '', test: '', by: 'result' };
 let list = [];
+// 결과를 골라 결과지를 한 번에 PDF로 (결과별 보기의 체크 상자)
+const picker = createPicker({ from: 'me', onChange: () => picker.paint(box) });
+picker.wire(box);
 
 (async () => {
   const st = await requireApproved();
@@ -48,12 +52,14 @@ async function load() {
       <select class="input" data-test aria-label="검사 고르기"><option value="">모든 검사</option>${groupIds(tests).map((g) => `<optgroup label="${esc(g.name)}">${g.tests.map((t) => `<option value="${esc(t)}" ${view.test === t ? 'selected' : ''}>${esc(title(t))}</option>`).join('')}</optgroup>`).join('')}</select>
       <span class="spacer"></span><span class="tag" data-count></span>
     </div>
+    <p class="pick-line" data-pick-line ${view.by === 'person' ? 'hidden' : ''}><label class="pick-all"><input type="checkbox" data-pick-all> 보이는 결과 모두 고르기</label><span>골라서 결과지를 PDF 하나로 저장할 수 있어요</span></p>
     <ul class="record-list" data-rows></ul>`;
   box.querySelector('.seg').addEventListener('click', (e) => {
     const b = e.target.closest('[data-by]');
     if (!b || view.by === b.dataset.by) return;
     view.by = b.dataset.by;
     box.querySelectorAll('[data-by]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    box.querySelector('[data-pick-line]').hidden = view.by === 'person';
     drawRows();
   });
   box.querySelector('[data-q]').addEventListener('input', (e) => { view.q = e.target.value; drawRows(); });
@@ -72,10 +78,11 @@ function drawRows() {
     return;
   }
   ul.innerHTML = rows
-    .map((r) => `<li class="record record--plain" data-rid="${esc(r.rid)}">
+    .map((r) => `<li class="record record--plain record--pick" data-rid="${esc(r.rid)}" data-pick-row>
+      <label class="pick"><input type="checkbox" data-pick value="${esc(r.uid)}/${esc(r.rid)}" aria-label="${esc(r.name || '이름 없음')} 님 ${esc(title(r.testId))} 결과 고르기"></label>
       <div class="meta">
         <div class="rec-head"><strong>${esc(r.name || '이름 없음')}${r.birth ? `<span class="born">${esc(fmtBirth(r.birth))}</span>` : ''}</strong><span class="rec-when">${esc(fmtDate(r.createdAt, true))}</span></div>
-        <p class="rec-test">${testLine(r.testId)}${r.via === 'link' ? '<span class="tag">링크로 받음</span>' : ''}${r.shareToken ? '<span class="tag tag--brand">공유 중</span>' : ''}</p>
+        <p class="rec-test">${testLine(r.testId)}${r.via === 'link' ? '<span class="tag">링크로 받음</span>' : ''}${movedTag(r)}${r.shareToken ? '<span class="tag tag--brand">공유 중</span>' : ''}</p>
         <p class="rec-sum">${esc(summaryOf(r))}</p>
       </div>
       <div class="acts">
@@ -85,6 +92,13 @@ function drawRows() {
       </div>
     </li>`)
     .join('');
+  picker.paint(box);
+}
+
+// 담당자가 다른 상담사 계정에서 옮겨 준 결과
+function movedTag(r) {
+  const mv = Array.isArray(r.moves) ? r.moves[r.moves.length - 1] : null;
+  return mv ? `<span class="tag" title="${esc(mv.fromName ? `${mv.fromName} 상담사님 계정에서 ` : '')}${esc(fmtDate(mv.at))}에 옮겨 왔어요">옮겨 받음</span>` : '';
 }
 
 // 검사자별: 이름과 생년월일이 같은 결과를 한 줄로 묶고, 종합 결과지로 보낸다
@@ -107,7 +121,7 @@ function drawPeople() {
       return `<li class="record record--plain record--person">
       <div class="meta"><strong>${esc(nm)}<span class="born">${r.birth ? esc(fmtBirth(r.birth)) : '생년월일 없음'}</span></strong><span>검사 ${ids.length}개${rs.length > ids.length ? `, 결과 ${rs.length}건` : ''}, <span class="nowrap">최근 ${esc(fmtDate(r.createdAt))}</span></span>
         <span class="person-codes">${ids.map((id) => `<span class="tcard-code" title="${esc(title(id))}">${esc(codeOf(id) || title(id))}</span>`).join('')}</span></div>
-      <div class="acts"><a class="btn btn--small" href="${personUrl(r.uid, r.rid)}">종합 결과지</a></div>
+      <div class="acts"><a class="btn btn--small" href="${personUrl(r.uid, r.rid)}">종합 결과지</a><a class="btn btn--ghost btn--small" href="${printUrl(rs.map((x) => `${x.uid}/${x.rid}`))}&amp;from=me" title="이 분의 결과지 ${rs.length}건을 PDF 하나로">결과지 PDF</a></div>
     </li>`;
     })
     .join('');
@@ -147,6 +161,8 @@ async function onAction(e) {
     try {
       await deleteResult(rec.uid, rid);
       list = list.filter((x) => x.rid !== rid);
+      picker.picked.delete(`${rec.uid}/${rid}`);
+      picker.sync();
       toast('결과를 지웠어요.');
       if (!list.length) load(); else drawRows();
     } catch (err) { console.error(err); toast('지우지 못했어요.'); }

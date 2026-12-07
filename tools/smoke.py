@@ -16,8 +16,11 @@
       (먼저 끝낸 결과, 다른 분, 생년월일 없는 예전 진행 구분), 첫 화면 카드 '지우기', 끝난 진행 링크 알림,
       끝내면 같은 검사자의 다른 진행도 정리, 같은 진행을 다른 창에서 끝내면 예전 창이 멈추고 되살리지 않는지
     - 검사 링크: 링크 만들기(고른 차례, 문자 주소), 받는 분이 로그인 없이 답하다 나갔다 와서 이어 하고 보내기,
-      모두 마친 뒤 다시 내기 막힘, 상담사 쪽에서 채점해 결과로 옮기기(보낸 링크 화면·첫 화면), 어긋난 답 막기,
-      멈춘·기한 지난·없는 링크 안내, 보낸 링크 지우기
+      모두 마친 뒤 다시 내기 막힘, 상담사 쪽에서 채점해 결과로 옮기기(보낸 링크 화면·첫 화면, 열린 링크의 답은 남김), 어긋난 답 막기,
+      다른 기기에서도 '보냄', 그사이 다른 곳에서 보낸 검사는 뒤로 가기·검사 중·시작할 때 막기,
+      멈춘·기한 지난·없는 링크 안내, 닫힌 링크의 답 정리, 보낸 링크 지우기
+    - 결과 골라서 PDF로: 체크 상자와 아래 띠, 두 결과지를 이어 그린 인쇄 화면(인쇄 창 한 번, 인쇄할 때 결과지마다 새 쪽),
+      검사자별 '결과지 PDF' 주소
  4. 첫 화면 검사 고르기 탭(추천 묶음 + 분류, 한 칸씩, 고른 탭 기억), 검사 결과 목록과 결과지마다: 목차, 스크롤이 막힘 없이 내려가는지, 목차 표시가 따라오는지
  5. 관리 화면이 오류 없이 열리는지, 생년월일 없는 예전 결과(흉내 낸 1건)에 '생년월일 넣기'가 되는지,
     CSV 열이 머리줄과 맞고 '생년월일' 열이 빈칸 없이 채워지는지
@@ -26,7 +29,8 @@
     결과지(상담사용·공유용), 요약, 짝 읽기를 그려 본다. 무작위 응답만으로는 잘 안 나오는 끝자락 점수도 본다
  7. 상담사 승인 창에서 이름·소속 고치기, 승인된 상담사의 이름·소속 고치기
     관리 화면 배치: 탭 셋, 상담사별 거르기, 결과 표와 '열기' 단추가 390px·1024px 너비 안에 들어오는지
-    계정 단계: 담당자 화면, 관리자 화면(담당자 기능 없음, 다른 계정 결과는 열기만), 상담사 계정(관리 화면에 못 들어옴)
+    관리 화면 고르기('보이는 결과 모두 고르기', '고르기 풀기'), 결과의 상담사 바꾸기(같은 분 결과 함께, 공유 링크 새 상담사 것으로, 옮긴 기록)
+    계정 단계: 담당자 화면, 관리자 화면(담당자 기능·상담사 바꾸기 없음, 다른 계정 결과는 열기만), 상담사 계정(관리 화면에 못 들어옴)
  8. 모든 화면의 자바스크립트 오류 수집
 
 필요한 것: python3, playwright (pip install playwright --break-system-packages; python3 -m playwright install chromium)
@@ -749,8 +753,83 @@ async def run(args):
             st = await pg.evaluate(db_js)
             got = [r for r in (st['db'].get('results', {}).get(st['uid'], {}) or {}).values() if r.get('via') == 'link' and r.get('name') == '링크둘']
             subs = (st['db'].get('submissions') or {}).get(token) or {}
-            ok('링크 결과 옮기기', row and row['state'] == 'done' and row['got'] == 2 and len(got) == 2 and all(r.get('birth') == '1990-01-01' and r.get('summary') for r in got) and not subs,
-               f"보낸 링크 {row}, 옮긴 결과 {[(r['testId'], r.get('birth')) for r in got]}, 남은 답 {list(subs)}")
+            ok('링크 결과 옮기기', row and row['state'] == 'done' and row['got'] == 2 and len(got) == 2 and all(r.get('birth') == '1990-01-01' and r.get('summary') for r in got)
+               and sorted(subs) == ['hspnow', 'rumination'],
+               f"보낸 링크 {row}, 옮긴 결과 {[(r['testId'], r.get('birth')) for r in got]}, 열린 링크라 남겨 둔 답 {sorted(subs)}")
+            if link:
+                # 다른 기기(이 기기 표시 없음)에서 열어도 옮긴 뒤까지 '보냄'이고, 보낸 검사를 열면 목록에 안내가 뜬다
+                await pc.evaluate("(t) => localStorage.removeItem('azit:link:done:' + t)", token)
+                await pc.goto(link + '&t=rumination')
+                await pc.wait_for_selector('.take-list', timeout=8000)
+                other_dev = await pc.locator('.take-list li.is-done').count()
+                notice = await pc.inner_text('.take-notice') if await pc.locator('.take-notice').count() else ''
+                starts = await pc.locator('.take-list a.btn').count()
+                ok('받은 검사: 다른 기기에서도 보냄', other_dev == 2 and starts == 0 and '이미 답을 보낸 검사' in notice,
+                   f"보냄 {other_dev}개, 시작 단추 {starts}개, 안내 '{notice[:40]}'")
+                # 그사이 다른 기기에서 보낸 검사: 뒤로 가기로 예전 목록이 다시 보일 때, 검사 중에 돌아왔을 때, 시작하려 할 때 모두 막는다
+                sub_js = """async ([t, id]) => {
+                  const B = await import('./assets/js/backend.js');
+                  await B.submitInvite(t, id, { testId: id, version: '1.0', answers: { x: 1 }, name: '링크다섯', durationSec: 60, submittedAt: Date.now() });
+                }"""
+                three = await pg.evaluate("""async () => {
+                  const B = await import('./assets/js/backend.js');
+                  return (await B.createInvite({ name: '링크다섯', tests: ['hspnow', 'rumination', 'lifestory'], ownerName: '점검' })).token;
+                }""")
+                link3 = base + f'take.html?k={three}'
+                shown_again = "() => window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))"
+                await pc.goto(link3)
+                await pc.wait_for_selector('.take-list', timeout=8000)
+                before = await pc.locator('.take-list li.is-done').count()
+                await pg.evaluate(sub_js, [three, 'hspnow'])
+                await pc.evaluate(shown_again)
+                await pc.wait_for_timeout(1200)
+                after = await pc.locator('.take-list li.is-done').count()
+                hsp_btn = await pc.locator('.take-list li[data-test="hspnow"] a.btn').count()
+                moved_back = sent_h = ''
+                try:
+                    await pc.click('.take-list li[data-test="rumination"] a.btn')
+                    await pc.wait_for_selector('[data-act="start"]', timeout=8000)
+                    await pg.evaluate(sub_js, [three, 'rumination'])
+                    await pc.evaluate(shown_again)
+                    await pc.wait_for_selector('.take-notice', timeout=8000)
+                    moved_back = await pc.inner_text('.take-notice')
+                    await pc.goto(link3 + '&t=lifestory')
+                    await pc.wait_for_selector('[data-act="start"]', timeout=8000)
+                    await pg.evaluate(sub_js, [three, 'lifestory'])
+                    await pc.click('[data-act="start"]')
+                    await pc.wait_for_selector('.gate h2', timeout=8000)
+                    sent_h = await pc.inner_text('.gate h2')
+                    if shots:
+                        await pc.screenshot(path=str(shots / 'take-already.png'))
+                except Exception as e:
+                    sent_h = sent_h or f'멈춤: {str(e)[:60]}'
+                ok('받은 검사: 다른 곳에서 보낸 검사 막기', before == 0 and after == 1 and hsp_btn == 0 and '이미 답을 보낸' in moved_back and '이미 답을 보낸' in sent_h,
+                   f"다시 보인 목록의 보냄 {before}→{after}개, 검사 중 돌아옴 '{moved_back[:28]}', 시작할 때 '{sent_h}'")
+                # 두 곳에서 같은 검사를 끝까지 답했을 때: 먼저 낸 답만 들어가고(검사마다 한 번만 쓰는 자리), 늦게 낸 쪽에는 '이미 답을 보낸 검사예요'
+                late_h = ''
+                first_kept = None
+                try:
+                    four = await pg.evaluate("""async () => { const B = await import('./assets/js/backend.js');
+                      return (await B.createInvite({ name: '링크여섯', tests: ['hspnow'], ownerName: '점검' })).token; }""")
+                    await pc.goto(base + f'take.html?k={four}&t=hspnow')
+                    await pc.wait_for_selector('[data-act="start"]', timeout=8000)
+                    await pc.click('[data-act="start"]')
+                    await pc.wait_for_selector('#pf-consent', timeout=5000)
+                    if await pc.locator('#pf-birth').count():
+                        await pc.fill('#pf-birth', '19900101')
+                    await pc.check('#pf-consent')
+                    await pc.click('[data-act="begin"]')
+                    await pc.wait_for_timeout(300)
+                    await answer_until_done(30, stop_after=11, page=pc)
+                    await pg.evaluate(sub_js, [four, 'hspnow'])
+                    await answer_until_done(6, page=pc)
+                    await pc.wait_for_selector('.gate h2', timeout=8000)
+                    late_h = await pc.inner_text('.gate h2')
+                    first_kept = await pg.evaluate("(t) => { const db = JSON.parse(localStorage.getItem('azit:demo:db')); return ((db.submissions || {})[t] || {}).hspnow || null; }", four)
+                except Exception as e:
+                    late_h = late_h or f'멈춤: {str(e)[:60]}'
+                ok('받은 검사: 두 곳에서 끝까지 답했을 때', '이미 답을 보낸' in late_h and first_kept and first_kept.get('name') == '링크다섯',
+                   f"늦게 낸 쪽 '{late_h}', 남은 답 {'먼저 낸 답' if first_kept and first_kept.get('name') == '링크다섯' else first_kept}")
             await shot('send-after')
             await unlock('result')
             await pg.goto(base + 'me.html')
@@ -790,7 +869,10 @@ async def run(args):
             await pc.goto(base + f'take.html?k={seeded["bad"]}')
             await pc.wait_for_selector('.take-card h1', timeout=8000)
             stopped = await pc.inner_text('.take-card h1')
-            await pg.evaluate("""(t) => { const db = JSON.parse(localStorage.getItem('azit:demo:db')); db.invites[t].expiresAt = Date.now() - 1000; localStorage.setItem('azit:demo:db', JSON.stringify(db)); }""", seeded['token'])
+            # 기한 지남: 링크와 보낸 링크 목록의 기한은 만들 때 같이 정해지므로 둘 다 지난 것으로 바꾼다
+            await pg.evaluate("""(t) => { const db = JSON.parse(localStorage.getItem('azit:demo:db')); const u = JSON.parse(localStorage.getItem('azit:demo:user'));
+              const past = Date.now() - 1000; db.invites[t].expiresAt = past; if (db.inviteIndex && db.inviteIndex[u.uid] && db.inviteIndex[u.uid][t]) db.inviteIndex[u.uid][t].expiresAt = past;
+              localStorage.setItem('azit:demo:db', JSON.stringify(db)); }""", seeded['token'])
             await pc.goto(base + f'take.html?k={seeded["token"]}')
             await pc.wait_for_selector('.take-card h1', timeout=8000)
             expired = await pc.inner_text('.take-card h1')
@@ -798,6 +880,14 @@ async def run(args):
             await pc.wait_for_selector('.take-card h1', timeout=8000)
             missing = await pc.inner_text('.take-card h1')
             ok('멈춘·기한 지난·없는 링크', '멈춘' in stopped and '기한이 지난' in expired and '찾을 수 없어요' in missing, f"'{stopped}' / '{expired}' / '{missing}'")
+            # 닫힌 링크(기한 지남·멈춤)는 상담사 쪽에서 다음에 열 때 남은 답을 지우고 정리했다고 적는다. 열린 링크의 답은 그대로
+            await pg.goto(base + 'send.html')
+            await pg.wait_for_timeout(2500)
+            st = await pg.evaluate(db_js)
+            subs_all = st['db'].get('submissions') or {}
+            idx = (st['db'].get('inviteIndex') or {}).get(st['uid'], {})
+            cleared = [t for t in (seeded['token'], seeded['bad']) if t not in subs_all and (idx.get(t) or {}).get('cleared')]
+            ok('닫힌 링크의 답 정리', len(cleared) == 2 and token in subs_all, f"정리한 링크 {len(cleared)}/2, 열린 링크의 답 {'남음' if token in subs_all else '지워짐'}")
             await pc.close()
             # 목록에서 지우기: 링크와 목록 기록이 사라진다(옮긴 결과는 남는다)
             rm = pg.locator(f'[data-token="{token}"] [data-act="remove"]')
@@ -819,6 +909,51 @@ async def run(args):
               delete db.invites; delete db.submissions; delete db.inviteIndex;
               localStorage.setItem('azit:demo:db', JSON.stringify(db));
             }""")
+
+            # 결과 골라서 PDF로: 검사 결과 목록에서 두 건을 고르면 아래 띠가 뜨고, 'PDF로 저장'은 두 결과지를 이어 그린 화면을 열어 인쇄 창을 한 번 연다
+            await unlock('result')
+            await pg.add_init_script("window.__printed = 0; window.print = () => { window.__printed += 1; };")
+            await pg.goto(base + 'me.html')
+            try:
+                await pg.wait_for_selector('.record [data-pick]', timeout=10000)
+                boxes = pg.locator('.record [data-pick]')
+                n_boxes = await boxes.count()
+                await boxes.nth(0).check()
+                await boxes.nth(1).check()
+                bar = await pg.inner_text('.pick-bar') if await pg.locator('.pick-bar:not([hidden])').count() else ''
+                want = await pg.evaluate("() => [...document.querySelectorAll('.record [data-pick]:checked')].map((c) => c.value)")
+                await pg.click('[data-pick-print]')
+                await pg.wait_for_selector('.print-item [data-body] .cover', timeout=15000)
+                await pg.wait_for_timeout(1500)
+                pr = await pg.evaluate("""() => ({
+                  items: document.querySelectorAll('.print-item').length,
+                  drawn: document.querySelectorAll('.print-item [data-body] .cover').length,
+                  printed: window.__printed, title: document.title,
+                  back: document.querySelector('.print-acts a') ? document.querySelector('.print-acts a').getAttribute('href') : '',
+                  keys: new URLSearchParams(location.search).get('k') || '',
+                })""")
+                await shot('print-two')
+                await pg.emulate_media(media='print')
+                pm = await pg.evaluate("""() => { const it = document.querySelectorAll('.print-item'); return { bar: getComputedStyle(document.querySelector('.print-bar')).display,
+                  brk: it[1] ? getComputedStyle(it[1]).breakBefore : '', toc: [...document.querySelectorAll('.print-items .toc')].every((t) => getComputedStyle(t).display === 'none') }; }""")
+                await pg.emulate_media(media='screen')
+                ok('결과 골라서 PDF로', n_boxes >= 2 and '2건' in bar and pr['items'] == 2 and pr['drawn'] == 2 and pr['printed'] == 1 and '결과지 2건' in pr['title']
+                   and pr['back'] == 'me.html' and sorted(pr['keys'].split(',')) == sorted(want) and pm['bar'] == 'none' and pm['brk'] == 'page' and pm['toc'],
+                   f"체크 상자 {n_boxes}개, 띠 '{' '.join(bar.split())[:20]}', 결과지 {pr['drawn']}/{pr['items']}장, 인쇄 창 {pr['printed']}번, 제목 '{pr['title'][:28]}', 인쇄할 때 위 띠 {pm['bar']}, 둘째 장 앞 {pm['brk']}")
+                # 검사자별 보기의 '결과지 PDF'는 그 분 결과를 모두 담은 주소
+                await pg.goto(base + 'me.html')
+                await pg.wait_for_selector('.record', timeout=10000)
+                await pg.click('[data-by="person"]')
+                href = await pg.get_attribute('.record--person .acts a[href^="print.html"]', 'href') or ''
+                n_person = await pg.evaluate("""async () => {
+                  const B = await import('./assets/js/backend.js'); const E = await import('./assets/js/examinee.js');
+                  const list = await B.listMyResults(); const first = list[0]; return list.filter((r) => E.personKey(r) === E.personKey(first)).length;
+                }""")
+                keys_n = len(href.split('k=')[-1].split('&')[0].split(',')) if 'k=' in href else 0
+                lead = await pg.inner_text('.record--person .meta strong')
+                ok('검사자별 결과지 PDF', href.startswith('print.html?k=') and 'from=me' in href and keys_n == min(n_person, 30), f"{lead.split(chr(10))[0]}: 주소에 {keys_n}건 (그 분 결과 {n_person}건)")
+            except Exception as e:
+                ok('결과 골라서 PDF로', False, f'멈춤: {str(e)[:80]}')
 
             # 상담사 승인과 이름·소속 고치기: 별명으로 온 승인 요청을 흉내 내서, 승인 창에서 이름과 소속을 고쳐 승인하고 다시 고친다
             await unlock('result')
@@ -901,6 +1036,63 @@ async def run(args):
                 await pg.set_viewport_size({'width': 390, 'height': 844})
                 ok('관리 화면 배치', tabs == 3 and panels_ok and filtered_rows == 1 and all(fits.values()),
                    f'탭 {tabs}개, 상담사로 거르면 {filtered_rows}건, 결과 표와 열기 단추가 화면 안에 ' + ', '.join(f"{w}px {'들어옴' if v else '넘침'}" for w, v in fits.items()))
+                # 관리 화면 고르기: '보이는 결과 모두 고르기'는 보이는 줄만큼, '고르기 풀기'로 띠가 사라진다
+                await pg.check('[data-pick-all]')
+                shown_rows = await pg.locator('tbody[data-rows] tr[data-key]').count()
+                n_txt = await pg.inner_text('[data-pick-n]')
+                await pg.click('[data-pick-clear]')
+                await pg.wait_for_timeout(200)
+                bar_gone = await pg.locator('.pick-bar').is_hidden()
+                left_checked = await pg.locator('tbody[data-rows] [data-pick]:checked').count()
+                ok('관리 화면 고르기', f'{shown_rows}건' in n_txt and bar_gone and left_checked == 0, f"보이는 줄 {shown_rows}개, 띠 '{n_txt}', 풀고 나서 띠 {'사라짐' if bar_gone else '남음'}, 남은 체크 {left_checked}개")
+                # 결과의 상담사 바꾸기 (담당자): 세 번째 상담사 계정의 결과를 '다른 상담사'에게. 같은 분 결과는 함께, 다른 분 결과는 그대로, 공유 링크는 새 상담사 것으로
+                share_tok = await pg.evaluate("""() => {
+                  const u = JSON.parse(localStorage.getItem('azit:demo:user'));
+                  const db = JSON.parse(localStorage.getItem('azit:demo:db') || '{}');
+                  const src = Object.values(db.results[u.uid])[0];
+                  let n = 0; // 표의 첫 쪽(최근 30건)에 보이도록 지금 시각으로
+                  const mk = (name, birth, extra = {}) => { const r = { ...src, uid: 'demo-third', email: 'third@azit.local', ownerName: '세번째 상담사', name, birth, createdAt: Date.now() - 1000 * ++n }; delete r.shareToken; delete r.moves; return { ...r, ...extra }; };
+                  const tok = 'SmokeMoveShareAbCdEfGh23';
+                  db.results['demo-third'] = { 'smoke-mv1': mk('옮길검사자', '1988-08-08', { shareToken: tok }), 'smoke-mv2': mk('옮길검사자', '1988-08-08'), 'smoke-mv3': mk('남을검사자', '1977-07-07') };
+                  db.shares = db.shares || {};
+                  db.shares[tok] = { ownerUid: 'demo-third', resultId: 'smoke-mv1', createdBy: 'demo-third', createdAt: Date.now(), payload: { testId: src.testId, name: '옮길검사자', createdAt: src.createdAt, scores: src.scores } };
+                  db.members['demo-third'] = { name: '세번째 상담사', email: 'third@azit.local', approvedAt: Date.now() };
+                  localStorage.setItem('azit:demo:db', JSON.stringify(db));
+                  return tok;
+                }""")
+                await pg.goto(base + 'admin.html')
+                try:
+                    await pg.wait_for_selector('tr[data-key="demo-third/smoke-mv1"] [data-act="move"]', timeout=10000)
+                    await pg.click('tr[data-key="demo-third/smoke-mv1"] [data-act="move"]')
+                    await pg.wait_for_selector('#mv-to', timeout=5000)
+                    mates = await pg.locator('[data-mv-also]').count()
+                    opts = await pg.eval_on_selector_all('#mv-to option', 'os => os.map((o) => o.value).filter(Boolean)')
+                    await pg.select_option('#mv-to', 'demo-other')
+                    label = await pg.inner_text('.modal-actions [data-i="1"]')
+                    await shot('move-result')
+                    await pg.click('.modal-actions [data-i="1"]')
+                    await pg.wait_for_selector('tr[data-key="demo-other/smoke-mv1"]', timeout=8000)
+                    msg = await pg.evaluate(toast_text)
+                    st = await pg.evaluate(db_js)
+                    R = st['db'].get('results') or {}
+                    left = sorted((R.get('demo-third') or {}).keys())
+                    m1 = (R.get('demo-other') or {}).get('smoke-mv1') or {}
+                    m2 = (R.get('demo-other') or {}).get('smoke-mv2') or {}
+                    sh = (st['db'].get('shares') or {}).get(share_tok) or {}
+                    mv = (m1.get('moves') or [{}])[-1]
+                    row_moved = await pg.inner_text('tr[data-key="demo-other/smoke-mv1"] .r-moved') if await pg.locator('tr[data-key="demo-other/smoke-mv1"] .r-moved').count() else ''
+                    ok('결과 상담사 바꾸기', mates == 1 and 'demo-third' not in opts and 'demo-other' in opts and '2건' in label and left == ['smoke-mv3']
+                       and m1.get('uid') == 'demo-other' and m1.get('email') == 'other@azit.local' and m1.get('ownerName') == '다른 상담사' and m2.get('uid') == 'demo-other'
+                       and mv.get('from') == 'demo-third' and mv.get('fromName') == '세번째 상담사' and mv.get('by') == me_uid
+                       and sh.get('ownerUid') == 'demo-other' and sh.get('resultId') == 'smoke-mv1' and sh.get('payload') and m1.get('shareToken') == share_tok
+                       and '세번째 상담사에게서 옮김' in row_moved and '2건을' in msg,
+                       f"같은 분 {mates}건, 받을 상담사 {opts}, 단추 '{label}', 남은 결과 {left}, 옮긴 기록 {mv.get('fromName')}, 공유 링크 주인 {sh.get('ownerUid')}, 표 '{row_moved}', 알림 '{msg[:36]}'")
+                    await pg.goto(base + 'result.html?u=demo-other&r=smoke-mv1')
+                    await pg.wait_for_selector('[data-body] .cover', timeout=10000)
+                    mnote = await pg.inner_text('.moved-note') if await pg.locator('.moved-note').count() else ''
+                    ok('옮겨 온 결과지 안내', '세번째 상담사 상담사님 계정에서' in mnote, mnote[:50])
+                except Exception as e:
+                    ok('결과 상담사 바꾸기', False, f'멈춤: {str(e)[:80]}')
                 await pg.goto(base + 'admin.html?demorole=admin')
                 await pg.wait_for_timeout(1500)
                 line = await pg.inner_text('.role-line') if await pg.locator('.role-line').count() else ''
@@ -909,8 +1101,9 @@ async def run(args):
                 own_acts = await pg.locator(f'tr[data-key^="{me_uid}/"] [data-act]').count()
                 approve_ok = (await pg.locator('#req-t').count() > 0 and await pg.locator('[data-uid="demo-other"] [data-mem="revoke"]').count() > 0
                               and await pg.locator('[data-uid="demo-other"] [data-mem="edit"]').count() > 0)
-                ok('관리자 화면', '관리자' in line and not shown and other_acts == 0 and own_acts > 0 and approve_ok,
-                   f'담당자 기능 {shown or "없음"}, 다른 계정 결과의 공유·지우기 {other_acts}개, 내 결과 {own_acts}개, 상담사 승인 취소·정보 고치기 {"있음" if approve_ok else "없음"}')
+                moves_btn = await pg.locator('[data-act="move"]').count()
+                ok('관리자 화면', '관리자' in line and not shown and other_acts == 0 and own_acts > 0 and approve_ok and moves_btn == 0,
+                   f'담당자 기능 {shown or "없음"}, 다른 계정 결과의 공유·지우기 {other_acts}개, 내 결과 {own_acts}개, 상담사 승인 취소·정보 고치기 {"있음" if approve_ok else "없음"}, 상담사 바꾸기 {moves_btn}개')
                 await pg.goto(base + 'result.html?u=demo-other&r=smoke-other')
                 await pg.wait_for_timeout(1500)
                 acts = await pg.locator('.report-actions [data-act="share"], .report-actions [data-act="delete"]').count()

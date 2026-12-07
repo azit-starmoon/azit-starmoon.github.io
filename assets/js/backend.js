@@ -213,6 +213,12 @@ async function dbRemove(path) {
   if (MODE === 'demo') return demoSet(path, null);
   return fb.D.remove(fb.D.ref(fb.db, path));
 }
+// 여러 자리를 한 번에 쓴다: 모두 되거나 모두 안 된다(값이 null이면 그 자리를 지운다). 자리마다 보안 규칙을 따로 본다
+async function dbUpdate(updates) {
+  await ready();
+  if (MODE === 'demo') { Object.entries(updates).forEach(([p, v]) => demoSet(p, v)); return; }
+  return fb.D.update(fb.D.ref(fb.db), JSON.parse(JSON.stringify(updates))); // undefined는 빼고 null(지우기)은 남긴다
+}
 function newKey(path) {
   if (MODE === 'demo') return pushKey();
   return fb.D.push(fb.D.ref(fb.db, path)).key;
@@ -498,6 +504,48 @@ export async function deleteResult(uid, rid) {
   await dbRemove(`results/${uid}/${rid}`);
 }
 
+// 담당자: 결과를 다른 상담사 계정으로 옮긴다(그 상담사의 '검사 결과'와 종합 결과지로 간다).
+// 결과 번호는 그대로 두고 새 계정에 쓰면서 원래 자리를 지우는데, 두 자리를 한 번에 써서 중간에 끊겨도 결과가 사라지거나 둘로 남지 않는다.
+// 결과 안의 상담사 표시(uid, 이메일, 이름)도 새 상담사로 바꾸고, 누구에게서 언제 옮겼는지 moves에 남긴다.
+// 공유 링크는 주소를 그대로 두고 새 상담사가 멈출 수 있게 다시 쓴다(보안 규칙상 공유는 고쳐 쓸 수 없어 지우고 같은 주소로 새로 쓴다).
+// to: { uid, name, email }. 돌려주는 것: { share } — '' 공유 없음, 'kept' 링크 그대로, 'stuck' 링크는 열리지만 예전 상담사 이름으로 남음, 'lost' 링크가 닫힘
+export async function moveResult(fromUid, rid, { to, fromName = '' } = {}) {
+  const u = requireUser();
+  if (!(await isOwner())) throw new Error('결과의 상담사는 담당자만 바꿀 수 있어요.');
+  const toUid = to && to.uid;
+  if (!toUid || toUid === fromUid) throw new Error('받을 상담사를 골라 주세요.');
+  const rec = await dbGet(`results/${fromUid}/${rid}`);
+  if (!rec) throw new Error('결과를 찾을 수 없어요. 이미 옮겼거나 지웠을 수 있어요.');
+  if (await dbGet(`results/${toUid}/${rid}`)) throw new Error('받을 상담사 계정에 같은 결과가 이미 있어요.');
+  const moves = (Array.isArray(rec.moves) ? rec.moves : Object.values(rec.moves || {})).filter(Boolean).slice(-9);
+  moves.push({ from: fromUid, fromName: String(fromName || rec.ownerName || '').slice(0, 30), to: toUid, toName: String(to.name || '').slice(0, 30), at: Date.now(), by: u.uid });
+  const next = { ...rec, uid: toUid, email: to.email || '', ownerName: String(to.name || rec.ownerName || '').slice(0, 30), moves };
+  await dbUpdate({ [`results/${toUid}/${rid}`]: next, [`results/${fromUid}/${rid}`]: null });
+  if (!rec.shareToken) return { share: '' };
+  const path = `shares/${rec.shareToken}`;
+  try {
+    const sh = await dbGet(path);
+    if (!sh) { await dbSet(`results/${toUid}/${rid}/shareToken`, null); return { share: '' }; }
+    if (sh.ownerUid !== toUid) {
+      await dbRemove(path);
+      await dbSet(path, { ...sh, ownerUid: toUid, createdBy: u.uid });
+    }
+    return { share: 'kept' };
+  } catch (e) {
+    console.warn('공유 링크 옮기기', e);
+    const still = await dbGet(path).catch(() => null);
+    if (still) return { share: still.ownerUid === toUid ? 'kept' : 'stuck' };
+    await dbSet(`results/${toUid}/${rid}/shareToken`, null).catch(() => {});
+    return { share: 'lost' };
+  }
+}
+
+// 결과지 여러 건을 이어 붙여 PDF로 저장하는 화면. keys: '계정/결과번호' 목록
+export const PRINT_MAX = 30;
+export function printUrl(keys) {
+  return `print.html?k=${keys.slice(0, PRINT_MAX).join(',')}`;
+}
+
 // ── 공유 링크 ────────────────────────────────────
 function newToken() {
   const chars = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -614,6 +662,12 @@ export async function inviteSubmittedAt(token, testId) {
 // 내담자: 답 내기 (검사마다 한 번). 건너뛴 문항(null)은 0으로 바꿔 저장한다
 export async function submitInvite(token, testId, data) {
   if (!validToken(token)) throw new Error('링크가 올바르지 않아요.');
+  if (MODE === 'demo') {
+    // 체험 모드도 보안 규칙과 같이: 열린 링크에 적힌 검사 자리에, 검사마다 한 번만 쓸 수 있다
+    const inv = demoGet(`invites/${token}`);
+    const open = inv && !inv.cancelledAt && inv.expiresAt > Date.now() && inv.tests && inv.tests[testId] === true;
+    if (!open || demoGet(`submissions/${token}/${testId}`)) throw new Error('PERMISSION_DENIED: 체험 모드에서 보안 규칙과 같이 막았어요.');
+  }
   await dbSet(`submissions/${token}/${testId}`, { ...data, answers: encodeAnswers(data.answers) });
 }
 
@@ -634,6 +688,12 @@ export async function readSubmissions(token) {
 export async function dropSubmission(token, testId) {
   if (!validToken(token)) return;
   await dbRemove(`submissions/${token}/${testId}`);
+}
+
+// 상담사: 닫힌 링크(기한이 지났거나 멈춘 것)에 남은 답을 모두 지운다
+export async function dropSubmissions(token) {
+  if (!validToken(token)) return;
+  await dbRemove(`submissions/${token}`);
 }
 
 // 상담사: 보낸 링크 기록 고치기 (patch의 키는 'got/emotion'처럼 그 아래 자리)

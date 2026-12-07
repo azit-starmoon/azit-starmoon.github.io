@@ -19,6 +19,29 @@ const DONE = `azit:link:done:${token}`;
 const readDone = () => { try { return new Set(JSON.parse(localStorage.getItem(DONE) || '[]')); } catch (e) { return new Set(); } };
 const writeDone = (set) => { try { localStorage.setItem(DONE, JSON.stringify([...set])); } catch (e) { /* 저장소를 못 쓰면 계정 기록만 본다 */ } };
 
+let view = ''; // 'landing' 받은 검사 목록, 'run' 검사 중
+let ctx = null; // { inv, order, done }
+const sentHere = new Set(); // 이 화면에서 답을 보낸 검사
+
+// 서버에 낸 시각이 있는 검사를 done에 더한다 (링크가 열려 있는 동안 남아 있다)
+async function serverDone(ids, done) {
+  await Promise.all(ids.map(async (id) => {
+    if (done.has(id)) return;
+    const at = await inviteSubmittedAt(token, id).catch(() => null);
+    if (at) done.add(id);
+  }));
+}
+
+// 이미 보낸 검사의, 이 기기에 남은 진행 기록을 지운다
+function dropProgress(id) {
+  const pre = `azit:link:${token}:${id}:`;
+  try {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith(pre)) keys.push(k); }
+    keys.forEach((k) => localStorage.removeItem(k));
+  } catch (e) { /* 저장소를 못 쓰는 환경 */ }
+}
+
 function demoBar() {
   if (!isDemo) return;
   const bar = document.createElement('div');
@@ -59,7 +82,7 @@ function progressOf(id) {
   return 0;
 }
 
-function landing(inv, order, done) {
+function landing(inv, order, done, already = '') {
   document.title = '받은 검사 | AZIT : Star&Moon';
   const left = order.filter((id) => !done.has(id));
   const all = !left.length;
@@ -67,6 +90,7 @@ function landing(inv, order, done) {
   shell(`<section class="take-card" aria-labelledby="take-title">
     <p class="take-from">${esc(inv.ownerName)} 상담사님이 보낸 검사</p>
     <h1 id="take-title" tabindex="-1" data-focus>${esc(inv.name)} 님, ${all ? '모두 마쳤어요' : '반가워요'}</h1>
+    ${already ? `<p class="take-notice" role="status"><strong>${esc((getTestMeta(already) || {}).title || '')}</strong>: 이미 답을 보낸 검사예요. 같은 검사는 한 번만 보낼 수 있어요.</p>` : ''}
     <p class="take-lead">${all
       ? `보내 주신 답은 ${esc(inv.ownerName)} 상담사님께 잘 전해졌어요. 결과는 상담사님이 함께 보며 안내해 드려요. 고마워요.`
       : '아래 검사를 차례로 해 주세요. 정답은 없어요. 요즘의 나에게 가까운 쪽을 편하게 고르면 돼요. 결과는 상담사님이 함께 보며 안내해 드려요.'}</p>
@@ -76,9 +100,9 @@ function landing(inv, order, done) {
       const isDone = done.has(id);
       const n = isDone ? 0 : progressOf(id);
       const first = id === left[0];
-      return `<li class="${isDone ? 'is-done' : ''}">
+      return `<li class="${isDone ? 'is-done' : ''}" data-test="${esc(id)}">
         <span class="n" aria-hidden="true">${isDone ? '✓' : i + 1}</span>
-        <div class="t"><strong>${esc(m.title)}</strong><span>${m.items}문항 · 약 ${m.minutes}분${n ? ` · ${n}문항까지 답함` : ''}</span></div>
+        <div class="t"><strong>${esc(m.title)}</strong><span>${isDone ? '답을 보냈어요. 다시 할 수 없어요' : `${m.items}문항 · 약 ${m.minutes}분${n ? ` · ${n}문항까지 답함` : ''}`}</span></div>
         ${isDone ? '<span class="tag take-sent">보냄<span class="sr-only"> (답을 보낸 검사)</span></span>'
           : `<a class="btn btn--small${first ? '' : ' btn--ghost'}" href="${home}&amp;t=${encodeURIComponent(id)}">${n ? '이어서 하기' : '시작하기'}</a>`}
       </li>`;
@@ -100,17 +124,16 @@ function landing(inv, order, done) {
 
   // 다른 기기에서 이미 보낸 검사도 '보냄'으로 (낸 시각만 읽을 수 있다)
   const done = readDone();
-  await Promise.all(order.map(async (id) => {
-    if (done.has(id)) return;
-    const at = await inviteSubmittedAt(token, id).catch(() => null);
-    if (at) done.add(id);
-  }));
+  await serverDone(order, done);
   writeDone(done);
+  done.forEach(dropProgress);
+  ctx = { inv, order, done };
 
   if (testId && order.includes(testId) && !done.has(testId)) {
     const def = await loadTest(testId);
     if (def) {
       document.title = `${def.title} | AZIT : Star&Moon`;
+      view = 'run';
       await runTest(def, app, {
         ownerName: inv.ownerName,
         resume: resume === null ? undefined : resume,
@@ -118,13 +141,45 @@ function landing(inv, order, done) {
           token, invite: inv, tests: order, done,
           submit: (id, payload) => submitInvite(token, id, payload),
           submittedAt: (id) => inviteSubmittedAt(token, id),
-          markDone: () => writeDone(done),
+          // here=false: 이 화면에서 보낸 게 아니라 다른 창·기기에서 보낸 걸 알게 된 것
+          markDone: (id, here = true) => { if (here && id) sentHere.add(id); writeDone(done); },
         },
       });
       demoBar();
       return;
     }
   }
+  // 이미 보낸 검사를 다시 열면(예전 화면의 '시작하기', 뒤로 가기 등) 목록에 그 사실을 알린다
+  const already = testId && done.has(testId) ? testId : '';
   if (testId) { try { history.replaceState(null, '', home); } catch (e) { /* */ } }
-  landing(inv, order, done);
+  view = 'landing';
+  landing(inv, order, done, already);
 })();
+
+// 뒤로 가기로 돌아오면 브라우저가 예전 화면을 그대로 꺼내 보여 준다(그때는 아직 '시작하기'였다).
+// 그래서 다시 보이게 될 때마다 보낸 검사를 다시 확인한다: 목록이면 고쳐 그리고, 검사 중인데 그 검사를 이미 다른 곳에서 보냈으면 목록으로 보낸다
+let checking = null;
+let checkedAt = 0;
+function recheck(force = false) {
+  if (!ctx || checking || (!force && Date.now() - checkedAt < 4000)) return checking;
+  checkedAt = Date.now();
+  checking = (async () => {
+    const { inv, order } = ctx;
+    if (view === 'landing') {
+      const done = new Set([...ctx.done, ...readDone()]);
+      await serverDone(order, done);
+      if (order.some((id) => done.has(id) !== ctx.done.has(id))) {
+        ctx.done = done;
+        writeDone(done);
+        done.forEach(dropProgress);
+        landing(inv, order, done);
+      }
+    } else if (view === 'run' && testId && !sentHere.has(testId)) {
+      const at = readDone().has(testId) || (await inviteSubmittedAt(token, testId).catch(() => null));
+      if (at) location.replace(`${home}&t=${encodeURIComponent(testId)}`);
+    }
+  })().finally(() => { checking = null; });
+  return checking;
+}
+window.addEventListener('pageshow', (e) => { if (e.persisted) recheck(true); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') recheck(); });

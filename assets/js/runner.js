@@ -630,6 +630,26 @@ export async function runTest(def, mount, opts = {}) {
     </section>`;
   }
 
+  // 링크: 다른 창이나 기기에서 이 검사를 이미 보냈으면 시작하지 않고 알린다 (같은 검사는 한 번만 보낼 수 있다)
+  async function linkSent() {
+    if (!L) return false;
+    const at = L.done.has(def.id) || (await within(L.submittedAt(def.id), 5000, null));
+    if (!at) return false;
+    L.done.add(def.id);
+    if (L.markDone) L.markDone(def.id, false);
+    clearProgress('L');
+    S.step = 'sent';
+    render();
+    return true;
+  }
+  function renderLinkSent() {
+    stage.innerHTML = `<section class="gate" style="margin-top:0" aria-live="polite">
+      <h2 tabindex="-1" data-focus>이미 답을 보낸 검사예요</h2>
+      <p>${esc(def.title)}: 다른 화면이나 기기에서 이미 답을 보냈어요. 같은 검사는 한 번만 보낼 수 있어요.</p>
+      <a class="btn btn--block" href="${homeHref}">받은 검사 목록으로</a>
+    </section>`;
+  }
+
   function renderLinkDone() {
     const left = L.tests.filter((id) => !L.done.has(id));
     const at = L.tests.indexOf(def.id);
@@ -683,6 +703,7 @@ export async function runTest(def, mount, opts = {}) {
     else if (S.step === 'working') renderWorking(L ? '답을 보내고 있어요' : undefined);
     else if (S.step === 'done') (L ? renderLinkDone : renderDone)();
     else if (S.step === 'error') renderSaveError();
+    else if (S.step === 'sent') renderLinkSent();
     focusStage();
   }
 
@@ -756,17 +777,21 @@ export async function runTest(def, mount, opts = {}) {
 
   // 링크로 받은 검사: 채점하지 않고 답만 보낸다(채점은 링크를 만든 상담사 쪽에서). 이미 낸 검사면 낸 것으로 본다
   async function submitLink(used, durationSec) {
-    const payload = { testId: def.id, version: def.version, answers: used, name: S.name, ...(S.birth ? { birth: S.birth } : {}), durationSec, submittedAt: Date.now() };
+    // '다시 보내기'도 처음 보낸 시각을 그대로 쓴다: 첫 시도가 실제로 들어갔다면 낸 시각이 같아서 이 화면이 보낸 것으로 알아본다
+    if (!S.sentAt) S.sentAt = Date.now();
+    const payload = { testId: def.id, version: def.version, answers: used, name: S.name, ...(S.birth ? { birth: S.birth } : {}), durationSec, submittedAt: S.sentAt };
     try {
       await Promise.all([L.submit(def.id, payload), delay(1200)]);
     } catch (e) {
+      // 보낸 게 들어갔는데 응답만 늦었으면 낸 시각이 이 답의 것이다. 다른 시각이면 다른 화면·기기에서 먼저 보낸 것이라 이 답은 들어가지 않았다
       const at = await within(L.submittedAt(def.id), 6000, null);
       if (!at) { console.error(e); S.step = 'error'; render(); return; }
+      if (at !== payload.submittedAt) { await linkSent(); return; }
     }
     L.done.add(def.id);
     if (L.markDone) L.markDone(def.id);
     clearProgress();
-    Object.assign(S, { doneName: S.name, doneAt: Date.now(), sid: '', savedAt: 0, answers: {}, birth: '', birthText: '', consent: false, startedAt: 0, pi: 0, ii: 0, items: [], step: 'done' });
+    Object.assign(S, { doneName: S.name, doneAt: Date.now(), sid: '', savedAt: 0, answers: {}, birth: '', birthText: '', consent: false, startedAt: 0, pi: 0, ii: 0, items: [], sentAt: 0, step: 'done' });
     render();
   }
 
@@ -825,6 +850,7 @@ export async function runTest(def, mount, opts = {}) {
   }
 
   async function begin(fresh, sid = '') {
+    S.sentAt = 0;
     await flush(); // 앞 검사자의 마지막 답을 먼저 올려 둔다
     if (!fresh) await syncing; // 다른 기기에서 더 진행했으면 그 기록으로 이어 간다
     const prog = fresh ? null : loadSession(sid);
@@ -880,10 +906,14 @@ export async function runTest(def, mount, opts = {}) {
       return;
     }
     const act = t.dataset.act;
-    if (act === 'start' || act === 'restart') begin(true);
+    if (act === 'start' || act === 'restart') {
+      if (L) { t.disabled = true; const sent = await linkSent(); t.disabled = false; if (sent) return; }
+      begin(true);
+    }
     else if (act === 'resume') {
       const sid = t.dataset.sid || '';
       t.disabled = true;
+      if (await linkSent()) return;
       await syncing;
       if (!loadSession(sid)) { toast('이 검사는 이미 끝났거나 지워졌어요.'); render(); return; }
       await begin(false, sid);
@@ -910,6 +940,7 @@ export async function runTest(def, mount, opts = {}) {
       // 같은 이름(과 생년월일)으로 하다 멈춘 검사가 있으면 먼저 물어본다. 생년월일 없이 저장된 예전 진행도 같은 이름이면 묻는다.
       // 다른 기기에서 하다 멈춘 진행도 찾도록, 계정 기록을 다 읽고(끝난 진행은 정리하고) 나서 찾는다. 보통은 이미 끝나 있다
       t.disabled = true;
+      if (await linkSent()) return;
       await syncing;
       t.disabled = false;
       const same = L ? null : listSessions().find((v) => v.sid !== S.sid && doneCount(v) > 0 && samePerson(v, S));

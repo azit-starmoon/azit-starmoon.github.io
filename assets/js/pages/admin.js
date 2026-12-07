@@ -1,11 +1,12 @@
 import { mountHeader, mountFooter, esc, toast, modal, fmtDate, shortDate, copyText, resultCode, setRequestBadge } from '../ui.js';
 import {
-  listAllResults, listUsers, deleteResult, createShare, revokeShare, resultUrl, personUrl, shareUrl, isDemo, currentUser, setResultBirth,
+  listAllResults, listUsers, deleteResult, createShare, revokeShare, resultUrl, personUrl, shareUrl, isDemo, currentUser, setResultBirth, moveResult,
   isUserAdmin, setUserAdmin, listAdmins, listRequests, listMembers, approveMember, updateMember, rejectRequest, revokeMember,
 } from '../backend.js';
 import { OWNER_EMAIL } from '../config.js';
 import { TESTS, groupIds, loadTest, codeOf } from '../registry.js';
-import { fmtBirth, parseBirth, longBirth } from '../examinee.js';
+import { fmtBirth, parseBirth, longBirth, personKey } from '../examinee.js';
+import { createPicker } from '../pick.js';
 import { requireLogin } from '../guard.js';
 import { requireUnlock, watchLock } from '../lock.js';
 import { TEMP_TYPES as TC_TYPES, CHAR_SHAPES as TC_SHAPES } from '../../../tests/temperament/content.js';
@@ -31,6 +32,9 @@ const tabFromHash = () => { const h = location.hash.replace('#', ''); return TAB
 // tab: 지금 탭, q/test/owner: 결과 찾기와 거르기, mq: 상담사 찾기, limit: 결과 몇 건까지 보여 줄지
 const view = { tab: tabFromHash(), q: '', test: '', owner: '', mq: '', limit: PAGE };
 const ia = { test: '', level: 0, flat: true, ran: false }; // 문항 분석 화면 상태
+// 결과를 골라 결과지를 한 번에 PDF로 (결과 표의 체크 상자)
+const picker = createPicker({ from: 'admin', onChange: () => picker.paint(box) });
+picker.wire(box);
 
 (async () => {
   const st = await requireLogin();
@@ -161,6 +165,7 @@ function draw() {
         <select class="input" data-owner aria-label="상담사 고르기"><option value="">모든 상담사</option>${owners.map(([uid, name]) => `<option value="${esc(uid)}" ${view.owner === uid ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select>
         ${me.owner ? '<span class="spacer"></span><button type="button" class="btn btn--ghost btn--small" data-csv>CSV 내려받기</button>' : ''}
       </div>
+      <p class="pick-line"><label class="pick-all"><input type="checkbox" data-pick-all> 보이는 결과 모두 고르기</label><span>골라서 결과지를 PDF 하나로 저장할 수 있어요</span></p>
       <p class="list-meta" data-meta aria-live="polite"></p>
       <div class="table-wrap"><table class="list list--results">
         <colgroup><col class="c-who"><col class="c-test"><col class="c-sum"><col class="c-owner"><col class="c-date"><col class="c-acts"></colgroup>
@@ -368,21 +373,23 @@ function drawRows() {
   }
   const shown = rows.slice(0, view.limit);
   tb.innerHTML = shown
-    .map((r) => `<tr data-key="${esc(r.uid)}/${esc(r.rid)}">
-      <td class="r-who"><a class="person-link" href="${personUrl(r.uid, r.rid)}" title="이 검사자의 종합 결과지"><strong>${esc(r.name || '이름 없음')}</strong></a><span>${r.birth ? esc(fmtBirth(r.birth)) : '생년월일 없음'}</span></td>
+    .map((r) => `<tr data-key="${esc(r.uid)}/${esc(r.rid)}" data-pick-row>
+      <td class="r-who"><label class="pick"><input type="checkbox" data-pick value="${esc(r.uid)}/${esc(r.rid)}" aria-label="${esc(r.name || '이름 없음')} 님 ${esc(title(r.testId))} 결과 고르기"></label><a class="person-link" href="${personUrl(r.uid, r.rid)}" title="이 검사자의 종합 결과지"><strong>${esc(r.name || '이름 없음')}</strong></a><span>${r.birth ? esc(fmtBirth(r.birth)) : '생년월일 없음'}</span></td>
       <td class="r-test">${codeOf(r.testId) ? `<span class="tcard-code">${esc(codeOf(r.testId))}</span>` : ''}<span class="r-test-name">${esc(title(r.testId))}</span></td>
       <td class="r-sum"><span class="clamp">${esc(summaryOf(r))}</span></td>
-      <td class="r-owner" title="${esc(r.email || '')}"><strong>${esc(ownerLabel(r))}</strong><span>${esc(ownerTeam(r) || r.email || '')}</span></td>
+      <td class="r-owner" title="${esc(r.email || '')}"><strong>${esc(ownerLabel(r))}</strong><span>${esc(ownerTeam(r) || r.email || '')}</span>${movedLine(r)}${me.owner ? `<button type="button" class="btn btn--text btn--small r-move" data-act="move" aria-label="${esc(r.name || '이름 없음')} 님 결과의 상담사 바꾸기">바꾸기</button>` : ''}</td>
       <td class="r-date">${esc(shortDate(r.createdAt))}${r.shareToken ? '<span class="tag tag--brand">공유 중</span>' : ''}</td>
       <td class="acts"><a class="btn btn--small" href="${resultUrl(r.uid, r.rid)}">열기</a>${canEditResult(r) ? `<button type="button" class="btn btn--ghost btn--small" data-act="share">공유</button><button type="button" class="btn btn--text btn--small" data-act="delete">지우기</button>` : ''}</td>
     </tr>`)
     .join('');
   if (more) more.innerHTML = rows.length > shown.length ? `<button type="button" class="btn btn--ghost" data-more-btn>더 보기 <span>${rows.length - shown.length}건 남음</span></button>` : '';
+  picker.paint(box);
   tb.onclick = async (e) => {
     const b = e.target.closest('[data-act]');
     if (!b) return;
     const [uid, rid] = b.closest('[data-key]').dataset.key.split('/');
     const rec = all.find((x) => x.uid === uid && x.rid === rid);
+    if (b.dataset.act === 'move') { await moveForm(rec); return; }
     if (b.dataset.act === 'share') {
       b.disabled = true;
       try {
@@ -410,11 +417,87 @@ function drawRows() {
       try {
         await deleteResult(uid, rid);
         all = all.filter((x) => !(x.uid === uid && x.rid === rid));
+        picker.picked.delete(`${uid}/${rid}`);
+        picker.sync();
         toast('결과를 지웠어요.');
         draw();
       } catch (err) { console.error(err); toast('지우지 못했어요.'); }
     }
   };
+}
+
+// ── 결과의 상담사 바꾸기 (담당자) ─────────────────
+// 결과를 다른 상담사 계정으로 옮긴다. 보안 규칙에서도 다른 계정의 결과를 쓰고 지우는 일은 담당자만 된다.
+// 같은 분(이름과 생년월일이 같은 결과)이 그 계정에 더 있으면 함께 옮길지 고른다(기본은 함께, 상담을 넘겨받는 경우가 많아서).
+function movedLine(r) {
+  const mv = Array.isArray(r.moves) ? r.moves[r.moves.length - 1] : null;
+  return mv ? `<span class="r-moved" title="${esc(fmtDate(mv.at, true))}에 옮김">${esc(mv.fromName || '다른 상담사')}에게서 옮김</span>` : '';
+}
+
+// 결과를 받을 수 있는 계정: 승인된 상담사, 관리자, 담당자 (지금 계정은 빼고)
+function targetsFor(uid) {
+  const owner = ownerUid();
+  const ids = new Set([...Object.keys(members || {}), ...Object.keys(admins || {}).filter((k) => admins[k] === true), ...(owner ? [owner] : [])]);
+  ids.delete(uid);
+  return [...ids].map((id) => {
+    const m = members[id] || {};
+    const u = users[id] || {};
+    return { uid: id, name: m.name || u.name || (id === owner ? '담당자' : '이름 없음'), email: m.email || u.email || '', team: m.note || '', role: id === owner ? '담당자' : admins[id] ? '관리자' : '' };
+  }).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+}
+
+async function moveForm(rec) {
+  if (!me.owner || !rec) return;
+  const targets = targetsFor(rec.uid);
+  if (!targets.length) { toast('결과를 옮겨 받을 다른 상담사 계정이 없어요.'); return; }
+  const mates = all.filter((x) => x.uid === rec.uid && x.rid !== rec.rid && personKey(x) === personKey(rec));
+  let pick = null;
+  let also = [];
+  const res = await modal({
+    title: '상담사 바꾸기',
+    body: `<p><strong>${esc(rec.name || '이름 없음')}</strong> 님의 ${esc(title(rec.testId))} 결과(${esc(shortDate(rec.createdAt))})를 다른 상담사 계정으로 옮겨요.</p>
+      <dl class="mv-from"><div><dt>지금 상담사</dt><dd>${esc(ownerLabel(rec))}${ownerTeam(rec) ? `, ${esc(ownerTeam(rec))}` : ''}</dd></div></dl>
+      <div class="field"><label for="mv-to">받을 상담사</label><select class="input" id="mv-to"><option value="">골라 주세요</option>${targets.map((t) => `<option value="${esc(t.uid)}">${esc(t.name)}${t.team ? `, ${esc(t.team)}` : ''}${t.role ? ` (${t.role})` : ''}</option>`).join('')}</select></div>
+      ${mates.length ? `<fieldset class="mv-also"><legend>같은 분의 다른 결과도 함께 옮길까요? <span>이름${rec.birth ? '과 생년월일' : ''}이 같은 결과 ${mates.length}건</span></legend>
+        <ul class="birth-pick">${mates.map((x) => `<li><label><input type="checkbox" data-mv-also="${esc(x.rid)}" checked><span>${esc(title(x.testId))}, ${esc(shortDate(x.createdAt))}</span></label></li>`).join('')}</ul></fieldset>` : ''}
+      <p class="mv-note">옮기면 지금 상담사님은 이 결과를 볼 수 없고, 받는 상담사님의 '검사 결과'와 종합 결과지에 들어가요. 내담자에게 보낸 공유 링크는 주소 그대로 열리고, 멈추는 것도 받는 상담사님이 할 수 있어요. 결과에는 옮긴 기록이 남아요.</p>`,
+    actions: [{ label: '취소', value: false }, { label: '옮기기', value: true, primary: true }],
+    onOpen: (root) => {
+      const sel = root.querySelector('#mv-to');
+      const go = root.querySelector('.modal-actions [data-i="1"]');
+      const sync = () => {
+        pick = targets.find((t) => t.uid === sel.value) || null;
+        also = [...root.querySelectorAll('[data-mv-also]:checked')].map((x) => x.dataset.mvAlso);
+        go.disabled = !pick;
+        go.textContent = also.length ? `${1 + also.length}건 옮기기` : '옮기기';
+      };
+      sel.addEventListener('change', sync);
+      root.querySelectorAll('[data-mv-also]').forEach((x) => x.addEventListener('change', sync));
+      sync();
+      sel.focus();
+    },
+  });
+  if (!res || !pick) return;
+  const fromName = ownerLabel(rec);
+  let done = 0;
+  let lost = 0;
+  let stuck = 0;
+  try {
+    for (const rid of [rec.rid, ...also]) {
+      const r = await moveResult(rec.uid, rid, { to: pick, fromName });
+      if (r.share === 'lost') lost++;
+      if (r.share === 'stuck') stuck++;
+      picker.picked.delete(`${rec.uid}/${rid}`);
+      done++;
+    }
+    toast(`${done}건을 ${pick.name} 상담사님 계정으로 옮겼어요.${lost ? ` 공유 링크 ${lost}건은 닫혀서 다시 만들어야 해요.` : ''}${stuck ? ` 공유 링크 ${stuck}건은 예전 상담사 이름으로 남았어요. '공유'에서 멈추고 다시 만들 수 있어요.` : ''}`, 5200);
+  } catch (err) {
+    console.error(err);
+    const why = /[가-힣]/.test(String(err && err.message)) ? ` ${err.message}` : ' 잠시 후 다시 시도해 주세요.';
+    toast(done ? `${done}건까지 옮기고 멈췄어요.${why}` : `옮기지 못했어요.${why}`, 5200);
+  }
+  picker.sync();
+  await load();
 }
 
 // ── 생년월일 넣기 (담당자) ─────────────────────

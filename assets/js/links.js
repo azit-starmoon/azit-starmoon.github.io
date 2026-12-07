@@ -2,8 +2,10 @@
 // 내담자가 링크로 낸 답(submissions)은, 링크를 만든 상담사가 사이트를 열 때 이 기기에서 채점해서
 // 그 상담사의 결과(results)로 옮긴다. 결과 키는 '낸 시각 + 링크·검사에서 나온 글자'로 정해서
 // 두 기기에서 함께 옮겨도 결과가 두 번 생기지 않는다(결과는 한 번 쓰면 고칠 수 없다).
+// 옮긴 답은 링크가 열려 있는 동안 그대로 둔다. 받는 분 화면이 다른 기기에서도 그 검사를 '보냄'으로 보여 주고(낸 시각만 읽힌다),
+// 검사마다 한 번만 쓸 수 있는 자리라서 같은 검사를 다시 낼 수도 없다. 기한이 지나거나 멈춘 링크는 남은 답을 한꺼번에 지운다.
 import {
-  currentUser, listMyInvites, readSubmissions, dropSubmission, markInvite, saveResult, getResult, timeKey, inviteTests, inviteUrl,
+  currentUser, listMyInvites, readSubmissions, dropSubmissions, markInvite, saveResult, getResult, timeKey, inviteTests, inviteUrl,
 } from './backend.js';
 import { loadTest, getTestMeta } from './registry.js';
 
@@ -70,14 +72,17 @@ export function importLinks() {
     for (const inv of list) {
       const tests = inviteTests(inv);
       const got = inv.got || {};
-      if (tests.every((id) => got[id]) || now - (inv.expiresAt || 0) > KEEP_AFTER) continue;
+      const closed = !!inv.cancelledAt || now > (inv.expiresAt || 0);
+      const allGot = tests.length > 0 && tests.every((id) => got[id]);
+      if (closed ? inv.cleared : allGot) continue; // 열린 링크는 다 옮겼으면 끝, 닫힌 링크는 정리했으면 끝
+      if (!allGot && now - (inv.expiresAt || 0) > KEEP_AFTER) continue;
       let subs = {};
       try { subs = await readSubmissions(inv.token); } catch (e) { continue; }
+      let pending = 0; // 이번에 옮기지 못해 다음에 다시 볼 답
       for (const [testId, sub] of Object.entries(subs)) {
-        if (!tests.includes(testId)) continue;
-        if (got[testId]) { await dropSubmission(inv.token, testId).catch(() => {}); continue; }
+        if (!tests.includes(testId) || got[testId]) continue;
         const def = await loadTest(testId).catch(() => null);
-        if (!def) continue;
+        if (!def) { pending++; continue; }
         const { used, ok } = cleanAnswers(def, sub.answers);
         if (!ok) { await markInvite(inv.token, { [`bad/${testId}`]: true }).catch(() => {}); continue; }
         try {
@@ -98,12 +103,18 @@ export function importLinks() {
           }
           await markInvite(inv.token, { [`got/${testId}`]: rid });
           got[testId] = rid;
-          await dropSubmission(inv.token, testId).catch(() => {});
           out.imported++;
           out.items.push({ token: inv.token, testId, rid, name: record.name });
         } catch (e) {
+          pending++;
           console.warn('링크 결과 옮기기', testId, e);
         }
+      }
+      if (closed && !pending) {
+        try {
+          await dropSubmissions(inv.token);
+          await markInvite(inv.token, { cleared: now });
+        } catch (e) { console.warn('닫힌 링크의 답 정리', e); }
       }
     }
     return out;

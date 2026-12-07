@@ -1,5 +1,5 @@
 {
- "v": "20261127-170240",
+ "v": "20261207-013322",
  "files": [
   "./",
   "admin.html",
@@ -19,11 +19,13 @@
   "assets/js/pages/login.js",
   "assets/js/pages/me.js",
   "assets/js/pages/person.js",
+  "assets/js/pages/print.js",
   "assets/js/pages/result.js",
   "assets/js/pages/send.js",
   "assets/js/pages/take.js",
   "assets/js/pages/test.js",
   "assets/js/pairs.js",
+  "assets/js/pick.js",
   "assets/js/registry.js",
   "assets/js/runner.js",
   "assets/js/summaries.js",
@@ -35,6 +37,7 @@
   "login.html",
   "me.html",
   "person.html",
+  "print.html",
   "result.html",
   "send.html",
   "take.html",

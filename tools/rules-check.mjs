@@ -153,12 +153,14 @@ function canWrite(auth, tree, path, value) {
 
 // ── 점검할 상황 ──
 const TOKEN = 'AbCdEfGhJkMnPqRsTuVw2345';
+const MOVEDTOK = 'MoVeDtOkAbCdEfGhJkMnPq23'; // 담당자가 결과를 옮기면서 새 상담사 것으로 다시 쓴 공유 링크
 const NEWTOK = 'ZyXwVuTsRqPnMkJhGfEd9876';
 const WHO = {
   owner: { uid: 'own', token: { email: OWNER_EMAIL, email_verified: true } },
   fake: { uid: 'fake', token: { email: OWNER_EMAIL, email_verified: false } },
   admin: { uid: 'adm', token: { email: 'adm@example.com', email_verified: true } },
   member: { uid: 'mem', token: { email: 'mem@example.com', email_verified: true } },
+  member2: { uid: 'mem2', token: { email: 'mem2@example.com', email_verified: true } },
   pending: { uid: 'req', token: { email: 'req@example.com', email_verified: true } },
   anon: null,
 };
@@ -172,8 +174,8 @@ const TREE = {
   members: { mem: member('상담1'), mem2: member('상담2'), adm2: member('관리2') },
   requests: { req: { name: '요청', email: 'req@example.com', createdAt: NOW } },
   users: { own: { name: '담당', email: OWNER_EMAIL, updatedAt: NOW }, adm: { name: '관리', updatedAt: NOW }, mem: { name: '상담1', updatedAt: NOW } },
-  results: { mem: { r1: rec({ shareToken: TOKEN }) }, mem2: { r2: rec() }, adm: { r3: rec() }, own: { r4: rec() } },
-  shares: { [TOKEN]: share('mem', 'mem', 'r1') },
+  results: { mem: { r1: rec({ shareToken: TOKEN }) }, mem2: { r2: rec(), r5: rec({ shareToken: MOVEDTOK, moves: [{ from: 'mem', to: 'mem2', at: NOW, by: 'own' }] }) }, adm: { r3: rec() }, own: { r4: rec() } },
+  shares: { [TOKEN]: share('mem', 'mem', 'r1'), [MOVEDTOK]: share('mem2', 'own', 'r5') },
   drafts: { mem: { d1: draft() } },
 };
 
@@ -215,6 +217,10 @@ const CASES = [
   ['담당자: 다른 계정 결과 공유 표시', 'owner', 'write', 'results/mem2/r2/shareToken', NEWTOK, true],
   ['담당자: 다른 계정 결과 공유 링크 만들기', 'owner', 'write', `shares/${NEWTOK}`, share('mem2', 'own', 'r2'), true],
   ['담당자: 남이 만든 공유 링크 멈추기', 'owner', 'write', `shares/${TOKEN}`, null, true],
+  // 결과의 상담사 바꾸기: 새 계정에 같은 번호로 쓰고 원래 자리를 지운 뒤(한 번에), 공유 링크를 같은 주소로 새 상담사 것으로 다시 쓴다
+  ['담당자: 결과를 다른 상담사 계정으로 옮기기', 'owner', 'write', [['results/mem2/r1', rec({ uid: 'mem2', shareToken: TOKEN, moves: [{ from: 'mem', fromName: '상담1', to: 'mem2', toName: '상담2', at: NOW, by: 'own' }] })], ['results/mem/r1', null]], true],
+  ['담당자: 옮긴 결과의 공유 링크를 새 상담사 것으로 다시 쓰기', 'owner', 'write', [[`shares/${TOKEN}`, null], [`shares/${TOKEN}`, share('mem2', 'own', 'r1')]], true],
+  ['담당자: 공유 링크를 지우지 않고 고쳐 쓰기', 'owner', 'write', `shares/${TOKEN}/ownerUid`, 'mem2', false],
   ['담당자: 내 결과 저장 (승인 목록에 없어도)', 'owner', 'write', 'results/own/new', rec(), true],
   ['담당자: 내 진행 저장', 'owner', 'write', 'drafts/own/d', draft(), true],
   ['같은 주소지만 이메일 확인 안 됨: 모든 결과', 'fake', 'read', 'results', false],
@@ -237,6 +243,8 @@ const CASES = [
   ['관리자: 다른 계정 결과 공유 표시', 'admin', 'write', 'results/mem2/r2/shareToken', NEWTOK, false],
   ['관리자: 다른 계정 결과 공유 링크 만들기', 'admin', 'write', `shares/${NEWTOK}`, share('mem2', 'adm', 'r2'), false],
   ['관리자: 남이 만든 공유 링크 멈추기', 'admin', 'write', `shares/${TOKEN}`, null, false],
+  ['관리자: 결과를 다른 상담사 계정으로 옮기기', 'admin', 'write', [['results/mem2/r1', rec({ uid: 'mem2', shareToken: TOKEN, moves: [{ from: 'mem', fromName: '상담1', to: 'mem2', toName: '상담2', at: NOW, by: 'own' }] })], ['results/mem/r1', null]], false],
+  ['관리자: 다른 상담사 결과를 내 계정으로 옮기기', 'admin', 'write', [['results/adm/r2', rec({ uid: 'adm' })], ['results/mem2/r2', null]], false],
   ['관리자: 내 결과 저장 (승인 목록에 없어도)', 'admin', 'write', 'results/adm/new', rec(), true],
   ['관리자: 내 결과 지우기', 'admin', 'write', 'results/adm/r3', null, true],
   ['관리자: 내 결과 공유 표시와 링크', 'admin', 'write', [['results/adm/r3/shareToken', NEWTOK], [`shares/${NEWTOK}`, share('adm', 'adm', 'r3')]], true],
@@ -252,6 +260,11 @@ const CASES = [
   ['상담사: 내 결과 공유 표시와 링크', 'member', 'write', [['results/mem/r1/shareToken', NEWTOK], [`shares/${NEWTOK}`, share('mem', 'mem', 'r1')]], true],
   ['상담사: 내 공유 링크 멈추기', 'member', 'write', `shares/${TOKEN}`, null, true],
   ['상담사: 남의 결과 공유 링크 만들기', 'member', 'write', `shares/${NEWTOK}`, share('mem2', 'mem', 'r2'), false],
+  ['상담사: 내 결과를 다른 상담사 계정으로 옮기기', 'member', 'write', [['results/mem2/r1', rec({ uid: 'mem2', shareToken: TOKEN, moves: [{ from: 'mem', fromName: '상담1', to: 'mem2', toName: '상담2', at: NOW, by: 'own' }] })], ['results/mem/r1', null]], false],
+  ['상담사: 다른 상담사에게 옮겨 간 공유 링크 멈추기', 'member', 'write', `shares/${MOVEDTOK}`, null, false],
+  ['옮겨 받은 상담사: 옮겨 온 결과 보기', 'member2', 'read', 'results/mem2/r5', true],
+  ['옮겨 받은 상담사: 옮겨 온 결과의 공유 링크 멈추기', 'member2', 'write', [['results/mem2/r5/shareToken', null], [`shares/${MOVEDTOK}`, null]], true],
+  ['옮겨 받은 상담사: 옮겨 온 결과 지우기', 'member2', 'write', 'results/mem2/r5', null, true],
   ['상담사: 승인 목록 보기', 'member', 'read', 'members', false],
   ['상담사: 내 승인 기록 보기', 'member', 'read', 'members/mem', true],
   ['상담사: 다른 사람 승인', 'member', 'write', 'members/req', member('요청'), false],
