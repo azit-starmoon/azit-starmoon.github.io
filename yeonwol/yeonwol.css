@@ -207,3 +207,20 @@ html.yw-sheet-open { overflow: hidden; }
 .yw-chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
 .yw-chip-row .yw-sal-chip { font-size: .8rem; padding: 4px 10px; }
 .yw-link { background: none; border: 0; padding: 0; font: inherit; font-weight: 700; color: var(--yw-red); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* 내 사주함 */
+.yw-box { margin-top: 20px; max-width: 720px; background: #fff; border: 1px solid #e8e1d4; border-radius: 18px; padding: 16px 16px 12px; box-shadow: var(--shadow-s); }
+.yw-box-head { display: flex; align-items: baseline; gap: 8px; }
+.yw-box-head h2 { font-family: var(--font-display); font-size: 1.1rem; font-weight: 700; color: var(--yw-ink); }
+.yw-box-count { font-size: var(--fs-xs); color: var(--ink-3); }
+.yw-box-search { width: 100%; min-height: 42px; margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; font: inherit; }
+.yw-box-list { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 6px; max-height: 300px; overflow-y: auto; }
+.yw-box-item { display: flex; gap: 6px; align-items: stretch; }
+.yw-box-open { flex: 1; min-width: 0; display: grid; gap: 2px; text-align: left; background: var(--tint); border: 0; border-radius: 12px; padding: 10px 12px; cursor: pointer; font: inherit; color: var(--ink); }
+.yw-box-open:hover { background: #ece7dc; }
+.yw-box-open span { font-size: var(--fs-xs); color: var(--ink-2); }
+.yw-box-open .yw-box-chart { font-family: 'Noto Serif KR', serif; font-size: .85rem; color: var(--yw-ink); letter-spacing: .08em; }
+.yw-box-del { flex-shrink: 0; min-width: 40px; border: 0; border-radius: 12px; background: var(--tint); color: var(--ink-3); font-size: 1.1rem; cursor: pointer; }
+.yw-box-del.is-armed { background: var(--danger); color: #fff; font-size: .78rem; padding: 0 10px; }
+.yw-box-note { font-size: var(--fs-xs); color: var(--ink-3); margin-top: 6px; }
+.yw-save-state { font-size: var(--fs-xs); color: var(--ok); margin-top: 4px; min-height: 1em; }

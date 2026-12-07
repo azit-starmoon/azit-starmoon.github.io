@@ -417,6 +417,35 @@ export async function draftSavedAt(id) {
   return typeof v === 'number' ? v : null;
 }
 
+// ── 연월명리 사주함 (yeonwol/) ─────────────────────────
+// 상담사가 조회한 원국의 입력값을 계정에 남긴다. 같은 사람(이름·생년월일·시각·성별·달력)이면 같은 키라서 덮어쓴다.
+const SAJU_FIELDS = ['name', 'gender', 'calendar', 'leap', 'y', 'm', 'd', 'time', 'lon', 'city', 'trueSolar', 'zi', 'salBase', 'chart'];
+export function sajuKey(r) {
+  const raw = `${r.name || ''}|${r.gender}|${r.calendar}|${r.leap ? 1 : 0}|${r.y}-${r.m}-${r.d}|${r.time || ''}`;
+  let h = 2166136261;
+  for (let i = 0; i < raw.length; i++) { h ^= raw.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return `s${(h >>> 0).toString(36)}`;
+}
+export async function saveSaju(rec) {
+  const u = requireUser();
+  const clean = Object.fromEntries(SAJU_FIELDS.filter((k) => rec[k] !== undefined && rec[k] !== '').map((k) => [k, rec[k]]));
+  clean.name = String(clean.name || '').slice(0, 30);
+  if (clean.city) clean.city = String(clean.city).slice(0, 20);
+  const key = sajuKey(clean);
+  await dbSet(`saju/${u.uid}/${key}`, { ...clean, savedAt: Date.now() });
+  return key;
+}
+export async function listSaju() {
+  await ready();
+  if (!user) return [];
+  const v = (await dbGet(`saju/${user.uid}`)) || {};
+  return Object.entries(v).map(([id, x]) => ({ id, ...x })).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+}
+export async function deleteSaju(id) {
+  const u = requireUser();
+  await dbRemove(`saju/${u.uid}/${id}`);
+}
+
 // 결과 키는 저장한 시각 순서로 늘어서는 push 키다(앞 8자가 시각). 그래서 색인 없이 키만으로
 // '어느 시각 이후에 저장한 결과'를 잘라 읽을 수 있다. timeKey는 그 시각에 해당하는 8자 키.
 const KEY_CHARS = '-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz';

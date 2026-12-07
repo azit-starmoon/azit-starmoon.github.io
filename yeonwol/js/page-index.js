@@ -2,6 +2,7 @@
 import { enter, esc, EL_CLASS, openCard, stemCard, branchCard, elementCard, salCard, stageCard, pillarCard, godCard, twelveCard } from './common.js';
 import { compute, CITIES, EL_KO, PILLAR_KO, ganEl, zhiEl, zi, ganKo, zhiKo, ZHI_ANIMAL, tenGod, mainHidden, stage } from './saju.js';
 import { STEMS, SHINSAL, ELEMENTS } from './content.js';
+import { saveSaju, listSaju, deleteSaju, sajuKey, currentUser } from '../../assets/js/backend.js';
 
 const form = document.querySelector('[data-form]');
 const out = document.querySelector('[data-result]');
@@ -63,7 +64,7 @@ function readForm() {
 
 form.addEventListener('submit', (e) => { e.preventDefault(); run(true); });
 
-function run(scroll) {
+function run(scroll, save = scroll) {
   const inp = readForm();
   if (inp.error) { err.textContent = inp.error; return; }
   err.textContent = '';
@@ -76,6 +77,7 @@ function run(scroll) {
   }
   render(current);
   out.hidden = false;
+  if (save) remember(inp, current);
   if (scroll) out.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 }
 
@@ -179,6 +181,7 @@ function render(r) {
       <h2 class="yw-who-name">${inp.name ? `${esc(inp.name)} 님의 원국` : '원국'}</h2>
       <p class="yw-who-line">${inp.gender === 'f' ? '여성' : '남성'} · 양력 ${r.solar.y}.${String(r.solar.m).padStart(2, '0')}.${String(r.solar.d).padStart(2, '0')} · 음력 ${esc(r.lunarText)} · ${ZHI_ANIMAL[zi(p.year.zhi)]}띠</p>
       <p class="yw-who-line">${esc(timeLine)}</p>
+      <p class="yw-save-state" data-save-state role="status"></p>
     </div>
 
     <div class="yw-chart" role="group" aria-label="사주 원국표">${chartRows}</div>
@@ -235,4 +238,119 @@ out.addEventListener('click', (e) => {
   }
 });
 
-enter('index.html');
+// ── 내 사주함 ──────────────────────────────────
+// 조회하면 바로 계정에 저장한다(같은 사람은 덮어씀). 계정 저장이 안 되면(보안 규칙 게시 전 등) 이 기기에 남겨 두었다가 다음에 옮긴다.
+const box = {
+  list: document.querySelector('[data-box-list]'),
+  count: document.querySelector('[data-box-count]'),
+  search: document.querySelector('[data-box-search]'),
+  note: document.querySelector('[data-box-note]'),
+};
+let saved = [];
+const localKey = () => `yw:saju:local:${(currentUser() || {}).uid || 'anon'}`;
+const readLocal = () => { try { return JSON.parse(localStorage.getItem(localKey()) || '{}'); } catch (e) { return {}; } };
+const writeLocal = (v) => { try { localStorage.setItem(localKey(), JSON.stringify(v)); } catch (e) { /* 저장소를 못 쓰는 환경 */ } };
+
+async function remember(inp, r) {
+  const p = r.pillars;
+  const rec = { ...inp, chart: ['hour', 'day', 'month', 'year'].map((k) => (p[k] ? p[k].gan + p[k].zhi : '')).filter(Boolean).join(' ') };
+  delete rec.error;
+  const st = document.querySelector('[data-save-state]');
+  try {
+    await saveSaju(rec);
+    if (st) st.textContent = '사주함에 저장했어요.';
+  } catch (e) {
+    console.warn('사주함 계정 저장 실패, 이 기기에 저장', e);
+    const loc = readLocal();
+    loc[sajuKey(rec)] = { ...rec, savedAt: Date.now() };
+    writeLocal(loc);
+    if (st) st.textContent = '이 기기의 사주함에 저장했어요.';
+  }
+  loadBox();
+}
+
+async function loadBox() {
+  let remote = [];
+  let remoteOk = true;
+  try { remote = await listSaju(); } catch (e) { remoteOk = false; }
+  const loc = readLocal();
+  // 계정 저장이 되면 이 기기에 남은 것을 옮긴다
+  if (remoteOk && Object.keys(loc).length) {
+    try {
+      for (const r of Object.values(loc)) await saveSaju(r);
+      writeLocal({});
+      remote = await listSaju();
+    } catch (e) { /* 아직 계정 저장이 안 됨 */ }
+  }
+  const left = readLocal();
+  const map = new Map(remote.map((x) => [x.id, x]));
+  Object.entries(left).forEach(([id, x]) => { if (!map.has(id)) map.set(id, { id, ...x, local: true }); });
+  saved = [...map.values()].sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+  box.note.textContent = Object.keys(left).length ? '일부는 이 기기에만 저장되어 있어요. 계정 저장이 열리면 자동으로 옮겨져요.' : '';
+  drawBox();
+}
+
+const birthText = (x) => `${x.y}.${String(x.m).padStart(2, '0')}.${String(x.d).padStart(2, '0')}${x.calendar === 'lunar' ? `(음${x.leap ? '·윤' : ''})` : ''}`;
+function drawBox() {
+  const q = box.search.value.trim().replace(/[.\s-]/g, '');
+  const list = saved.filter((x) => !q || (x.name || '').includes(q) || `${x.y}${String(x.m).padStart(2, '0')}${String(x.d).padStart(2, '0')}`.includes(q));
+  box.count.textContent = saved.length ? `${saved.length}명` : '';
+  box.search.hidden = saved.length < 4;
+  if (!saved.length) { box.list.innerHTML = '<li class="yw-empty">아직 저장된 사주가 없어요. 원국표를 그리면 여기에 자동으로 모여요.</li>'; return; }
+  box.list.innerHTML = list.map((x) => `<li class="yw-box-item">
+      <button type="button" class="yw-box-open" data-open="${esc(x.id)}">
+        <strong>${esc(x.name || '이름 없음')}</strong>
+        <span>${x.gender === 'f' ? '여' : '남'} · ${esc(birthText(x))} · ${esc(x.time || '시각 모름')}</span>
+        <span class="yw-box-chart">${esc(x.chart || '')}</span>
+      </button>
+      <button type="button" class="yw-box-del" data-del="${esc(x.id)}" aria-label="${esc(x.name || '이 사주')} 지우기">×</button>
+    </li>`).join('') || '<li class="yw-empty">찾는 사주가 없어요.</li>';
+}
+
+function fillForm(x) {
+  form.name.value = x.name || '';
+  form.gender.value = x.gender;
+  form.calendar.value = x.calendar;
+  form.querySelector('[data-leap]').hidden = x.calendar !== 'lunar';
+  form.leap.checked = !!x.leap;
+  form.birth.value = `${x.y}.${String(x.m).padStart(2, '0')}.${String(x.d).padStart(2, '0')}`;
+  form.unknown.checked = !x.time;
+  form.time.disabled = !x.time;
+  form.time.value = x.time || '';
+  if (x.lon) form.city.value = String(x.lon);
+  if (x.trueSolar !== undefined) form.trueSolar.checked = !!x.trueSolar;
+  if (x.zi) form.zi.value = x.zi;
+  if (x.salBase) form.salBase.value = x.salBase;
+}
+
+box.search.addEventListener('input', drawBox);
+box.list.addEventListener('click', async (e) => {
+  const o = e.target.closest('[data-open]');
+  const d = e.target.closest('[data-del]');
+  if (o) {
+    const x = saved.find((s) => s.id === o.dataset.open);
+    if (!x) return;
+    fillForm(x);
+    run(true, false);
+    return;
+  }
+  if (d) {
+    const x = saved.find((s) => s.id === d.dataset.del);
+    if (!x || !confirmDelete(d)) return;
+    if (x.local) { const loc = readLocal(); delete loc[x.id]; writeLocal(loc); } else {
+      try { await deleteSaju(x.id); } catch (err) { console.error(err); }
+    }
+    loadBox();
+  }
+});
+// 한 번 더 눌러야 지워지게 (실수 방지, 브라우저 확인 창은 쓰지 않음)
+function confirmDelete(btn) {
+  if (btn.dataset.armed) return true;
+  btn.dataset.armed = '1';
+  btn.textContent = '지우기';
+  btn.classList.add('is-armed');
+  setTimeout(() => { if (btn.isConnected) { delete btn.dataset.armed; btn.textContent = '×'; btn.classList.remove('is-armed'); } }, 3000);
+  return false;
+}
+
+enter('index.html').then((st) => { if (st) loadBox(); });

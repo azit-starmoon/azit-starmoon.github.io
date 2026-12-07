@@ -78,6 +78,32 @@
       }
     },
 
+    "saju": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid && (root.child('members').child(auth.uid).exists() || root.child('admins').child(auth.uid).exists() || (auth.token.email === 'petter350329@gmail.com' && auth.token.email_verified === true))",
+        ".write": "auth != null && auth.uid === $uid && (root.child('members').child(auth.uid).exists() || root.child('admins').child(auth.uid).exists() || (auth.token.email === 'petter350329@gmail.com' && auth.token.email_verified === true))",
+        "$id": {
+          ".validate": "newData.hasChildren(['name', 'gender', 'calendar', 'y', 'm', 'd', 'savedAt']) && newData.child('savedAt').isNumber()",
+          "name": { ".validate": "newData.isString() && newData.val().length <= 30" },
+          "gender": { ".validate": "newData.val() === 'm' || newData.val() === 'f'" },
+          "calendar": { ".validate": "newData.val() === 'solar' || newData.val() === 'lunar'" },
+          "leap": { ".validate": "newData.isBoolean()" },
+          "y": { ".validate": "newData.isNumber() && newData.val() >= 1900 && newData.val() <= 2100" },
+          "m": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 12" },
+          "d": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 31" },
+          "time": { ".validate": "newData.isString() && newData.val().length <= 5" },
+          "lon": { ".validate": "newData.isNumber()" },
+          "city": { ".validate": "newData.isString() && newData.val().length <= 20" },
+          "trueSolar": { ".validate": "newData.isBoolean()" },
+          "zi": { ".validate": "newData.val() === 'jo' || newData.val() === 'ya'" },
+          "salBase": { ".validate": "newData.val() === 'both' || newData.val() === 'year' || newData.val() === 'day'" },
+          "chart": { ".validate": "newData.isString() && newData.val().length <= 20" },
+          "savedAt": { ".validate": "newData.isNumber()" },
+          "$other": { ".validate": false }
+        }
+      }
+    },
+
     "shares": {
       "$token": {
         ".read": true,
