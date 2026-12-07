@@ -89,9 +89,11 @@ function landing(inv, order, done, already = '') {
   const mins = left.reduce((s, id) => s + ((getTestMeta(id) || {}).minutes || 0), 0);
   shell(`<section class="take-card" aria-labelledby="take-title">
     <p class="take-from">${esc(inv.ownerName)} 상담사님이 보낸 검사</p>
-    <h1 id="take-title" tabindex="-1" data-focus>${esc(inv.name)} 님, ${all ? '모두 마쳤어요' : '반가워요'}</h1>
+    <h1 id="take-title" tabindex="-1" data-focus>${esc(inv.name)} 님, ${all ? (order.includes(PEER_TEST) ? '1단계를 마쳤어요' : '모두 마쳤어요') : '반가워요'}</h1>
     ${already ? `<p class="take-notice" role="status"><strong>${esc((getTestMeta(already) || {}).title || '')}</strong>: 이미 답을 보낸 검사예요. 같은 검사는 한 번만 보낼 수 있어요.</p>` : ''}
-    <p class="take-lead">${all
+    <p class="take-lead">${order.includes(PEER_TEST)
+      ? (all ? "'내가 보는 나'를 잘 받았어요. 이제 아래 '지인에게 부탁하기'로 나를 잘 아는 분들께 부탁해 주세요." : "조하리의 창은 두 단계예요. 먼저 단어 40개가 나를 얼마나 잘 나타내는지 답하고, 그다음 나를 잘 아는 분들께 같은 단어로 답을 부탁해요.")
+      : all
       ? `보내 주신 답은 ${esc(inv.ownerName)} 상담사님께 잘 전해졌어요. 결과는 상담사님이 함께 보며 안내해 드려요. 고마워요.`
       : '아래 검사를 차례로 해 주세요. 정답은 없어요. 요즘의 나에게 가까운 쪽을 편하게 고르면 돼요. 결과는 상담사님이 함께 보며 안내해 드려요.'}</p>
     ${all ? '' : `<p class="take-due">${esc(dueText(inv.expiresAt))}까지 열려 있어요 · 남은 검사 ${left.length}개, 약 ${mins}분</p>`}
@@ -102,7 +104,7 @@ function landing(inv, order, done, already = '') {
       const first = id === left[0];
       return `<li class="${isDone ? 'is-done' : ''}" data-test="${esc(id)}">
         <span class="n" aria-hidden="true">${isDone ? '✓' : i + 1}</span>
-        <div class="t"><strong>${esc(m.title)}</strong><span>${isDone ? '답을 보냈어요. 다시 할 수 없어요' : `${m.items}${m.linkOnly ? '단어' : '문항'} · 약 ${m.minutes}분${n ? ` · ${n}${m.linkOnly ? '단어' : '문항'}까지 답함` : ''}`}</span></div>
+        <div class="t"><strong>${id === PEER_TEST ? '1단계 · 내가 보는 나' : esc(m.title)}</strong><span>${isDone ? '답을 보냈어요. 다시 할 수 없어요' : `${m.items}${m.linkOnly ? '단어' : '문항'} · 약 ${m.minutes}분${n ? ` · ${n}${m.linkOnly ? '단어' : '문항'}까지 답함` : ''}`}</span></div>
         ${isDone ? '<span class="tag take-sent">보냄<span class="sr-only"> (답을 보낸 검사)</span></span>'
           : `<a class="btn btn--small${first ? '' : ' btn--ghost'}" href="${home}&amp;t=${encodeURIComponent(id)}">${n ? '이어서 하기' : '시작하기'}</a>`}
       </li>`;
@@ -141,6 +143,14 @@ function peerCard(inv, order) {
   }
   if (!pinv) return '';
   const open = !pinv.cancelledAt && Date.now() <= (pinv.expiresAt || 0);
+  if (open && !(ctx.done && ctx.done.has(PEER_TEST))) {
+    // 먼저 내가 보는 나를 답하고, 그다음에 지인에게 부탁한다
+    return `<section class="take-card take-peer take-peer--wait" aria-labelledby="tp-h">
+      <p class="take-step">2단계</p>
+      <h2 id="tp-h">지인에게 부탁하기</h2>
+      <p class="take-lead">먼저 위의 '내가 보는 나'를 답해 주세요. 답을 보내면 여기에서 나를 잘 아는 분들께 부탁 링크를 보낼 수 있어요.</p>
+    </section>`;
+  }
   if (!open) {
     return `<section class="take-card take-peer" aria-labelledby="tp-h">
       <h2 id="tp-h">조하리의 창 지인 응답이 끝났어요</h2>
@@ -149,6 +159,7 @@ function peerCard(inv, order) {
   }
   const canShare = typeof navigator.share === 'function';
   return `<section class="take-card take-peer" aria-labelledby="tp-h">
+    <p class="take-step">2단계</p>
     <h2 id="tp-h">지인에게 부탁하기</h2>
     <p class="take-lead">조하리의 창은 나를 잘 아는 분 <strong>${PEER_MIN}명 이상</strong>이 답해야 결과가 열려요. 가족, 친구, 동료처럼 나를 잘 아는 분들께 아래 링크를 보내 주세요. 많을수록 정확해져요(최대 12명).</p>
     <ul class="take-peer-facts">

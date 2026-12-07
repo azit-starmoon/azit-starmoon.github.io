@@ -659,7 +659,7 @@ export async function runTest(def, mount, opts = {}) {
       <div class="done-mark" aria-hidden="true">${starGlyph('#4b5bdb')}</div>
       <h1 tabindex="-1" data-focus>답을 보냈어요</h1>
       <p>${esc(S.doneName || '')} 님, 끝까지 답해 주셔서 고마워요. 결과는 ${esc(L.invite.ownerName)} 상담사님이 안내해 드려요.</p>
-      ${def.linkOnly && L.invite.peer ? `<p class="take-notice">조하리의 창은 지인 3명 이상이 답해야 결과가 열려요. 목록 화면의 '지인에게 부탁하기'로 링크를 보내 주세요.</p>` : ''}
+      ${def.linkOnly && L.invite.peer ? `<p class="take-notice">이제 2단계예요. 나를 잘 아는 분 3명 이상이 답해야 결과가 열려요. 아래 단추를 눌러 지인에게 부탁 링크를 보내 주세요.</p>` : ''}
       <dl class="done-receipt">
         <div><dt>검사</dt><dd>${esc(def.title)}</dd></div>
         <div><dt>받는 상담사</dt><dd>${esc(L.invite.ownerName)}</dd></div>
@@ -671,7 +671,7 @@ export async function runTest(def, mount, opts = {}) {
       </div>` : ''}
       <div class="done-actions">
         ${next ? `<a class="btn btn--block" href="${homeHref}&amp;t=${encodeURIComponent(next)}">이어서 ${esc(testTitle(next))} 하기</a>` : ''}
-        <a class="btn ${next ? 'btn--ghost ' : ''}btn--block" href="${homeHref}">${next ? '목록으로' : '처음 화면으로'}</a>
+        <a class="btn ${next ? 'btn--ghost ' : ''}btn--block" href="${homeHref}">${def.linkOnly && L.invite.peer ? '지인에게 부탁하러 가기' : next ? '목록으로' : '처음 화면으로'}</a>
       </div>
     </section>`;
   }
