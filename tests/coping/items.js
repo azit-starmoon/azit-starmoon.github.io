@@ -3,12 +3,13 @@
 // 2부는 '바꿀 수 있는 일'과 '바꿀 수 없는 일'에서 대처를 바꾸는지 보는 상황 문항(대처의 적합성 가설).
 // 문항은 모두 이 검사를 위해 새로 쓴 한국어 문장이다(원 척도의 문항을 옮기지 않았다).
 
+// 행동 문장이라 '얼마나 자주'보다 '나와 맞는지'로 묻는 편이 읽기 쉽다. 점수 1~5와 채점 방향은 그대로.
 export const FREQ_SCALE = [
-  { value: 1, label: '거의 안 한다' },
-  { value: 2, label: '가끔 한다' },
+  { value: 1, label: '전혀 아니다' },
+  { value: 2, label: '아니다' },
   { value: 3, label: '보통이다' },
-  { value: 4, label: '자주 한다' },
-  { value: 5, label: '매우 자주 한다' },
+  { value: 4, label: '그렇다' },
+  { value: 5, label: '매우 그렇다' },
 ];
 
 export const GROUPS = {

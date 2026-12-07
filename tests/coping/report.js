@@ -172,7 +172,7 @@ export function renderReport(el, rec, ctx = {}) {
   if (C.sd < 0.5) notes.push('거의 모든 문장에 같은 답을 골라서, 결과가 실제 모습을 충분히 담지 못했을 수 있어요.');
   if (C.spread >= SPREAD_LIMIT) notes.push('같은 대처를 묻는 문장끼리 응답이 크게 엇갈려요. 문장을 빠르게 넘겼거나, 상황에 따라 대처가 많이 달라지는 편일 수 있어요.');
   else notes.push('같은 대처를 묻는 문장끼리 응답이 일관돼요.');
-  if (C.acq >= ACQ_LIMIT) notes.push("문장 내용과 상관없이 '자주 한다' 쪽으로 답하는 경향이 보여요. 실제보다 점수가 조금 높게 나왔을 수 있어요.");
+  if (C.acq >= ACQ_LIMIT) notes.push("문장 내용과 상관없이 '그렇다' 쪽으로 답하는 경향이 보여요. 실제보다 점수가 조금 높게 나왔을 수 있어요.");
   else if (C.acq <= -ACQ_LIMIT) notes.push("문장 내용과 상관없이 '안 한다' 쪽으로 답하는 경향이 보여요. 실제보다 점수가 조금 낮게 나왔을 수 있어요.");
   if (C.fast) notes.push('문항 수에 비해 아주 빠르게 답했어요. 문장을 충분히 읽었는지 함께 확인해 주세요.');
   const minutes = rec.durationSec ? Math.max(1, Math.round(rec.durationSec / 60)) : null;

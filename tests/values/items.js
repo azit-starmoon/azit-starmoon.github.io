@@ -8,8 +8,8 @@ export const LIKERT_SCALE = [
   { value: 1, label: '전혀 닮지 않았다' },
   { value: 2, label: '닮지 않았다' },
   { value: 3, label: '조금 닮았다' },
-  { value: 4, label: '어느 정도 닮았다' },
-  { value: 5, label: '닮았다' },
+  { value: 4, label: '꽤 닮았다' },
+  { value: 5, label: '많이 닮았다' },
   { value: 6, label: '아주 많이 닮았다' },
 ];
 
