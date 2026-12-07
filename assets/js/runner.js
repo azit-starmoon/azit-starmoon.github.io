@@ -509,7 +509,8 @@ export async function runTest(def, mount, opts = {}) {
   function renderLikert(it, p) {
     const cur = S.answers[it.id];
     stage.innerHTML = `${metaRow()}
-      <h1 class="q-text" tabindex="-1" data-focus id="q-${esc(it.id)}">${esc(it.text)}</h1>
+      <h1 class="q-text${it.sub ? ' q-text--word' : ''}" tabindex="-1" data-focus id="q-${esc(it.id)}">${esc(it.text)}</h1>
+      ${it.sub ? `<p class="q-sub">${esc(it.sub)}</p>` : ''}
       <ul class="likert" role="list" aria-labelledby="q-${esc(it.id)}">${p.scale
         .map((s, i) => `<li><button type="button" class="opt" data-likert="${s.value}" aria-pressed="${cur === s.value}">
           <span class="dot" aria-hidden="true"></span>${esc(s.label)}<span class="key" aria-hidden="true">${i + 1}</span></button></li>`)
@@ -658,6 +659,7 @@ export async function runTest(def, mount, opts = {}) {
       <div class="done-mark" aria-hidden="true">${starGlyph('#4b5bdb')}</div>
       <h1 tabindex="-1" data-focus>답을 보냈어요</h1>
       <p>${esc(S.doneName || '')} 님, 끝까지 답해 주셔서 고마워요. 결과는 ${esc(L.invite.ownerName)} 상담사님이 안내해 드려요.</p>
+      ${def.linkOnly && L.invite.peer ? `<p class="take-notice">조하리의 창은 지인 3명 이상이 답해야 결과가 열려요. 목록 화면의 '지인에게 부탁하기'로 링크를 보내 주세요.</p>` : ''}
       <dl class="done-receipt">
         <div><dt>검사</dt><dd>${esc(def.title)}</dd></div>
         <div><dt>받는 상담사</dt><dd>${esc(L.invite.ownerName)}</dd></div>

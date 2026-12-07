@@ -47,6 +47,18 @@ export const TESTS = [
     gets: ['관계의 어려움', '여덟 방향 원형 지도', '기우는 방향', '두드러진 방향의 마음과 힘', '두 축', '상담 메모'],
   },
   {
+    id: 'johari',
+    status: 'open',
+    linkOnly: true, // 링크로만 보내는 검사: 내담자가 링크에서 답하고, 지인 부탁 링크로 지인 3명 이상이 답해야 결과가 열린다
+    title: '조하리의 창',
+    code: 'AZ-JW',
+    desc: '내가 보는 나와 곁의 사람들이 보는 나를 단어 40개로 견줘, 열린 창, 보이지 않는 창, 숨겨진 창, 미지의 창으로 나눠 봐요. 지인 3명 이상이 이름 없이 답해요.',
+    items: 40,
+    minutes: 4,
+    parts: 1,
+    gets: ['네 개의 창', '나와 지인의 생각이 다른 단어', '지인들 사이에 엇갈린 단어', '영역별로 보기', '단어별 자세히', '상담 메모'],
+  },
+  {
     id: 'schema',
     status: 'open',
     title: '심리도식 검사',
@@ -218,7 +230,7 @@ export const TESTS = [
 export const GROUPS = [
   { id: 'self', name: '성격과 기질', question: '나는 어떤 사람일까', desc: '타고난 기질과 성격의 결을 살펴요.', tests: ['enneagram', 'bigfive', 'temperament', 'hsp'] },
   { id: 'mind', name: '마음 건강', question: '요즘 내 마음은 괜찮을까', desc: '나를 대하는 마음과 감정, 스트레스를 다루는 힘을 살펴요.', tests: ['hspnow', 'esteem', 'emotion', 'coping', 'resilience', 'rumination'] },
-  { id: 'relation', name: '관계와 내면', question: '관계 속 나는 왜 그럴까', desc: '가족과 가까운 사람, 하나님과의 관계에서의 내 모습과 마음 깊이 자리 잡은 규칙을 살펴요.', tests: ['attachment', 'interpersonal', 'godattach', 'differentiation', 'schema'] },
+  { id: 'relation', name: '관계와 내면', question: '관계 속 나는 왜 그럴까', desc: '가족과 가까운 사람, 하나님과의 관계에서의 내 모습과 마음 깊이 자리 잡은 규칙을 살펴요.', tests: ['attachment', 'interpersonal', 'johari', 'godattach', 'differentiation', 'schema'] },
   { id: 'growth', name: '강점과 삶의 방향', question: '무엇을 향해 나아갈까', desc: '내가 가진 힘과 중요하게 여기는 것, 마음이 끌리는 일, 그리고 내 삶의 이야기를 살펴요.', tests: ['strengths', 'values', 'career', 'lifestory'] },
 ];
 const OTHER = { id: 'other', name: '그 밖의 검사', question: '', desc: '', tests: [] };

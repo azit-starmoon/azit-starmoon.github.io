@@ -325,7 +325,8 @@ async function validate(id) {
   };
 }
 
-const ids = TESTS.filter((t) => t.status === 'open' && (!ONLY || ONLY.includes(t.id))).map((t) => t.id);
+// 링크로만 하는 검사(조하리의 창)는 지인 답과 합쳐 읽어서 한 사람 모의 응답으로는 검증하지 않는다: tools/johari-sim.mjs
+const ids = TESTS.filter((t) => t.status === 'open' && !t.linkOnly && (!ONLY || ONLY.includes(t.id))).map((t) => t.id);
 const out = [];
 for (const id of ids) {
   const t0 = Date.now();

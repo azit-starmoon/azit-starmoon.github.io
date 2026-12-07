@@ -101,7 +101,17 @@ RENDER_FUZZ_JS = r"""async ({ ids, n }) => {
         fails[k].count++;
       };
       let s;
-      try { s = def.score(ans, { durationSec: mode === 'flat' ? 60 : 900 }); } catch (e) { fail('채점', e); continue; }
+      // 지인 답이 있어야 하는 검사(조하리의 창): 지인 0~12명의 모의 답을 함께 넣는다 (모드에 따라 고루, 같은 답만, 무작위)
+      const peers = [];
+      if (def.linkOnly) {
+        const np = [0, 3, 4, 12, 1, 5][i % 6];
+        for (let k = 0; k < np; k++) {
+          const a = {};
+          for (const p of def.parts) for (const it of p.items) a[it.id] = mode === 'flat' ? 2 : mode === 'yes' ? 3 : mode === 'no' ? 0 : Math.max(0, Math.min(3, Number(ans[it.id]) - 1 + Math.round(g()))) ;
+          peers.push(a);
+        }
+      }
+      try { s = def.score(ans, { durationSec: mode === 'flat' ? 60 : 900, peers }); } catch (e) { fail('채점', e); continue; }
       const raw = JSON.parse(JSON.stringify({ testId: id, version: def.version, name: '점검', birth: '1990-01-01', createdAt: Date.now(), answers: ans, scores: s, summary: def.summary(s), durationSec: mode === 'flat' ? 60 : 900 }));
       const rec = rtdbShape(raw);
       (function walk(a, b, p) { if (a && typeof a === 'object') Object.keys(a).forEach((k) => { if (b == null || b[k] === undefined) emptied.add(p + k); else walk(a[k], b[k], `${p}${k}.`); }); })(raw.scores, rec.scores, '');
@@ -265,11 +275,13 @@ async def run(args):
             ok('검사 고르기 탭', len(ht) >= 2 and ht[0] == 'pick' and vis == ['pick'] and cards >= 1 and kept == 'true',
                f'탭 {len(ht)}개, 처음 보이는 칸 {vis}, 마지막 탭의 검사 {cards}개, 다시 열어도 그 탭 {kept}')
 
-            tests = await pg.evaluate("import('./assets/js/registry.js').then(m => m.TESTS.filter(t => t.status === 'open').map(t => ({id: t.id, title: t.title, items: t.items})))")
+            all_tests = await pg.evaluate("import('./assets/js/registry.js').then(m => m.TESTS.filter(t => t.status === 'open').map(t => ({id: t.id, title: t.title, items: t.items, linkOnly: !!t.linkOnly})))")
             if args.only:
                 want = set(args.only.split(','))
-                tests = [t for t in tests if t['id'] in want]
-            ok('열린 검사 목록', len(tests) > 0, ', '.join(t['id'] for t in tests))
+                all_tests = [t for t in all_tests if t['id'] in want]
+            # 링크로만 하는 검사(조하리의 창)는 이 기기에서 바로 하지 않는다: 따로 링크 흐름으로 점검한다
+            tests = [t for t in all_tests if not t['linkOnly']]
+            ok('열린 검사 목록', len(all_tests) > 0, ', '.join(t['id'] for t in all_tests))
 
             async def answer_until_done(limit, stop_after=None, page=None):
                 pg_ = page or pg
@@ -320,6 +332,187 @@ async def run(args):
                         continue
                     await pg_.wait_for_timeout(300)
                 return False, answered
+
+            async def peer_answer(url, seed):
+                pp = await ctx.new_page()
+                pp.on('pageerror', lambda e: report['errors'].append(f'pageerror (지인) {pp.url.split("/")[-1]}: {e}'))
+                pp.on('console', lambda m: report['errors'].append(f'console (지인) {pp.url.split("/")[-1]}: {m.text}')
+                      if m.type == 'error' and 'Failed to load resource' not in m.text else None)
+                # 지인은 다른 기기라서 이 기기의 '보냄' 표시가 없다
+                await pp.goto(url)
+                await pp.evaluate("() => Object.keys(localStorage).filter((k) => k.startsWith('azit:peer:')).forEach((k) => localStorage.removeItem(k))")
+                await pp.goto(url)
+                h1 = ''
+                try:
+                    await pp.wait_for_selector('[data-start], .take-gate h1', timeout=8000)
+                    if await pp.locator('.take-gate h1').count():
+                        return {'intro': '', 'missing': -1, 'h1': await pp.inner_text('.take-gate h1'), 'page': pp}
+                    intro = await pp.inner_text('.take-card')
+                    await pp.click('[data-start]')
+                    await pp.wait_for_selector('.pe-word', timeout=5000)
+                    # 한 단어를 빼고 보내면 빠진 단어를 짚는다
+                    await pp.evaluate("""(seed) => { const rows = [...document.querySelectorAll('.pe-word')]; rows.slice(1).forEach((r, i) => r.querySelectorAll('.pe-opt')[(i * 7 + seed) % 4].click()); }""", seed)
+                    await pp.click('[data-send]')
+                    await pp.wait_for_timeout(300)
+                    missing = await pp.locator('.pe-word.is-missing').count()
+                    await pp.evaluate("() => document.querySelector('.pe-word').querySelectorAll('.pe-opt')[2].click()")
+                    await pp.click('[data-send]')
+                    await pp.wait_for_selector('.take-gate h1', timeout=8000)
+                    h1 = await pp.inner_text('.take-gate h1')
+                    if shots and seed == 1:
+                        await pp.screenshot(path=str(shots / 'peer-done.png'))
+                    return {'intro': intro, 'missing': missing, 'h1': h1, 'page': pp}
+                except Exception as e:
+                    return {'intro': '', 'missing': -1, 'h1': f'멈춤: {str(e)[:60]}', 'page': pp}
+
+            async def run_johari():
+                db_js = "() => { const u = JSON.parse(localStorage.getItem('azit:demo:user')); const db = JSON.parse(localStorage.getItem('azit:demo:db') || '{}'); return { uid: u.uid, db }; }"
+                await unlock('test')
+                await pg.goto(base + 'send.html?t=johari')
+                await pg.wait_for_selector('#sf-name', timeout=10000)
+                await pg.fill('#sf-name', '조하리점검')
+                await pg.fill('#sf-birth', '19900101')
+                await pg.click('[data-make]')
+                link = peer = msg = ''
+                try:
+                    await pg.wait_for_selector('#sh-peer', timeout=6000)
+                    link = await pg.input_value('#sh-url')
+                    peer = await pg.input_value('#sh-peer')
+                    msg = await pg.input_value('#sh-msg')
+                    await shot('johari-share')
+                    await pg.locator('.modal-actions [data-i="0"]').scroll_into_view_if_needed()
+                    await pg.click('.modal-actions [data-i="0"]')
+                except Exception as e:
+                    msg = f'보내기 창: {str(e)[:60]}'
+                ok('조하리의 창: 링크 만들기', 'take.html?k=' in link and 'peer.html?p=' in peer and '지인 응답은' in msg, f"링크 {'있음' if link else '없음'}, 지인 링크 {'있음' if peer else '없음'}, 안내문 끝 '{' '.join(msg.split())[-70:]}'")
+                if not link or not peer:
+                    return
+                token = link.split('k=')[-1]
+                ptoken = peer.split('p=')[-1]
+                pc = await ctx.new_page()
+                pc.on('pageerror', lambda e: report['errors'].append(f'pageerror (조하리 받은 분) {pc.url.split("/")[-1]}: {e}'))
+                await pc.goto(link)
+                await pc.wait_for_selector('.take-list', timeout=10000)
+                card = await pc.inner_text('.take-peer') if await pc.locator('.take-peer').count() else ''
+                await pc.click('.take-list a.btn')
+                await pc.wait_for_selector('[data-act="start"]', timeout=10000)
+                await pc.click('[data-act="start"]')
+                await pc.wait_for_selector('#pf-consent', timeout=5000)
+                await pc.check('#pf-consent')
+                await pc.click('[data-act="begin"]')
+                await pc.wait_for_timeout(300)
+                if await pc.locator('[data-act="enter"]').count():
+                    await pc.click('[data-act="enter"]')
+                    await pc.wait_for_timeout(300)
+                sub = await pc.inner_text('.q-sub') if await pc.locator('.q-sub').count() else ''
+                n_opts = await pc.locator('[data-likert]').count()
+                if shots:
+                    await pc.screenshot(path=str(shots / 'johari-item.png'))
+                done, n = await answer_until_done(120, page=pc)
+                note = await pc.inner_text('.done .take-notice') if await pc.locator('.done .take-notice').count() else ''
+                ok('조하리의 창: 받는 분 답하기', '지인에게 부탁하기' in card and '3명 이상' in card and sub and n_opts == 4 and done and n == 40 and '지인 3명' in note,
+                   f"부탁 칸 {'있음' if card else '없음'}, 풀이 '{sub}', 보기 {n_opts}개, {n}단어 답함, 끝 안내 {'있음' if note else '없음'}")
+                if shots:
+                    await pc.goto(link)
+                    await pc.wait_for_selector('.take-peer', timeout=8000)
+                    await pc.screenshot(path=str(shots / 'johari-take.png'), full_page=True)
+                # 지인 둘: 아직 결과가 열리지 않는다
+                peers_out = [await peer_answer(peer, k) for k in range(2)]
+                # 같은 기기에서 다시 열면 고마움 화면
+                await peers_out[0]['page'].goto(peer)
+                await peers_out[0]['page'].wait_for_timeout(1500)
+                reopen = await peers_out[0]['page'].inner_text('#app')
+                for r in peers_out:
+                    await r['page'].close()
+                ok('조하리의 창: 지인 답하기', all('이름' in r['intro'] and r['missing'] == 1 and '보냈어요' in r['h1'] for r in peers_out) and '보냈어요' in reopen,
+                   str([(r['missing'], r['h1']) for r in peers_out]) + f", 다시 열면 '{' '.join(reopen.split())[:40]}'")
+                await pg.goto(base + 'send.html')
+                await pg.wait_for_timeout(2500)
+                wait_txt = await pg.evaluate("(t) => { const li = document.querySelector(`[data-token=\"${t}\"] .is-peer`); return li ? li.textContent : ''; }", token)
+                st = await pg.evaluate(db_js)
+                made = [r for r in (st['db'].get('results', {}).get(st['uid'], {}) or {}).values() if r.get('testId') == 'johari' and r.get('name') == '조하리점검']
+                slots = sorted(((st['db'].get('peers') or {}).get(ptoken) or {}).keys())
+                ok('조하리의 창: 지인 2명이면 닫혀 있음', '지인 2명 답함' in wait_txt and not made and len(slots) == 2, f"'{wait_txt.strip()}', 결과 {len(made)}건, 지인 칸 {slots}")
+                r3 = await peer_answer(peer, 2)
+                await r3['page'].close()
+                await pg.goto(base + 'send.html')
+                await pg.wait_for_timeout(2500)
+                st = await pg.evaluate(db_js)
+                rs = {k: r for k, r in (st['db'].get('results', {}).get(st['uid'], {}) or {}).items() if r.get('testId') == 'johari' and r.get('name') == '조하리점검'}
+                inv = (st['db'].get('invites') or {}).get(token) or {}
+                share = inv.get('share') or ''
+                sh = (st['db'].get('shares') or {}).get(share) or {}
+                rid = next(iter(rs), '')
+                rec = rs.get(rid, {})
+                leak = [k for k in ('name', 'relation', 'submittedAt') if any(k in (v or {}) for v in ((st['db'].get('peers') or {}).get(ptoken) or {}).values())]
+                ok('조하리의 창: 지인 3명이면 결과와 공유', len(rs) == 1 and (rec.get('scores') or {}).get('n') == 3 and rec.get('birth') == '1990-01-01' and share and (sh.get('payload') or {}).get('scores', {}).get('n') == 3 and not leak,
+                   f"결과 {len(rs)}건, 지인 {(rec.get('scores') or {}).get('n')}명, 공유 {'있음' if share else '없음'}, 지인 답에 남은 칸 {leak}")
+                # 받는 분: 링크를 다시 열면 결과 보기 → 공유 결과지(상담 메모 없음)
+                shared_ok = ''
+                await pc.goto(link)
+                try:
+                    await pc.wait_for_selector('.take-peer a.btn', timeout=8000)
+                    await pc.click('.take-peer a.btn')
+                    await pc.wait_for_selector('.report', timeout=10000)
+                    await pc.wait_for_timeout(500)
+                    shared_ok = f"창 {await pc.locator('.jw-card').count()}개, 상담 메모 {await pc.locator('#r-counsel').count()}개"
+                    if shots:
+                        await pc.screenshot(path=str(shots / 'johari-shared.png'))
+                except Exception as e:
+                    shared_ok = f'멈춤: {str(e)[:60]}'
+                ok('조하리의 창: 받는 분이 결과 보기', shared_ok == '창 4개, 상담 메모 0개', shared_ok)
+                await pc.close()
+                # 지인 하나 더: 같은 결과 자리에 새로 쓰고, 공유 링크 주소는 그대로
+                r4 = await peer_answer(peer, 3)
+                await r4['page'].close()
+                await pg.goto(base + 'send.html')
+                await pg.wait_for_timeout(2500)
+                st = await pg.evaluate(db_js)
+                rs2 = {k: r for k, r in (st['db'].get('results', {}).get(st['uid'], {}) or {}).items() if r.get('testId') == 'johari' and r.get('name') == '조하리점검'}
+                sh2 = (st['db'].get('shares') or {}).get(share) or {}
+                ok('조하리의 창: 지인이 더 답하면 결과 새로 쓰기', list(rs2) == [rid] and rs2[rid].get('scores', {}).get('n') == 4 and rs2[rid].get('shareToken') == share and (sh2.get('payload') or {}).get('scores', {}).get('n') == 4,
+                   f"결과 {list(rs2)}, 지인 {rs2.get(rid, {}).get('scores', {}).get('n')}명, 공유 {(sh2.get('payload') or {}).get('scores', {}).get('n')}명")
+                # 상담사 결과지
+                await unlock('result')
+                await pg.goto(base + f"result.html?u={st['uid']}&r={rid}")
+                try:
+                    await pg.wait_for_selector('.report', timeout=10000)
+                    await pg.wait_for_timeout(500)
+                    full = f"창 {await pg.locator('.jw-card').count()}개, 상담 메모 {await pg.locator('#r-counsel').count()}개, 단어 {await pg.locator('.jw-words li').count()}개"
+                    if shots:
+                        await pg.screenshot(path=str(shots / 'johari-report.png'))
+                        await pg.screenshot(path=str(shots / 'johari-report-full.png'), full_page=True)
+                except Exception as e:
+                    full = f'멈춤: {str(e)[:60]}'
+                ok('조하리의 창: 상담사 결과지', full == '창 4개, 상담 메모 1개, 단어 40개', full)
+                # 이 기기에서 바로 하기는 막고 링크로 보내게 한다
+                await unlock('test')
+                await pg.goto(base + 'test.html?t=johari')
+                await pg.wait_for_timeout(1500)
+                gate = await pg.inner_text('.gate h1') if await pg.locator('.gate h1').count() else ''
+                ok('조하리의 창: 바로 하기 막음', '링크로' in gate, gate)
+                # 지인 링크가 닫히면(3일) 지인 답을 지운다
+                await pg.evaluate("""([t, p]) => {
+                  const u = JSON.parse(localStorage.getItem('azit:demo:user'));
+                  const db = JSON.parse(localStorage.getItem('azit:demo:db') || '{}');
+                  db.peerInvites[p].expiresAt = Date.now() - 1000; db.inviteIndex[u.uid][t].peerExpiresAt = Date.now() - 1000;
+                  localStorage.setItem('azit:demo:db', JSON.stringify(db));
+                }""", [token, ptoken])
+                late = await peer_answer(peer, 4)
+                await late['page'].close()
+                await pg.goto(base + 'send.html')
+                await pg.wait_for_timeout(2500)
+                st = await pg.evaluate(db_js)
+                left = (st['db'].get('peers') or {}).get(ptoken)
+                cleared = ((st['db'].get('inviteIndex') or {}).get(st['uid']) or {}).get(token, {}).get('peerCleared')
+                ok('조하리의 창: 지인 링크가 닫히면 지인 답 지우기', not left and cleared and '기한' in late['h1'], f"지인 답 {'지워짐' if not left else '남음'}, 늦은 지인 화면 '{late['h1']}'")
+                await pg.evaluate("""() => {
+                  const u = JSON.parse(localStorage.getItem('azit:demo:user'));
+                  const db = JSON.parse(localStorage.getItem('azit:demo:db') || '{}');
+                  Object.entries((db.results || {})[u.uid] || {}).forEach(([k, r]) => { if (r.name === '조하리점검') delete db.results[u.uid][k]; });
+                  delete db.invites; delete db.submissions; delete db.inviteIndex; delete db.peerInvites; delete db.peers;
+                  localStorage.setItem('azit:demo:db', JSON.stringify(db));
+                }""")
 
             # 검사마다 끝까지
             for i, t in enumerate(tests):
@@ -526,8 +719,8 @@ async def run(args):
 
             # 결과지 그리기: 여러 모양의 모의 응답을 데이터베이스에서 읽어 온 모양으로 그려 본다
             if args.fuzz > 0:
-                fz = await pg.evaluate(RENDER_FUZZ_JS, {'ids': [t['id'] for t in tests], 'n': args.fuzz})
-                for t in tests:
+                fz = await pg.evaluate(RENDER_FUZZ_JS, {'ids': [t['id'] for t in all_tests], 'n': args.fuzz})
+                for t in all_tests:
                     r = fz['out'].get(t['id'], {})
                     fails = r.get('fails') or {}
                     if fails:
@@ -963,6 +1156,11 @@ async def run(args):
               delete db.invites; delete db.submissions; delete db.inviteIndex;
               localStorage.setItem('azit:demo:db', JSON.stringify(db));
             }""")
+
+            # 조하리의 창: 링크를 만들면 지인 부탁 링크가 함께 생기고 → 받는 분이 답하고 → 지인이 이름 없이 답하고 →
+            # 지인 3명부터 상담사 쪽에서 결과를 만들어 받는 분 링크에 '결과 보기'가 생기고 → 지인이 더 답하면 같은 결과를 새로 쓰고 → 지인 링크가 닫히면 지인 답을 지운다
+            if any(t['id'] == 'johari' for t in all_tests):
+                await run_johari()
 
             # 결과 골라서 PDF로: 검사 결과 목록에서 두 건을 고르면 아래 띠가 뜨고, 'PDF로 저장'은 두 결과지를 이어 그린 화면을 열어 인쇄 창을 한 번 연다
             await unlock('result')
