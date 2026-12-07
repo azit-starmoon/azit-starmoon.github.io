@@ -338,3 +338,13 @@ results/{uid}/{resultId}: { testId, version, name(검사자), ownerName(상담�
 drafts/{uid}/{검사-버전-세션}: { sid, testId, version, title, total, answers, pi, ii, name, startedAt, savedAt }   끝내지 않은 검사 (건너뛴 문항은 0으로 저장)
 shares/{token}: { ownerUid, resultId, createdBy, createdAt, payload: { testId, version, name, createdAt, scores } }
 ```
+
+## 연월명리 (yeonwol/)
+
+AZIT 산하 사주 공부 페이지예요. 주소는 `/yeonwol/`이고, 로그인·승인·검사 코드 잠금은 AZIT 것을 그대로 써요(승인된 상담사만 들어와요). 1단계는 계산만 하고 아무것도 저장하지 않아서 보안 규칙은 바뀌지 않았어요.
+
+- `yeonwol/index.html`: 생년월일시 입력 → 원국표(십신·지장간·12운성·신살), 오행 분포, 대운. 글자·십신·신살을 누르면 설명 카드가 열려요.
+- `yeonwol/learn.html`: 개념 사전(오행·천간·지지·십신·신살·12운성·네 기둥).
+- `yeonwol/js/saju.js`: 계산. 만세력은 [lunar-javascript](https://github.com/6tail/lunar-javascript)(MIT, `yeonwol/js/lunar.js`에 그대로 넣음)를 써요. 이 라이브러리는 절기 시각을 중국 표준시(UTC+8)로 계산하므로, 연주·월주·대운은 태어난 순간을 UTC+8 시각으로 바꿔 넣고, 일주·시주는 태어난 곳의 시각(경도 보정을 켜면 경도×4분, 끄면 UTC+9)으로 정해요. 서머타임과 1954~1961년 표준시(UTC+8:30)는 브라우저의 Asia/Seoul 시간대 자료로 바로잡아요.
+- `yeonwol/js/content.js`: 개념 설명과 신살 풀이(전통 풀이 + 성향으로 읽기).
+- 기본값: 경도 보정 켬, 밤 11시 이후 출생은 다음 날 일주(조자시), 도화·역마·화개는 연지와 일지 모두 기준. 화면의 '계산 기준'에서 바꿀 수 있어요.

@@ -122,7 +122,7 @@ function showLock(kind, opts) {
         <button type="button" data-key="del" class="keypad-del" aria-label="한 자리 지우기">${DEL_SVG}</button>
       </div>
       <div class="lock-links">
-        ${copy.links.map((l) => `<a href="${l.href}">${esc(l.text)}</a>`).join('')}
+        ${(opts.links || copy.links).map((l) => `<a href="${l.href}">${esc(l.text)}</a>`).join('')}
         <button type="button" data-lock-logout>로그아웃</button>
       </div>
     </div>
@@ -228,7 +228,7 @@ function showLock(kind, opts) {
       b.disabled = true;
       relockAll();
       try { await signOut(); } catch (err) { console.error(err); }
-      location.href = 'login.html';
+      location.href = new URL('../../login.html', import.meta.url).href; // 하위 폴더(연월명리)에서도 같은 로그인 화면으로
       return;
     }
     if (b.dataset.key) press(b.dataset.key);

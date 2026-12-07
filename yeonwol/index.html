@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko" class="booting">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>연월명리 | 사주 보기</title>
+<meta name="description" content="사주의 구조를 함께 읽고 배우는 곳">
+<meta name="theme-color" content="#f7f4ee">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="연월명리 · AZIT 산하">
+<meta property="og:title" content="연월명리">
+<meta property="og:description" content="사주의 구조를 함께 읽고 배우는 곳">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../assets/img/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@200;300;400;500;600;700&amp;family=Noto+Serif+KR:wght@500;700&amp;display=swap">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="yeonwol.css">
+</head>
+<body class="yw">
+<a class="sr-only" href="#main">본문으로 건너뛰기</a>
+<main id="main">
+  <section class="yw-hero" aria-labelledby="yw-title">
+    <div class="wrap">
+      <p class="yw-kicker">AZIT 산하 · 연월명리</p>
+      <h1 id="yw-title" class="yw-title">사주 보기</h1>
+      <p class="yw-lead">생년월일시를 넣으면 여덟 글자의 원국표를 그려 드려요. 글자를 누르면 그 글자의 뜻과 십신, 신살 풀이가 열려요.</p>
+      <form class="yw-form card-like" data-form novalidate>
+        <div class="yw-row">
+          <div class="field"><label for="f-name">이름 <span class="field-opt">(선택)</span></label><input id="f-name" name="name" maxlength="20" autocomplete="off" placeholder="예: 홍길동"></div>
+          <fieldset class="field yw-seg"><legend>성별</legend>
+            <label><input type="radio" name="gender" value="f" checked><span>여성</span></label>
+            <label><input type="radio" name="gender" value="m"><span>남성</span></label>
+          </fieldset>
+        </div>
+        <div class="yw-row">
+          <fieldset class="field yw-seg"><legend>달력</legend>
+            <label><input type="radio" name="calendar" value="solar" checked><span>양력</span></label>
+            <label><input type="radio" name="calendar" value="lunar"><span>음력</span></label>
+            <label class="yw-leap" data-leap hidden><input type="checkbox" name="leap"><span>윤달</span></label>
+          </fieldset>
+          <div class="field"><label for="f-birth">생년월일 <span class="field-opt">(8자리)</span></label><input id="f-birth" name="birth" inputmode="numeric" maxlength="10" placeholder="예: 19900515" autocomplete="off" required></div>
+        </div>
+        <div class="yw-row">
+          <div class="field"><label for="f-time">태어난 시각 <span class="field-opt">(24시간, 4자리)</span></label><input id="f-time" name="time" inputmode="numeric" maxlength="5" placeholder="예: 1430" autocomplete="off">
+            <label class="yw-check"><input type="checkbox" name="unknown"> 시각을 몰라요</label></div>
+          <div class="field"><label for="f-city">태어난 곳</label><select id="f-city" name="city" data-cities></select></div>
+        </div>
+        <details class="yw-opts">
+          <summary>계산 기준</summary>
+          <div class="yw-opts-body">
+            <label class="yw-check"><input type="checkbox" name="trueSolar" checked> 태어난 곳의 경도로 시각 보정 (서울은 약 32분 늦춰 봐요)</label>
+            <div class="field"><label for="f-zi">밤 11시~자정 출생</label>
+              <select id="f-zi" name="zi"><option value="jo">다음 날 일주로 봐요 (자시를 하루의 시작으로)</option><option value="ya">그날 일주로 봐요 (야자시)</option></select></div>
+            <div class="field"><label for="f-sal">도화·역마·화개 기준</label>
+              <select id="f-sal" name="salBase"><option value="both">연지와 일지 모두</option><option value="day">일지만</option><option value="year">연지만</option></select></div>
+            <p class="field-hint--quiet">서머타임(1948~1951, 1955~1960, 1987~1988)과 1954~1961년의 표준시는 자동으로 바로잡아요.</p>
+          </div>
+        </details>
+        <p class="yw-error" data-error role="alert"></p>
+        <button type="submit" class="btn btn--block">원국표 그리기</button>
+      </form>
+    </div>
+  </section>
+  <section class="section yw-result" data-result hidden aria-live="polite"></section>
+</main>
+<script type="module" src="js/page-index.js"></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 {
- "v": "20261207-014331",
+ "v": "20261207-024844",
  "files": [
   "./",
   "admin.html",
@@ -152,6 +152,15 @@
   "tests/values/index.js",
   "tests/values/items.js",
   "tests/values/report.js",
-  "tests/values/scoring.js"
+  "tests/values/scoring.js",
+  "yeonwol/index.html",
+  "yeonwol/js/common.js",
+  "yeonwol/js/content.js",
+  "yeonwol/js/lunar.js",
+  "yeonwol/js/page-index.js",
+  "yeonwol/js/page-learn.js",
+  "yeonwol/js/saju.js",
+  "yeonwol/learn.html",
+  "yeonwol/yeonwol.css"
  ]
 }

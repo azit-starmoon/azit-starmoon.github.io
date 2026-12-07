@@ -1,0 +1,219 @@
+// 연월명리 — 사주 보기
+import { enter, esc, EL_CLASS, openCard, stemCard, branchCard, elementCard, salCard, stageCard, pillarCard, godCard } from './common.js';
+import { compute, CITIES, EL_KO, PILLAR_KO, ganEl, zhiEl, zi, ganKo, zhiKo, ZHI_ANIMAL } from './saju.js';
+import { STEMS, SHINSAL, ELEMENTS } from './content.js';
+
+const form = document.querySelector('[data-form]');
+const out = document.querySelector('[data-result]');
+const err = document.querySelector('[data-error]');
+let current = null;
+
+// 출생지
+const sel = form.querySelector('[data-cities]');
+sel.innerHTML = CITIES.map(([n, lon]) => `<option value="${lon}">${n}</option>`).join('') + '<option value="127.5">기타 (경도 127.5도로 봐요)</option>';
+
+form.addEventListener('change', (e) => {
+  if (e.target.name === 'calendar') form.querySelector('[data-leap]').hidden = form.calendar.value !== 'lunar';
+  if (e.target.name === 'unknown') form.time.disabled = e.target.checked;
+  if (current && ['trueSolar', 'zi', 'salBase'].includes(e.target.name)) run(false);
+});
+
+// 숫자만 넣어도 보기 좋게
+form.birth.addEventListener('input', () => {
+  const d = form.birth.value.replace(/\D/g, '').slice(0, 8);
+  form.birth.value = d.length > 6 ? `${d.slice(0, 4)}.${d.slice(4, 6)}.${d.slice(6)}` : d.length > 4 ? `${d.slice(0, 4)}.${d.slice(4)}` : d;
+});
+form.time.addEventListener('input', () => {
+  const d = form.time.value.replace(/\D/g, '').slice(0, 4);
+  form.time.value = d.length > 2 ? `${d.slice(0, 2)}:${d.slice(2)}` : d;
+});
+
+function readForm() {
+  const b = form.birth.value.replace(/\D/g, '');
+  if (b.length !== 8) return { error: '생년월일을 8자리로 넣어 주세요. 예: 19900515' };
+  const y = +b.slice(0, 4), m = +b.slice(4, 6), d = +b.slice(6, 8);
+  if (y < 1900 || y > 2100) return { error: '1900년부터 2100년 사이로 넣어 주세요.' };
+  if (m < 1 || m > 12 || d < 1 || d > 31) return { error: '날짜를 다시 확인해 주세요.' };
+  const cal = form.calendar.value;
+  if (cal === 'solar') {
+    const t = new Date(Date.UTC(y, m - 1, d));
+    if (t.getUTCMonth() !== m - 1) return { error: '없는 날짜예요. 다시 확인해 주세요.' };
+  }
+  let time = '';
+  if (!form.unknown.checked) {
+    const t = form.time.value.replace(/\D/g, '');
+    if (t.length !== 4) return { error: '태어난 시각을 4자리로 넣어 주세요. 예: 1430 (모르면 \'시각을 몰라요\'를 눌러 주세요)' };
+    const hh = +t.slice(0, 2), mm = +t.slice(2);
+    if (hh > 23 || mm > 59) return { error: '시각을 다시 확인해 주세요. 00:00부터 23:59까지예요.' };
+    time = `${t.slice(0, 2)}:${t.slice(2)}`;
+  }
+  return {
+    name: form.name.value.trim(),
+    gender: form.gender.value,
+    calendar: cal,
+    leap: cal === 'lunar' && form.leap.checked,
+    y, m, d, time,
+    lon: +form.city.value,
+    city: form.city.selectedOptions[0].textContent,
+    trueSolar: form.trueSolar.checked,
+    zi: form.zi.value,
+    salBase: form.salBase.value,
+  };
+}
+
+form.addEventListener('submit', (e) => { e.preventDefault(); run(true); });
+
+function run(scroll) {
+  const inp = readForm();
+  if (inp.error) { err.textContent = inp.error; return; }
+  err.textContent = '';
+  try {
+    current = compute(inp);
+  } catch (e2) {
+    console.error(e2);
+    err.textContent = '계산하지 못했어요. 날짜를 다시 확인해 주세요. (음력 윤달이 없는 달일 수 있어요)';
+    return;
+  }
+  render(current);
+  out.hidden = false;
+  if (scroll) out.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+}
+
+const ORDER = ['hour', 'day', 'month', 'year'];
+
+function glyph(ch, el, attrs) {
+  return `<button type="button" class="yw-glyph ${EL_CLASS[el]}" ${attrs}><span class="yw-han">${ch}</span><span class="yw-ko">${ch in STEMS ? ganKo(ch) : zhiKo(ch)}<i>${el}</i></span></button>`;
+}
+
+function render(r) {
+  const p = r.pillars;
+  const inp = r.input;
+  const me = STEMS[r.me];
+  const offsetNote = r.clockOffset === 600 ? '서머타임 기간이라 1시간을 빼서 봤어요.' : r.clockOffset === 510 ? '그 시기 표준시(UTC+8:30)에 맞춰 봤어요.' : '';
+  const timeLine = r.known
+    ? `${inp.time} 출생${inp.trueSolar ? ` · ${esc(inp.city)} 경도 보정 후 ${r.localTime}` : ''}${offsetNote ? ` · ${offsetNote}` : ''}`
+    : '태어난 시각을 몰라서 시주 없이 여섯 글자로 봤어요.';
+
+  // 원국표
+  const col = (k) => {
+    const x = p[k];
+    if (!x) {
+      return `<div class="yw-col is-empty"><button type="button" class="yw-col-head" data-pillar="${k}">${PILLAR_KO[k]}</button><div class="yw-god">&nbsp;</div><div class="yw-glyph yw-glyph--empty">?</div><div class="yw-glyph yw-glyph--empty">?</div><div class="yw-god">&nbsp;</div><div class="yw-hidden">시각 모름</div><div class="yw-stage">&nbsp;</div><div class="yw-sals"></div></div>`;
+    }
+    const sals = r.shinsal.filter((s) => s.at.includes(k));
+    return `<div class="yw-col${k === 'day' ? ' is-me' : ''}">
+      <button type="button" class="yw-col-head" data-pillar="${k}">${PILLAR_KO[k]}</button>
+      <button type="button" class="yw-god" data-god="${esc(x.ganGod)}" ${x.ganGod === '일간' ? 'disabled' : ''}>${esc(x.ganGod === '일간' ? '나 (일간)' : x.ganGod)}</button>
+      ${glyph(x.gan, EL_KO[ganEl(x.gan)], `data-stem="${x.gan}" data-p="${k}" aria-label="${PILLAR_KO[k]} 천간 ${ganKo(x.gan)}"`)}
+      ${glyph(x.zhi, EL_KO[zhiEl(x.zhi)], `data-branch="${x.zhi}" data-p="${k}" aria-label="${PILLAR_KO[k]} 지지 ${zhiKo(x.zhi)}"`)}
+      <button type="button" class="yw-god" data-god="${esc(x.zhiGod)}">${esc(x.zhiGod)}</button>
+      <div class="yw-hidden" title="지장간">${x.hidden.map((h) => `<span class="${EL_CLASS[EL_KO[ganEl(h.gan)]]}">${h.gan}</span>`).join('')}</div>
+      <button type="button" class="yw-stage" data-stage="${esc(x.stage)}">${esc(x.stage)}</button>
+      <div class="yw-sals">${sals.map((s) => `<button type="button" class="yw-sal-chip is-${SHINSAL[s.id].tone}" data-sal="${s.id}">${esc(SHINSAL[s.id].name)}</button>`).join('')}</div>
+    </div>`;
+  };
+
+  // 오행 분포
+  const total = r.count.reduce((a, b) => a + b, 0);
+  const maxC = Math.max(...r.count, 1);
+  const bars = r.count.map((c, i) => {
+    const name = EL_KO[i];
+    return `<button type="button" class="yw-el-row" data-el="${name}">
+      <span class="yw-el-name ${EL_CLASS[name]}">${ELEMENTS[name].han} ${name}</span>
+      <span class="yw-el-track"><span class="yw-el-fill ${EL_CLASS[name]}" style="width:${(c / maxC) * 100}%"></span></span>
+      <span class="yw-el-num">${c}</span></button>`;
+  }).join('');
+  const missing = r.count.map((c, i) => (c === 0 ? EL_KO[i] : null)).filter(Boolean);
+  const strong = r.count.map((c, i) => (c >= 3 ? EL_KO[i] : null)).filter(Boolean);
+  const elNote = [
+    strong.length ? `${strong.join('·')} 기운이 많아요(${strong.map((n) => r.count[EL_KO.indexOf(n)]).join('·')}개). ${ELEMENTS[strong[0]].many}` : '',
+    missing.length ? `${missing.join('·')} 기운이 원국에 없어요. ${ELEMENTS[missing[0]].few}` : '',
+  ].filter(Boolean).join(' ');
+
+  // 신살 목록
+  const salList = r.shinsal.length
+    ? r.shinsal.map((s) => {
+      const info = SHINSAL[s.id];
+      return `<li><button type="button" class="yw-sal-item is-${info.tone}" data-sal="${s.id}">
+        <span class="yw-sal-name">${esc(info.name)} <small>${esc(info.han)}</small></span>
+        <span class="yw-sal-at">${s.at.map((a) => PILLAR_KO[a]).join(' · ')} · ${esc(s.basis)}</span>
+        <span class="yw-sal-old-line">${esc(info.old)}</span></button></li>`;
+    }).join('')
+    : '<li class="yw-empty">이 원국에는 1단계에서 보는 11가지 신살이 붙지 않았어요.</li>';
+
+  // 대운
+  const dw = r.daewoon.length ? `<section class="yw-block" aria-labelledby="dw-t">
+      <div class="yw-block-head"><h2 id="dw-t">대운</h2><p>10년마다 바뀌는 큰 흐름이에요. ${r.daewoonStart ? `대운수 ${r.daewoon[0].age} (첫 대운까지 ${r.daewoonStart.years}년 ${r.daewoonStart.months}개월)` : ''}</p></div>
+      <div class="yw-dw" role="list">${r.daewoon.map((d) => {
+        const now = r.age >= d.age && r.age < d.age + 10;
+        return `<div class="yw-dw-col${now ? ' is-now' : ''}" role="listitem">
+          <span class="yw-dw-age">${d.age}세${now ? ' · 지금' : ''}</span>
+          <button type="button" class="yw-dw-god" data-god="${esc(d.ganGod)}">${esc(d.ganGod)}</button>
+          ${glyph(d.gan, EL_KO[ganEl(d.gan)], `data-stem="${d.gan}" aria-label="대운 천간 ${ganKo(d.gan)}"`)}
+          ${glyph(d.zhi, EL_KO[zhiEl(d.zhi)], `data-branch="${d.zhi}" aria-label="대운 지지 ${zhiKo(d.zhi)}"`)}
+          <button type="button" class="yw-dw-god" data-god="${esc(d.zhiGod)}">${esc(d.zhiGod)}</button>
+          <span class="yw-dw-year">${d.year}년~</span></div>`;
+      }).join('')}</div>
+    </section>` : '';
+
+  out.innerHTML = `<div class="wrap">
+    <div class="yw-who">
+      <h2 class="yw-who-name">${inp.name ? `${esc(inp.name)} 님의 원국` : '원국'}</h2>
+      <p class="yw-who-line">${inp.gender === 'f' ? '여성' : '남성'} · 양력 ${r.solar.y}.${String(r.solar.m).padStart(2, '0')}.${String(r.solar.d).padStart(2, '0')} · 음력 ${esc(r.lunarText)} · ${ZHI_ANIMAL[zi(p.year.zhi)]}띠</p>
+      <p class="yw-who-line">${esc(timeLine)}</p>
+    </div>
+
+    <div class="yw-chart" role="group" aria-label="사주 원국표">
+      <div class="yw-col yw-col--labels" aria-hidden="true"><span>&nbsp;</span><span>십신</span><span>천간</span><span>지지</span><span>십신</span><span>지장간</span><span>12운성</span><span>신살</span></div>
+      ${ORDER.map(col).join('')}
+    </div>
+    <p class="yw-tip">글자, 십신, 12운성, 신살을 누르면 설명이 열려요.</p>
+
+    <section class="yw-block" aria-labelledby="me-t">
+      <div class="yw-block-head"><h2 id="me-t">나 · 일간 ${r.me} ${me.ko}</h2><p>사주의 주인인 일간은 ${me.yang ? '양' : '음'}의 ${me.el}, ${esc(me.image)}예요.</p></div>
+      <button type="button" class="yw-me-card ${EL_CLASS[me.el]}" data-stem="${r.me}" data-p="day">
+        <span class="yw-me-han">${r.me}</span>
+        <span><strong>${esc(me.key)}</strong><br>${esc(me.body)}</span>
+      </button>
+    </section>
+
+    <section class="yw-block" aria-labelledby="el-t">
+      <div class="yw-block-head"><h2 id="el-t">오행 분포</h2><p>여덟 글자(천간과 지지의 본래 오행)를 셌어요.${r.known ? '' : ' 시주가 없어 여섯 글자예요.'}</p></div>
+      <div class="yw-el">${bars}</div>
+      ${elNote ? `<p class="yw-el-note">${esc(elNote)}</p>` : ''}
+    </section>
+
+    <section class="yw-block" aria-labelledby="sal-t">
+      <div class="yw-block-head"><h2 id="sal-t">신살</h2><p>전통 풀이를 그대로 적었어요. 눌러 보면 성향으로 읽는 풀이도 함께 볼 수 있어요.</p></div>
+      <ul class="yw-sal-list">${salList}</ul>
+    </section>
+
+    ${dw}
+
+    <div class="yw-again"><button type="button" class="btn btn--ghost" data-again>다른 사주 보기</button> <a class="btn btn--soft" href="learn.html">개념 사전</a></div>
+  </div>`;
+}
+
+out.addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b || !current) return;
+  if (b.dataset.again != null) { window.scrollTo({ top: 0, behavior: 'smooth' }); form.birth.focus(); return; }
+  if (b.dataset.stem) {
+    const p = b.dataset.p ? current.pillars[b.dataset.p] : null;
+    return openCard(stemCard(b.dataset.stem, p ? p.ganGod : null));
+  }
+  if (b.dataset.branch) {
+    const p = b.dataset.p ? current.pillars[b.dataset.p] : null;
+    return openCard(branchCard(b.dataset.branch, p));
+  }
+  if (b.dataset.god) return openCard(godCard(b.dataset.god));
+  if (b.dataset.stage) return openCard(stageCard(b.dataset.stage));
+  if (b.dataset.el) return openCard(elementCard(b.dataset.el));
+  if (b.dataset.pillar) return openCard(pillarCard(b.dataset.pillar));
+  if (b.dataset.sal) {
+    const s = current.shinsal.find((x) => x.id === b.dataset.sal);
+    return openCard(salCard(b.dataset.sal, s ? `${s.at.map((a) => PILLAR_KO[a]).join(' · ')}에 있어요 · ${s.basis}` : ''));
+  }
+});
+
+enter('index.html');

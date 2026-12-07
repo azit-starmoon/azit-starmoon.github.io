@@ -17,7 +17,7 @@ if (isDemo) {
 
 const next = (() => {
   const n = new URLSearchParams(location.search).get('next') || '';
-  return /^(index|test|me|result|admin)\.html(\?[^#]*)?$/.test(n) ? n : 'index.html';
+  return /^((index|test|me|result|admin)|yeonwol\/(index|learn))\.html(\?[^#]*)?$/.test(n) ? n : 'index.html'; // yeonwol/: 연월명리
 })();
 
 let busy = false;
