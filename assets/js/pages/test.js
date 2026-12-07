@@ -21,6 +21,12 @@ const resume = params.get('resume');
       <h1>아직 열리지 않은 검사예요</h1><p>준비가 끝나면 첫 화면에 열려요.</p><a class="btn" href="index.html">처음으로</a></div>`;
     return;
   }
+  if (def.linkOnly) {
+    // 지인 답이 있어야 하는 검사는 이 기기에서 바로 하지 않고 링크로 보낸다
+    app.innerHTML = `<div class="gate"><a class="brand" href="index.html" style="justify-content:center;margin-bottom:18px">${brandHTML()}</a>
+      <h1>링크로 보내는 검사예요</h1><p>${def.title}은 내담자와 지인 3명 이상이 각자 답해야 결과가 열려요. 링크로 보내 주세요.</p><a class="btn" href="send.html?t=${encodeURIComponent(def.id)}">링크로 보내기</a></div>`;
+    return;
+  }
   document.title = `${def.title} | AZIT : Star&Moon`;
   await runTest(def, app, { ownerName: greetingName(st), resume: resume === null ? undefined : resume, bundle: params.get('b') || '' });
   if (isDemo) {

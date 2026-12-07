@@ -23,8 +23,10 @@ import { resilRose } from '../../../tests/resilience/chart.js';
 import { tcRose } from '../../../tests/temperament/chart.js';
 import { storyShelf } from '../../../tests/lifestory/chart.js';
 import { selfCircles } from '../../../tests/differentiation/chart.js';
+import { windowChart } from '../../../tests/johari/chart.js';
 
 const GLYPH = {
+  johari: () => windowChart({ open: 14, blind: 9, hidden: 8, unknown: 9 }, { size: 220, labels: false, title: '조하리의 창' }),
   godattach: () => attachMap([{ x: 26, y: 30, main: true }], { size: 220, axis: false, quadLabels: false, labels: false, mark: 1.7, title: '신앙 애착 지도' }),
   differentiation: () => selfCircles({ ip: { score: 72 }, er: { score: 52 }, ec: { score: 34 }, fo: { score: 44 } }, { size: 220, labels: false, title: '나와 가까운 사람의 두 원' }),
   lifestory: () => storyShelf({ ag: { score: 72 }, cm: { score: 84 }, rd: { score: 64 }, mk: { score: 56 } }, { size: 220, labels: false, title: '이야기 책장' }),
@@ -80,8 +82,9 @@ const GLYPH = {
         <h4 id="ft-${t.id}">${esc(t.title)}${t.code ? ` <span class="tcard-code">${esc(t.code)}</span>` : ''}</h4>
         <p class="tcard-desc">${esc(t.desc)}</p>
         <div class="tcard-foot">
-          <div class="tcard-meta"><span>${t.items}문항</span><span>약 ${t.minutes}분</span><span class="tag tag--brand" data-live="${t.id}" hidden></span></div>
-          <a class="btn btn--small tcard-go" href="test.html?t=${t.id}" aria-label="${esc(t.title)} 시작하기">시작하기</a>
+          <div class="tcard-meta"><span>${t.items}${t.linkOnly ? '단어' : '문항'}</span><span>약 ${t.minutes}분</span>${t.linkOnly ? '<span class="tag">링크 전용</span>' : ''}<span class="tag tag--brand" data-live="${t.id}" hidden></span></div>
+          ${t.linkOnly ? `<a class="btn btn--small tcard-go" href="send.html?t=${t.id}" aria-label="${esc(t.title)} 링크로 보내기">링크로 보내기</a>`
+            : `<a class="btn btn--small tcard-go" href="test.html?t=${t.id}" aria-label="${esc(t.title)} 시작하기">시작하기</a>`}
         </div>
       </div>
     </article>`;

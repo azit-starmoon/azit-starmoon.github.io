@@ -6,6 +6,7 @@
 // 검사마다 한 번만 쓸 수 있는 자리라서 같은 검사를 다시 낼 수도 없다. 기한이 지나거나 멈춘 링크는 남은 답을 한꺼번에 지운다.
 import {
   currentUser, listMyInvites, readSubmissions, dropSubmissions, markInvite, saveResult, getResult, timeKey, inviteTests, inviteUrl,
+  PEER_TEST, PEER_MIN, readPeers, dropPeers, createShare, setInviteShare, rewriteResult,
 } from './backend.js';
 import { loadTest, getTestMeta } from './registry.js';
 
@@ -74,13 +75,25 @@ export function importLinks() {
       const got = inv.got || {};
       const closed = !!inv.cancelledAt || now > (inv.expiresAt || 0);
       const allGot = tests.length > 0 && tests.every((id) => got[id]);
-      if (closed ? inv.cleared : allGot) continue; // 열린 링크는 다 옮겼으면 끝, 닫힌 링크는 정리했으면 끝
-      if (!allGot && now - (inv.expiresAt || 0) > KEEP_AFTER) continue;
+      // 조하리의 창: 지인 답을 정리하기 전까지는 다 옮긴 링크도 다시 본다(지인이 더 답하면 결과를 새로 쓴다)
+      const peerLive = !!inv.peer && tests.includes(PEER_TEST) && !inv.peerCleared;
+      if ((closed ? inv.cleared : allGot) && !peerLive) continue; // 열린 링크는 다 옮겼으면 끝, 닫힌 링크는 정리했으면 끝
+      if (!allGot && !peerLive && now - (inv.expiresAt || 0) > KEEP_AFTER) continue;
       let subs = {};
       try { subs = await readSubmissions(inv.token); } catch (e) { continue; }
       let pending = 0; // 이번에 옮기지 못해 다음에 다시 볼 답
+      if (peerLive) {
+        try {
+          const r = await linkJohari(inv, subs[PEER_TEST], { now, closed, u });
+          if (r.item) { out.imported++; out.items.push(r.item); got[PEER_TEST] = r.item.rid; }
+          if (r.pending) pending++;
+        } catch (e) {
+          pending++;
+          console.warn('조하리의 창 옮기기', e);
+        }
+      }
       for (const [testId, sub] of Object.entries(subs)) {
-        if (!tests.includes(testId) || got[testId]) continue;
+        if (!tests.includes(testId) || got[testId] || testId === PEER_TEST) continue;
         const def = await loadTest(testId).catch(() => null);
         if (!def) { pending++; continue; }
         const { used, ok } = cleanAnswers(def, sub.answers);
@@ -122,6 +135,67 @@ export function importLinks() {
   return running;
 }
 
+// 조하리의 창 한 건: 내담자 답과 지인 답(3명 이상)을 합쳐 결과를 만들고, 지인이 더 답하면 같은 자리에 다시 쓴다.
+// 결과가 생기면 공유 링크를 만들어 내담자 링크에 적는다(내담자가 링크를 다시 열면 '결과 보기'로 본다).
+// 지인 링크가 닫히고(3일) 결과가 정해지면, 또는 내담자 링크까지 닫히면 지인 답을 지운다. 결과에는 단어마다 합친 값만 남는다.
+//  돌려주는 것: { item: 새로 만든 결과, pending: 다음에 다시 볼 것 }
+async function linkJohari(inv, sub, { now, closed, u }) {
+  const pt = inv.peer;
+  const peerClosed = !!inv.cancelledAt || now > (inv.peerExpiresAt || 0);
+  const peers = await readPeers(pt);
+  const n = peers.length;
+  if (n !== (inv.jn || 0)) await markInvite(inv.token, { jn: n }).catch(() => {});
+  const def = await loadTest(PEER_TEST).catch(() => null);
+  if (!def) return { pending: true };
+  const got = inv.got || {};
+  let item = null;
+  const build = (answers, durationSec, birth) => {
+    const scores = def.score(answers, { durationSec, peers });
+    return {
+      testId: PEER_TEST, version: def.version, name: inv.name || (sub && sub.name) || '이름 없음', ...(birth ? { birth } : {}),
+      ownerName: inv.ownerName || u.name || '', answers, scores, summary: def.summary(scores),
+      glyph: def.glyph ? String(def.glyph(scores) || '').slice(0, 2) : '', durationSec, via: 'link',
+    };
+  };
+  if (!got[PEER_TEST]) {
+    if (sub && n >= PEER_MIN) {
+      const { used, ok } = cleanAnswers(def, sub.answers);
+      if (!ok) { await markInvite(inv.token, { [`bad/${PEER_TEST}`]: true }).catch(() => {}); return {}; }
+      const durationSec = Math.max(0, Math.min(3 * 3600, Math.round(Number(sub.durationSec) || 0)));
+      const at = Math.min(now, Math.max(inv.createdAt || 0, Number(sub.submittedAt) || now));
+      const record = build(used, durationSec, inv.birth || (typeof sub.birth === 'string' ? sub.birth : ''));
+      const rid = await resultKey(inv.token, PEER_TEST, at);
+      if (!(await getResult(u.uid, rid).catch(() => null))) {
+        try { await saveResult(record, { rid, createdAt: at }); } catch (e) {
+          if (!(await getResult(u.uid, rid).catch(() => null))) throw e;
+        }
+      }
+      // 상담사와 내담자가 함께 보는 결과: 공유 링크를 만들어 내담자 링크에 적는다
+      try {
+        const share = await createShare(u.uid, rid);
+        await setInviteShare(inv.token, share);
+      } catch (e) { console.warn('조하리의 창 공유 링크', e); }
+      await markInvite(inv.token, { [`got/${PEER_TEST}`]: rid, jdone: n });
+      item = { token: inv.token, testId: PEER_TEST, rid, name: record.name };
+    }
+  } else if (n > (inv.jdone || 0)) {
+    const rid = got[PEER_TEST];
+    const old = await getResult(u.uid, rid).catch(() => null);
+    if (old) { // 다른 상담사에게 옮긴 결과는 그대로 둔다
+      const answers = (sub && cleanAnswers(def, sub.answers).used) || old.answers || {};
+      await rewriteResult(rid, { ...build(answers, old.durationSec || 0, old.birth || ''), ownerName: old.ownerName || inv.ownerName || '' }, old.createdAt || now);
+    }
+    await markInvite(inv.token, { jdone: n });
+  }
+  const made = !!(got[PEER_TEST] || item);
+  if (peerClosed && (made || closed)) {
+    await dropPeers(pt);
+    await markInvite(inv.token, { peerCleared: now });
+    return { item };
+  }
+  return { item, pending: !peerClosed && !!sub && !made };
+}
+
 // 받는 분께 보낼 글
 const DAY = ['일', '월', '화', '수', '목', '금', '토'];
 export const dueText = (ts) => { const d = new Date(ts); return `${d.getMonth() + 1}월 ${d.getDate()}일(${DAY[d.getDay()]})`; };
@@ -132,10 +206,10 @@ export const dueLong = (ts) => { const d = new Date(ts); return `${d.getFullYear
 
 // 받는 분께 보내는 안내문(문자·카카오톡 공통). 기관 공지 형식: 머리말, 인사와 보낸 사람, 항목별 안내, 유의 사항
 //  org: 상담사의 소속(승인할 때 적은 소속, 예: AZIT 상담팀). 없으면 이름만 쓴다
-export function inviteMessage({ name, ownerName, org = '', tests, expiresAt, token }) {
+export function inviteMessage({ name, ownerName, org = '', tests, expiresAt, token, peerExpiresAt = 0 }) {
   const rows = tests.map((id, i) => {
     const m = getTestMeta(id) || { title: id, items: 0, minutes: 0 };
-    return `${i + 1}. ${m.title} (${m.items}문항, 약 ${m.minutes}분)`;
+    return `${i + 1}. ${m.title} (${m.items}${m.linkOnly ? '단어' : '문항'}, 약 ${m.minutes}분)`;
   });
   const who = ownerName ? `${org ? `${org} ` : ''}${ownerName} 상담사입니다.` : `${org || 'AZIT : Star&Moon'}입니다.`;
   return [
@@ -159,6 +233,9 @@ export function inviteMessage({ name, ownerName, org = '', tests, expiresAt, tok
     '※ 응답은 자동으로 저장되며, 같은 기기에서 링크를 다시 여시면 이어서 하실 수 있습니다.',
     '※ 정답이 없는 검사이니, 평소의 모습에 가깝게 편안히 응답해 주세요.',
     '※ 응답은 담당 상담사에게 전달되며, 결과는 상담 시간에 함께 살펴보겠습니다.',
+    ...(tests.includes(PEER_TEST) && peerExpiresAt ? [
+      `※ 조하리의 창은 링크 화면의 '지인에게 부탁하기'로 가까운 분 3명 이상에게 답을 부탁해 주세요. 지인 응답은 ${dueLong(peerExpiresAt)}까지 받습니다.`,
+    ] : []),
     '',
     '감사합니다.',
   ].join('\n');

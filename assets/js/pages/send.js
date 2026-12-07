@@ -4,6 +4,7 @@
 import { mountHeader, mountFooter, esc, toast, modal, copyText, fmtDate } from '../ui.js';
 import {
   createInvite, listMyInvites, cancelInvite, removeInvite, inviteTests, inviteUrl, resultUrl, greetingName, currentUser, INVITE_DAYS,
+  PEER_TEST, PEER_MIN, PEER_DAYS, peerUrl,
 } from '../backend.js';
 import { TESTS, groupIds, BUNDLES, getTestMeta, codeOf } from '../registry.js';
 import { parseBirth, fmtBirth, longBirth } from '../examinee.js';
@@ -59,7 +60,7 @@ function draw() {
         ${bundles.length ? `<div class="send-bundles" role="group" aria-label="추천 묶음으로 고르기"><span class="k">추천 묶음</span>${bundles.map((b) => `<button type="button" class="chip" data-bundle="${esc(b.id)}" aria-pressed="false">${esc(b.name)}</button>`).join('')}</div>` : ''}
         ${groups.map((g) => `<div class="send-group"><h3>${esc(g.name)}</h3><div class="send-opts">${g.tests.map((id) => {
           const t = getTestMeta(id);
-          return `<label class="send-opt"><input type="checkbox" value="${esc(id)}" data-pick><span class="t">${esc(t.title)}${codeOf(id) ? ` <span class="tcard-code">${esc(codeOf(id))}</span>` : ''}</span><span class="m">${t.items}문항 · ${t.minutes}분</span><span class="no" data-no aria-hidden="true"></span></label>`;
+          return `<label class="send-opt"><input type="checkbox" value="${esc(id)}" data-pick><span class="t">${esc(t.title)}${codeOf(id) ? ` <span class="tcard-code">${esc(codeOf(id))}</span>` : ''}</span><span class="m">${t.items}${t.linkOnly ? '단어' : '문항'} · ${t.minutes}분</span><span class="no" data-no aria-hidden="true"></span></label>`;
         }).join('')}</div></div>`).join('')}
       </fieldset>
       <div class="send-foot">
@@ -69,7 +70,7 @@ function draw() {
     </section>
     <section class="send-card" id="sent" aria-labelledby="sl-h">
       <div class="send-head"><h2 id="sl-h">보낸 링크</h2><span class="tag" data-sent-count hidden></span><span class="spacer"></span><button type="button" class="btn btn--small btn--ghost" data-recheck>답 다시 확인</button></div>
-      <p class="send-note">링크는 ${INVITE_DAYS}일 동안 열려 있어요. 받는 분이 답을 보내면 이 화면이나 첫 화면을 열 때 채점해서 '검사 결과'로 옮겨요.</p>
+      <p class="send-note">링크는 ${INVITE_DAYS}일 동안 열려 있어요. 받는 분이 답을 보내면 이 화면이나 첫 화면을 열 때 채점해서 '검사 결과'로 옮겨요. 조하리의 창은 받는 분 답과 지인 ${PEER_MIN}명 이상의 답이 모여야 결과가 생기고, 지인 응답은 ${PEER_DAYS}일 동안 받아요.</p>
       <ul class="sent-list" data-sent><li class="loading">보낸 링크를 불러오고 있어요</li></ul>
     </section>`;
 
@@ -136,8 +137,8 @@ async function make(e) {
   btn.disabled = true;
   btn.textContent = '만드는 중';
   try {
-    const { token, expiresAt } = await createInvite({ name: F.name, birth: F.birth, tests: F.tests, bundle: F.bundle, ownerName });
-    const made = { token, name: F.name, tests: F.tests.join(','), expiresAt };
+    const { token, expiresAt, peer, peerExpiresAt } = await createInvite({ name: F.name, birth: F.birth, tests: F.tests, bundle: F.bundle, ownerName });
+    const made = { token, name: F.name, tests: F.tests.join(','), expiresAt, ...(peer ? { peer, peerExpiresAt } : {}) };
     Object.assign(F, { name: '', birthText: '', birth: '', tests: [], bundle: '' });
     box.querySelector('#sf-name').value = '';
     box.querySelector('#sf-birth').value = '';
@@ -158,11 +159,12 @@ async function make(e) {
 function openShare(inv) {
   const tests = inviteTests(inv);
   const url = inviteUrl(inv.token);
-  const msg = inviteMessage({ name: inv.name, ownerName, org: ownerOrg, tests, expiresAt: inv.expiresAt, token: inv.token });
+  const msg = inviteMessage({ name: inv.name, ownerName, org: ownerOrg, tests, expiresAt: inv.expiresAt, token: inv.token, peerExpiresAt: inv.peer ? inv.peerExpiresAt : 0 });
+  const hasPeer = !!inv.peer && tests.includes(PEER_TEST);
   const canShare = typeof navigator.share === 'function';
   modal({
     title: `${inv.name} 님께 보낼 링크`,
-    body: `<p class="modal-sub">${esc(dueText(inv.expiresAt))}까지 열려 있어요. 받는 분은 로그인 없이 열고, 결과는 보지 않아요.</p>
+    body: `<p class="modal-sub">${esc(dueText(inv.expiresAt))}까지 열려 있어요. 받는 분은 로그인 없이 열고, 결과는 보지 않아요.${hasPeer ? ` 조하리의 창은 지인 ${PEER_MIN}명 이상이 답하면 받는 분도 결과를 봐요(지인 응답 ${esc(dueText(inv.peerExpiresAt))}까지).` : ''}</p>
       <label class="share-k" for="sh-msg">보낼 글 <span>고쳐서 보내도 돼요</span></label>
       <textarea class="input share-msg" id="sh-msg" rows="12">${esc(msg)}</textarea>
       <div class="share-acts">
@@ -176,7 +178,11 @@ function openShare(inv) {
       <div class="share-row">
         <label for="sh-url">링크만</label>
         <div class="copy-row"><input class="input" id="sh-url" readonly value="${esc(url)}"><button type="button" class="btn btn--small btn--ghost" data-copy-url>복사</button></div>
-      </div>`,
+      </div>
+      ${hasPeer ? `<div class="share-row">
+        <label for="sh-peer">조하리의 창 지인 부탁 링크 <span class="lbl-note">받는 분 화면에도 있어요</span></label>
+        <div class="copy-row"><input class="input" id="sh-peer" readonly value="${esc(peerUrl(inv.peer))}"><button type="button" class="btn btn--small btn--ghost" data-copy-peer>복사</button></div>
+      </div>` : ''}`,
     actions: [{ label: '닫기', value: true }],
     onOpen: (back) => {
       const text = () => back.querySelector('#sh-msg').value.trim() || msg;
@@ -189,6 +195,10 @@ function openShare(inv) {
       });
       back.querySelector('[data-copy-url]').addEventListener('click', async () => {
         toast((await copyText(url)) ? '링크를 복사했어요.' : '복사하지 못했어요. 링크를 길게 눌러 복사해 주세요.');
+      });
+      const cpPeer = back.querySelector('[data-copy-peer]');
+      if (cpPeer) cpPeer.addEventListener('click', async () => {
+        toast((await copyText(peerUrl(inv.peer))) ? '지인 부탁 링크를 복사했어요.' : '복사하지 못했어요. 링크를 길게 눌러 복사해 주세요.');
       });
       // 문자: 번호와 글을 채운 문자 앱을 연다. 번호는 어디에도 저장하지 않는다
       back.querySelector('[data-sms]').addEventListener('click', (e) => {
@@ -240,8 +250,10 @@ async function refresh(doImport, tell = false) {
       <div class="sent-top"><strong>${esc(inv.name)} 님${inv.birth ? `<span class="born">${esc(fmtBirth(inv.birth))}</span>` : ''}</strong><span class="sent-state" data-state="${st.key}">${esc(label)}</span></div>
       <ul class="sent-tests">${tests.map((id) => {
         const t = getTestMeta(id) || { title: id };
-        if (got[id]) return `<li class="is-got"><a href="${esc(resultUrl(uid, got[id]))}"><span aria-hidden="true">✓ </span>${esc(t.title)}<span class="sr-only"> 결과 보기</span></a></li>`;
+        const peerNote = id === PEER_TEST && inv.peer ? ` · 지인 ${inv.jdone || inv.jn || 0}명` : '';
+        if (got[id]) return `<li class="is-got"><a href="${esc(resultUrl(uid, got[id]))}"><span aria-hidden="true">✓ </span>${esc(t.title)}${peerNote}<span class="sr-only"> 결과 보기</span></a></li>`;
         if (bad[id]) return `<li class="is-bad">${esc(t.title)} · 답을 읽지 못했어요</li>`;
+        if (id === PEER_TEST && inv.peer) return `<li class="is-peer">${esc(t.title)} · 지인 ${inv.jn || 0}명 답함, ${PEER_MIN}명부터 열려요${inv.peerCleared || Date.now() > (inv.peerExpiresAt || 0) ? ' (지인 응답 끝남)' : ''}</li>`;
         return `<li>${esc(t.title)}<span class="sr-only"> (기다리는 중)</span></li>`;
       }).join('')}</ul>
       <p class="sent-meta">${esc(fmtDate(inv.createdAt))} 보냄${st.key === 'open' ? ` · ${esc(dueText(inv.expiresAt))}까지` : ''}</p>

@@ -632,18 +632,25 @@ export async function createInvite({ name, birth = '', tests = [], bundle = '', 
   const expiresAt = end.getTime();
   const owner = String(ownerName || u.name || '').trim().slice(0, 30) || '상담사';
   const order = list.join(',');
+  // 조하리의 창: 지인에게 보낼 부탁 링크를 따로 만든다(주소가 달라서 지인은 내담자 링크·결과를 볼 수 없다)
+  const peer = list.includes(PEER_TEST) ? newToken() : '';
+  const peerExpiresAt = peer ? peerEnd(now) : 0;
   await dbSet(`inviteIndex/${u.uid}/${token}`, {
     name: clean, ...(birth ? { birth } : {}), tests: order, ...(bundle ? { bundle } : {}), ownerName: owner, createdAt: now, expiresAt,
+    ...(peer ? { peer, peerExpiresAt } : {}),
   });
   try {
+    if (peer) await dbSet(`peerInvites/${peer}`, { uid: u.uid, ownerName: owner, name: clean, min: PEER_MIN, createdAt: now, expiresAt: peerExpiresAt });
     await dbSet(`invites/${token}`, {
       uid: u.uid, ownerName: owner, name: clean, needBirth: !birth, tests: Object.fromEntries(list.map((id) => [id, true])), order, createdAt: now, expiresAt,
+      ...(peer ? { peer } : {}),
     });
   } catch (e) {
+    if (peer) await dbRemove(`peerInvites/${peer}`).catch(() => {});
     await dbRemove(`inviteIndex/${u.uid}/${token}`).catch(() => {});
     throw e;
   }
-  return { token, expiresAt };
+  return { token, expiresAt, ...(peer ? { peer, peerExpiresAt } : {}) };
 }
 
 // 내담자: 링크 읽기 (로그인 없이)
@@ -708,14 +715,21 @@ export async function cancelInvite(token) {
   const u = requireUser();
   if (!validToken(token)) return;
   const now = Date.now();
+  const peer = await dbGet(`invites/${token}/peer`).catch(() => null);
   await dbSet(`invites/${token}/cancelledAt`, now);
   await dbSet(`inviteIndex/${u.uid}/${token}/cancelledAt`, now);
+  if (validToken(peer)) await dbSet(`peerInvites/${peer}/cancelledAt`, now).catch(() => {});
 }
 
 // 상담사: 목록에서 지우기 (남은 답 → 링크 → 목록 차례로. 링크가 먼저 사라지면 답을 지울 권한을 확인할 수 없다)
 export async function removeInvite(token) {
   const u = requireUser();
   if (!validToken(token)) return;
+  const peer = await dbGet(`invites/${token}/peer`).catch(() => null);
+  if (validToken(peer)) {
+    await dbRemove(`peers/${peer}`).catch(() => {});
+    await dbRemove(`peerInvites/${peer}`).catch(() => {});
+  }
   await dbRemove(`submissions/${token}`).catch(() => {});
   await dbRemove(`invites/${token}`).catch(() => {});
   await dbRemove(`inviteIndex/${u.uid}/${token}`);
@@ -723,4 +737,89 @@ export async function removeInvite(token) {
 
 export function inviteUrl(token) {
   return new URL(`take.html?k=${encodeURIComponent(token)}`, location.href).href;
+}
+
+// ── 조하리의 창: 지인 부탁 링크 ──────────────────────
+// peerInvites/{지인 토큰}  지인이 여는 것: 내담자 이름, 상담사 이름, 기한. 토큰을 아는 사람만 읽는다
+// peers/{지인 토큰}/{1~12}  지인 답. 빈칸에 한 번씩만 쓸 수 있고, 이름·관계·시각은 넣을 칸이 없다. 링크를 만든 상담사만 읽는다
+// 칸 번호는 무작위로 골라서 답한 차례가 남지 않는다. 지인은 칸을 읽을 수 없어서 빈칸이 나올 때까지 차례로 써 본다
+export const PEER_TEST = 'johari';
+export const PEER_DAYS = 3;
+export const PEER_MIN = 3;
+export const PEER_MAX = 12;
+// 3일 뒤 그날 밤 23시 59분까지 (안내의 '○월 ○일까지'가 그날 하루 내내 맞게)
+function peerEnd(now) {
+  const end = new Date(now + PEER_DAYS * 864e5);
+  end.setHours(23, 59, 59, 0);
+  return end.getTime();
+}
+
+export async function getPeerInvite(ptoken) {
+  if (!validToken(ptoken)) return null;
+  return dbGet(`peerInvites/${ptoken}`);
+}
+
+// 지인: 답 내기. 돌려주는 것: true(냄). 칸이 모두 찼거나 링크가 닫혔으면 'full' 오류
+export async function submitPeer(ptoken, answers) {
+  if (!validToken(ptoken)) throw new Error('링크가 올바르지 않아요.');
+  const slots = Array.from({ length: PEER_MAX }, (_, i) => i + 1);
+  const rnd = crypto.getRandomValues(new Uint32Array(slots.length));
+  slots.sort((a, b) => rnd[a - 1] - rnd[b - 1]);
+  let last = null;
+  for (const slot of slots) {
+    try {
+      if (MODE === 'demo') {
+        // 체험 모드도 보안 규칙과 같이: 열린 지인 링크의 빈칸에만 쓴다
+        const inv = demoGet(`peerInvites/${ptoken}`);
+        const open = inv && !inv.cancelledAt && inv.expiresAt > Date.now();
+        if (!open || demoGet(`peers/${ptoken}/${slot}`)) throw new Error('PERMISSION_DENIED: 체험 모드에서 보안 규칙과 같이 막았어요.');
+      }
+      await dbSet(`peers/${ptoken}/${slot}`, { v: '1.0', answers });
+      return true;
+    } catch (e) {
+      last = e;
+      if (!/permission/i.test(String((e && (e.code || e.message)) || ''))) throw e; // 연결 문제는 바로 알린다
+    }
+  }
+  const err = new Error('full');
+  err.cause = last;
+  throw err;
+}
+
+// 상담사: 지인 답 (사람마다 answers만, 칸 번호는 버린다)
+export async function readPeers(ptoken) {
+  if (!validToken(ptoken)) return [];
+  const v = (await dbGet(`peers/${ptoken}`)) || {};
+  return Object.values(v).filter((x) => x && x.answers).map((x) => x.answers);
+}
+
+export async function dropPeers(ptoken) {
+  if (!validToken(ptoken)) return;
+  await dbRemove(`peers/${ptoken}`);
+}
+
+// 상담사: 내담자 링크에 결과 공유 토큰을 적는다(내담자가 링크를 다시 열면 '결과 보기'가 보인다)
+export async function setInviteShare(token, share) {
+  if (!validToken(token)) return;
+  await dbSet(`invites/${token}/share`, share);
+}
+
+// 상담사: 링크로 만든 결과를 새로 모인 답으로 다시 쓴다. 결과는 한 번 쓰면 고칠 수 없어서 지우고 같은 자리에 다시 쓴다.
+// 공유 링크가 있으면 같은 주소 그대로 내용만 바꾼다
+export async function rewriteResult(rid, record, createdAt) {
+  const u = requireUser();
+  const old = await getResult(u.uid, rid);
+  const share = old && old.shareToken;
+  await dbRemove(`results/${u.uid}/${rid}`);
+  await saveResult(record, { rid, createdAt });
+  if (share) {
+    const payload = { testId: record.testId, version: record.version || '', name: record.name || '', createdAt, scores: record.scores };
+    await dbRemove(`shares/${share}`).catch(() => {});
+    await dbSet(`shares/${share}`, { ownerUid: u.uid, resultId: rid, createdBy: u.uid, createdAt: Date.now(), payload });
+    await dbSet(`results/${u.uid}/${rid}/shareToken`, share);
+  }
+}
+
+export function peerUrl(ptoken) {
+  return new URL(`peer.html?p=${encodeURIComponent(ptoken)}`, location.href).href;
 }
