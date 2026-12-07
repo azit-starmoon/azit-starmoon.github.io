@@ -1,5 +1,5 @@
 {
- "v": "20261207-065916",
+ "v": "20261207-071225",
  "files": [
   "./",
   "admin.html",
@@ -162,13 +162,21 @@
   "tests/values/report.js",
   "tests/values/scoring.js",
   "yeonwol/index.html",
+  "yeonwol/js/analysis.js",
+  "yeonwol/js/box.js",
   "yeonwol/js/common.js",
   "yeonwol/js/content.js",
   "yeonwol/js/lunar.js",
+  "yeonwol/js/need-view.js",
   "yeonwol/js/page-index.js",
   "yeonwol/js/page-learn.js",
+  "yeonwol/js/page-login.js",
+  "yeonwol/js/page-match.js",
   "yeonwol/js/saju.js",
+  "yeonwol/js/shell.js",
   "yeonwol/learn.html",
+  "yeonwol/login.html",
+  "yeonwol/match.html",
   "yeonwol/yeonwol.css"
  ]
 }

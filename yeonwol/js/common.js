@@ -1,92 +1,9 @@
-// 연월명리 — 공통 (출입 확인, 머리말, 글자 카드)
-// 로그인·승인·검사 코드 잠금은 AZIT : Star&Moon 것을 그대로 쓴다.
-import { ready, accessStatus, onUser, signOut, isDemo, myRole, ROLE_NAME } from '../../assets/js/backend.js';
-import { requireUnlock, relockAll, reveal } from '../../assets/js/lock.js';
+// 연월명리 — 공통 (글자 카드). 바깥 틀과 출입 확인은 shell.js에 있다.
+import { esc } from './shell.js';
 import { STEMS, BRANCHES, ELEMENTS, TEN_GOD_INFO, STAGE_INFO, SHINSAL, PILLAR_INFO, TWELVE_INFO } from './content.js';
 
-export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+export { enter, esc } from './shell.js';
 export const EL_CLASS = { 목: 'el-wood', 화: 'el-fire', 토: 'el-earth', 금: 'el-metal', 수: 'el-water' };
-
-const LOGIN = new URL('../../login.html', import.meta.url).href;
-
-// 승인된 상담사만. 아니면 AZIT 로그인 화면으로 보냈다가 이 화면으로 돌아온다.
-export async function enter(page) {
-  await ready();
-  const st = await accessStatus();
-  if (!st.user || !st.approved) {
-    location.replace(`${LOGIN}?next=${encodeURIComponent(`yeonwol/${page}`)}`);
-    return null;
-  }
-  onUser((u) => { if (u === null) location.replace(LOGIN); });
-  mountHeader(page, st);
-  await requireUnlock('test', {
-    name: st.member && st.member.name,
-    links: [{ href: '../index.html', text: 'AZIT 검사실로' }],
-  });
-  reveal();
-  return st;
-}
-
-function mountHeader(page, st) {
-  const h = document.createElement('header');
-  h.className = 'site-header yw-header';
-  h.innerHTML = `<div class="wrap header-inner">
-    <a class="brand yw-brand" href="index.html" aria-label="연월명리 처음으로">
-      <span class="yw-seal" aria-hidden="true">命</span>
-      <span class="yw-brand-text"><span class="yw-brand-word">연월명리</span><span class="yw-brand-sub">AZIT 산하</span></span>
-    </a>
-    <nav class="site-nav" aria-label="주 메뉴">
-      <a href="index.html" ${page === 'index.html' ? 'aria-current="page"' : ''}>사주<span class="yw-wide"> 보기</span></a>
-      <a href="learn.html" ${page === 'learn.html' ? 'aria-current="page"' : ''}>개념<span class="yw-wide"> 사전</span></a>
-      <a href="../index.html" aria-label="AZIT 검사실">AZIT</a>
-    </nav>
-    <div class="account" data-account></div>
-  </div>`;
-  document.body.prepend(h);
-  if (isDemo) {
-    const bar = document.createElement('div');
-    bar.className = 'demo-bar';
-    bar.innerHTML = '체험 모드예요. 로그인이 이 기기 안에서만 동작해요. <a href="../login.html?demo=0">체험 끝내기</a>';
-    h.after(bar);
-  }
-  const acc = h.querySelector('[data-account]');
-  const u = st.user;
-  const initial = esc((u.name || '?').trim().charAt(0));
-  acc.innerHTML = `<button type="button" class="avatar-btn" aria-haspopup="true" aria-expanded="false" aria-label="${esc(u.name)} 계정 메뉴">${
-    u.photo ? `<img src="${esc(u.photo)}" alt="" referrerpolicy="no-referrer">` : initial}</button>
-    <div class="account-menu" data-open="false">
-      <div class="who"><strong>${esc(u.name)}</strong><span>${esc(u.email)}</span><em class="role-chip" data-role hidden></em></div>
-      <a href="../index.html">AZIT 검사실</a>
-      <button type="button" data-logout>로그아웃</button>
-    </div>`;
-  const btn = acc.querySelector('.avatar-btn');
-  const menu = acc.querySelector('.account-menu');
-  btn.addEventListener('click', () => {
-    const open = menu.dataset.open !== 'true';
-    menu.dataset.open = String(open);
-    btn.setAttribute('aria-expanded', String(open));
-  });
-  document.addEventListener('click', (e) => {
-    if (!e.target.closest('[data-account]')) { menu.dataset.open = 'false'; btn.setAttribute('aria-expanded', 'false'); }
-  });
-  acc.querySelector('[data-logout]').addEventListener('click', async () => {
-    relockAll();
-    await signOut();
-    location.href = LOGIN;
-  });
-  myRole().then((role) => {
-    const chip = acc.querySelector('[data-role]');
-    if (!role) return;
-    chip.textContent = ROLE_NAME[role];
-    chip.dataset.role = role;
-    chip.hidden = false;
-  }).catch(() => {});
-
-  const f = document.createElement('footer');
-  f.className = 'site-footer';
-  f.innerHTML = '<div class="wrap"><p><strong>연월명리</strong> · AZIT : Star&amp;Moon 산하</p><p style="margin-top:6px">사주의 구조를 함께 읽고 배우는 곳</p></div>';
-  document.body.appendChild(f);
-}
 
 // ── 글자 카드 (아래에서 올라오는 설명) ──────────────
 let sheet = null;

@@ -2,7 +2,8 @@
 import { enter, esc, EL_CLASS, openCard, stemCard, branchCard, elementCard, salCard, stageCard, pillarCard, godCard, twelveCard } from './common.js';
 import { compute, CITIES, EL_KO, PILLAR_KO, ganEl, zhiEl, zi, ganKo, zhiKo, ZHI_ANIMAL, tenGod, mainHidden, stage } from './saju.js';
 import { STEMS, SHINSAL, ELEMENTS } from './content.js';
-import { saveSaju, listSaju, deleteSaju, sajuKey, currentUser } from '../../assets/js/backend.js';
+import { keep, loadSaved, forget, birthText, idOf } from './box.js';
+import { needBlock } from './need-view.js';
 
 const form = document.querySelector('[data-form]');
 const out = document.querySelector('[data-result]');
@@ -77,6 +78,8 @@ function run(scroll, save = scroll) {
   }
   render(current);
   out.hidden = false;
+  const ml = out.querySelector('[data-match-link]');
+  if (ml) ml.href = `match.html?a=${encodeURIComponent(idOf(inp))}`;
   if (save) remember(inp, current);
   if (scroll) out.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
 }
@@ -176,7 +179,7 @@ function render(r) {
           <button type="button" class="yw-dw-god" data-stage="${esc(x.st)}">${esc(x.st)}</button></div>`).join('')}</div>
     </section>`;
 
-  out.innerHTML = `<div class="wrap">
+  out.innerHTML = `<div class="yw-wrap">
     <div class="yw-who">
       <h2 class="yw-who-name">${inp.name ? `${esc(inp.name)} 님의 원국` : '원국'}</h2>
       <p class="yw-who-line">${inp.gender === 'f' ? '여성' : '남성'} · 양력 ${r.solar.y}.${String(r.solar.m).padStart(2, '0')}.${String(r.solar.d).padStart(2, '0')} · 음력 ${esc(r.lunarText)} · ${ZHI_ANIMAL[zi(p.year.zhi)]}띠</p>
@@ -201,6 +204,8 @@ function render(r) {
       ${elNote ? `<p class="yw-el-note">${esc(elNote)}</p>` : ''}
     </section>
 
+    ${needBlock(r)}
+
     <section class="yw-block" aria-labelledby="sal-t">
       <div class="yw-block-head"><h2 id="sal-t">신살</h2><p>전통 풀이를 그대로 적었어요. 눌러 보면 성향으로 읽는 풀이도 함께 볼 수 있어요.</p></div>
       <ul class="yw-sal-list">${salList}</ul>
@@ -209,7 +214,7 @@ function render(r) {
     ${dw}
     ${sw}
 
-    <div class="yw-again"><button type="button" class="btn btn--ghost" data-again>다른 사주 보기</button> <a class="btn btn--soft" href="learn.html">개념 사전</a></div>
+    <div class="yw-again"><button type="button" class="yw-btn yw-btn--line" data-again>다른 사주 보기</button> <a class="yw-btn yw-btn--soft" href="match.html" data-match-link>이 사주로 궁합 보기</a></div>
   </div>`;
 }
 
@@ -247,50 +252,25 @@ const box = {
   note: document.querySelector('[data-box-note]'),
 };
 let saved = [];
-const localKey = () => `yw:saju:local:${(currentUser() || {}).uid || 'anon'}`;
-const readLocal = () => { try { return JSON.parse(localStorage.getItem(localKey()) || '{}'); } catch (e) { return {}; } };
-const writeLocal = (v) => { try { localStorage.setItem(localKey(), JSON.stringify(v)); } catch (e) { /* 저장소를 못 쓰는 환경 */ } };
 
 async function remember(inp, r) {
   const p = r.pillars;
   const rec = { ...inp, chart: ['hour', 'day', 'month', 'year'].map((k) => (p[k] ? p[k].gan + p[k].zhi : '')).filter(Boolean).join(' ') };
   delete rec.error;
+  const ok = await keep(rec);
   const st = document.querySelector('[data-save-state]');
-  try {
-    await saveSaju(rec);
-    if (st) st.textContent = '사주함에 저장했어요.';
-  } catch (e) {
-    console.warn('사주함 계정 저장 실패, 이 기기에 저장', e);
-    const loc = readLocal();
-    loc[sajuKey(rec)] = { ...rec, savedAt: Date.now() };
-    writeLocal(loc);
-    if (st) st.textContent = '이 기기의 사주함에 저장했어요.';
-  }
+  if (st) st.textContent = ok ? '사주함에 넣어 두었어요.' : '이 기기의 사주함에 넣어 두었어요.';
+
   loadBox();
 }
 
 async function loadBox() {
-  let remote = [];
-  let remoteOk = true;
-  try { remote = await listSaju(); } catch (e) { remoteOk = false; }
-  const loc = readLocal();
-  // 계정 저장이 되면 이 기기에 남은 것을 옮긴다
-  if (remoteOk && Object.keys(loc).length) {
-    try {
-      for (const r of Object.values(loc)) await saveSaju(r);
-      writeLocal({});
-      remote = await listSaju();
-    } catch (e) { /* 아직 계정 저장이 안 됨 */ }
-  }
-  const left = readLocal();
-  const map = new Map(remote.map((x) => [x.id, x]));
-  Object.entries(left).forEach(([id, x]) => { if (!map.has(id)) map.set(id, { id, ...x, local: true }); });
-  saved = [...map.values()].sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
-  box.note.textContent = Object.keys(left).length ? '일부는 이 기기에만 저장되어 있어요. 계정 저장이 열리면 자동으로 옮겨져요.' : '';
+  const r = await loadSaved();
+  saved = r.list;
+  box.note.textContent = r.localOnly ? '일부는 이 기기에만 있어요. 계정 저장이 열리면 자동으로 옮겨져요.' : '';
   drawBox();
 }
 
-const birthText = (x) => `${x.y}.${String(x.m).padStart(2, '0')}.${String(x.d).padStart(2, '0')}${x.calendar === 'lunar' ? `(음${x.leap ? '·윤' : ''})` : ''}`;
 function drawBox() {
   const q = box.search.value.trim().replace(/[.\s-]/g, '');
   const list = saved.filter((x) => !q || (x.name || '').includes(q) || `${x.y}${String(x.m).padStart(2, '0')}${String(x.d).padStart(2, '0')}`.includes(q));
@@ -337,9 +317,7 @@ box.list.addEventListener('click', async (e) => {
   if (d) {
     const x = saved.find((s) => s.id === d.dataset.del);
     if (!x || !confirmDelete(d)) return;
-    if (x.local) { const loc = readLocal(); delete loc[x.id]; writeLocal(loc); } else {
-      try { await deleteSaju(x.id); } catch (err) { console.error(err); }
-    }
+    try { await forget(x); } catch (err) { console.error(err); }
     loadBox();
   }
 });
@@ -353,4 +331,12 @@ function confirmDelete(btn) {
   return false;
 }
 
-enter('index.html').then((st) => { if (st) loadBox(); });
+enter('index.html').then((st) => {
+  if (!st) return;
+  loadBox().then(() => {
+    // 궁합 화면 등에서 ?open=<id>로 들어오면 그 사주를 바로 연다
+    const id = new URLSearchParams(location.search).get('open');
+    const x = id && saved.find((s) => s.id === id);
+    if (x) { fillForm(x); run(true, false); }
+  });
+});

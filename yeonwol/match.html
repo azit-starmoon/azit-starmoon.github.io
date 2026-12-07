@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko" class="booting">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>궁합 보기 | 연월명리</title>
+<meta name="description" content="두 사람의 사주를 견주어 보기">
+<meta name="theme-color" content="#1e1b17">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="연월명리">
+<meta property="og:title" content="연월명리">
+<meta property="og:description" content="사주의 결을 함께 읽고 배우는 곳">
+<link rel="icon" href="seal.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&amp;family=Noto+Serif+KR:wght@500;700;900&amp;display=swap">
+<link rel="stylesheet" href="yeonwol.css">
+</head>
+<body class="yw">
+<a class="sr-only" href="#main">본문으로 건너뛰기</a>
+<main id="main">
+  <section class="yw-hero yw-hero--short" aria-labelledby="yw-title">
+    <div class="yw-wrap">
+      <p class="yw-kicker">緣 · 궁합 보기</p>
+      <h1 id="yw-title" class="yw-title">두 사람의 결 견주기</h1>
+      <p class="yw-lead">사주함에 넣어 둔 두 사람을 고르면 일간의 만남, 서로 채워 주는 기운, 배우자 자리와 띠의 합충을 함께 읽어 드려요.</p>
+      <div data-pick></div>
+    </div>
+  </section>
+  <section class="yw-result" data-result hidden aria-live="polite"></section>
+</main>
+<script type="module" src="js/page-match.js"></script>
+</body>
+</html>
