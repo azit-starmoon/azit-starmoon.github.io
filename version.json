@@ -1,5 +1,5 @@
 {
- "v": "20261207-071225",
+ "v": "20261207-143248",
  "files": [
   "./",
   "admin.html",
@@ -31,6 +31,7 @@
   "assets/js/runner.js",
   "assets/js/summaries.js",
   "assets/js/toc.js",
+  "assets/js/tour.js",
   "assets/js/tracks.js",
   "assets/js/ui.js",
   "assets/js/update.js",

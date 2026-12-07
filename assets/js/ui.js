@@ -217,6 +217,7 @@ export function mountHeader(active = '') {
     <div class="account-menu" data-open="false">
       <div class="who"><strong>${esc(u.name)}</strong><span>${esc(u.email)}</span><em class="role-chip" data-role hidden></em></div>
       <a href="me.html">검사 결과</a>
+      <a href="index.html?tour=1" data-tour-item hidden>사용 안내</a>
       <a href="admin.html" data-admin-item hidden>관리</a>
       <button type="button" data-logout>로그아웃</button>
     </div>`;
@@ -237,6 +238,8 @@ export function mountHeader(active = '') {
     const item = acc.querySelector('[data-admin-item]');
     if (item) item.hidden = !admin;
     myRole().then((role) => {
+      const tourItem = acc.querySelector('[data-tour-item]');
+      if (tourItem && role) tourItem.hidden = false;
       const chip = acc.querySelector('[data-role]');
       if (!chip || !role) return;
       chip.textContent = ROLE_NAME[role];

@@ -231,7 +231,23 @@ function requireUser() {
 
 async function touchUser() {
   if (!user) return;
-  await dbSet(`users/${user.uid}`, { name: user.name, email: user.email, photo: user.photo || '', updatedAt: Date.now() });
+  // 칸마다 고쳐 쓴다(통째로 덮지 않음): 사용 안내를 본 표시(tour) 같은 다른 칸이 지워지지 않게
+  const at = `users/${user.uid}`;
+  await dbUpdate({ [`${at}/name`]: user.name, [`${at}/email`]: user.email, [`${at}/photo`]: user.photo || '', [`${at}/updatedAt`]: Date.now() });
+}
+
+// ── 사용 안내 (첫 화면, js/tour.js) ───────────────────
+// 계정마다 처음 한 번만 연다. 본 표시는 users/{uid}/tour = { v: 안내 판, at: 본 시각 }
+export async function tourSeen() {
+  await ready();
+  if (!user) return null;
+  return dbGet(`users/${user.uid}/tour`);
+}
+export async function markTourSeen(v = 1) {
+  const u = requireUser();
+  const at = `users/${u.uid}`;
+  // users/{uid}는 name과 updatedAt이 있어야 저장되므로(보안 규칙) 함께 적는다
+  await dbUpdate({ [`${at}/tour`]: { v, at: Date.now() }, [`${at}/name`]: u.name, [`${at}/updatedAt`]: Date.now() });
 }
 
 // ── 계정 단계 ─────────────────────────────────────

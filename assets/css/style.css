@@ -2499,3 +2499,32 @@ table.list .r-owner .r-move { display: inline-flex; min-height: 26px; margin-top
 .take-step { color: var(--brand); font-size: var(--fs-xs); font-weight: 800; letter-spacing: .04em; margin-bottom: 4px; }
 .take-peer--wait { background: var(--tint); box-shadow: none; }
 .take-peer--wait h2 { color: var(--ink-2); }
+
+/* ── 사용 안내 (처음 쓰는 상담사, js/tour.js) ─────────── */
+html.tour-open, html.tour-open body { overflow: hidden; }
+.tour-backdrop { position: fixed; inset: 0; z-index: 85; display: grid; place-items: center; padding: 20px; background: rgba(31, 37, 68, .42); animation: tour-fade .2s ease-out; }
+.tour { position: relative; width: min(460px, 100%); max-height: calc(100vh - 40px); max-height: calc(100dvh - 40px); overflow-y: auto; overscroll-behavior: contain; background: var(--card); border-radius: var(--r-l); padding: 34px 28px 24px; box-shadow: var(--shadow-m); text-align: center; animation: tour-rise .26s ease-out; }
+.tour::before { content: ''; position: absolute; inset: 0 0 auto; height: 132px; background: var(--sky); border-radius: var(--r-l) var(--r-l) 0 0; pointer-events: none; }
+.tour > * { position: relative; }
+.tour-skip { position: absolute; top: 14px; right: 14px; z-index: 1; border: 0; background: none; color: var(--ink-3); font: inherit; font-size: var(--fs-s); padding: 6px 8px; border-radius: 8px; cursor: pointer; }
+.tour-skip:hover { color: var(--ink); background: rgba(255, 255, 255, .6); }
+.tour-icon { width: 72px; height: 72px; margin: 4px auto 14px; display: grid; place-items: center; border-radius: 50%; background: var(--card); box-shadow: 0 0 0 6px rgba(255, 255, 255, .55), var(--shadow-s); color: var(--brand); }
+.tour-icon svg { width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tour-count { color: var(--ink-3); font-size: var(--fs-xs); font-weight: 600; letter-spacing: .04em; margin-bottom: 4px; }
+.tour h2 { font-family: var(--font-display); font-size: var(--fs-l); line-height: 1.35; margin-bottom: 12px; word-break: keep-all; }
+.tour-body { text-align: left; min-height: 9.5em; }
+.tour-body p { color: var(--ink-2); font-size: var(--fs-b); line-height: 1.7; word-break: keep-all; }
+.tour-body p + p { margin-top: 8px; }
+.tour-body strong { color: var(--ink); font-weight: 600; }
+.tour-body .tour-tip { margin-top: 14px; padding: 11px 14px; border-radius: var(--r-s); background: var(--star-soft); color: var(--star-ink); font-size: var(--fs-s); line-height: 1.6; }
+.tour-body .tour-tip strong { color: inherit; }
+.tour-dots { display: flex; justify-content: center; gap: 6px; margin: 20px 0 16px; }
+.tour-dots span { width: 6px; height: 6px; border-radius: 999px; background: var(--line); transition: width .2s, background .2s; }
+.tour-dots span[data-on='true'] { width: 20px; background: var(--brand); }
+.tour-actions { display: flex; gap: 8px; justify-content: center; }
+.tour-actions .btn { min-width: 104px; }
+@keyframes tour-fade { from { opacity: 0; } }
+@keyframes tour-rise { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .tour-backdrop, .tour { animation: none; } .tour-dots span { transition: none; } }
+@media (max-width: 420px) { .tour { padding: 30px 20px 20px; } .tour-body { min-height: 0; } }
+@media print { .tour-backdrop { display: none; } }

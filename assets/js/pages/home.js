@@ -5,6 +5,7 @@ import { greetingName, currentUser, listDrafts, deleteDraft } from '../backend.j
 import { findFinished, draftIdOf } from '../drafts.js';
 import { importLinks } from '../links.js';
 import { requireApproved } from '../guard.js';
+import { maybeShowTour } from '../tour.js';
 import { requireUnlock } from '../lock.js';
 import { fmtBirth } from '../examinee.js';
 import { attachMap } from '../../../tests/attachment/chart.js';
@@ -126,6 +127,8 @@ const GLYPH = {
   if (soonSec) soonSec.hidden = soon.length === 0;
 
   mountFooter();
+  // 처음 쓰는 계정에는 사용 안내를 한 번 연다 (계정 메뉴 '사용 안내'로 다시 보기)
+  maybeShowTour({ role: st.role, name }).catch(() => {});
 })();
 
 // 검사 고르기 탭: 고른 탭은 이 탭(세션) 안에서 기억해서, 검사를 하고 돌아와도 같은 탭이 열린다

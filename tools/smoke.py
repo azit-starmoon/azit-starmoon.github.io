@@ -32,7 +32,8 @@
     관리 화면 배치: 탭 셋, 상담사별 거르기, 결과 표와 '열기' 단추가 390px·1024px 너비 안에 들어오는지
     관리 화면 고르기('보이는 결과 모두 고르기', '고르기 풀기'), 결과의 상담사 바꾸기(같은 분 결과 함께, 공유 링크 새 상담사 것으로, 옮긴 기록)
     계정 단계: 담당자 화면, 관리자 화면(담당자 기능·상담사 바꾸기 없음, 다른 계정 결과는 열기만), 상담사 계정(관리 화면에 못 들어옴)
- 8. 모든 화면의 자바스크립트 오류 수집
+ 8. 사용 안내: 처음 들어온 계정에 한 번 열리고, 끝까지 넘기면 닫히고 다시 뜨지 않는지, 계정에 본 표시가 남는지, '사용 안내'(?tour=1)로 다시 열리는지
+ 9. 모든 화면의 자바스크립트 오류 수집
 
 필요한 것: python3, playwright (pip install playwright --break-system-packages; python3 -m playwright install chromium)
 """
@@ -253,6 +254,30 @@ async def run(args):
                 lock_detail = f'오류: {str(e)[:60]}'
             ok('체험 모드 잠금 0000', lock_ok, lock_detail)
             await shot('demo-lock')
+            # 사용 안내: 처음 들어온 계정에는 잠금을 연 뒤 첫 화면에서 한 번 열리고, 끝까지 넘기면 닫힌다
+            tour_n, tour_titles = 0, []
+            with contextlib.suppress(Exception):
+                await pg.wait_for_selector('.tour', timeout=5000)
+            tour_first = await pg.locator('.tour').count()
+            while await pg.locator('.tour').count() and tour_n < 15:
+                tour_titles.append((await pg.inner_text('#tour-title')).strip())
+                await pg.click('[data-tour="next"]')
+                await pg.wait_for_timeout(150)
+                tour_n += 1
+            await pg.reload()
+            await pg.wait_for_timeout(1500)
+            tour_again = await pg.locator('.tour').count()
+            seen = await pg.evaluate("() => { const u = JSON.parse(localStorage.getItem('azit:demo:user')); const db = JSON.parse(localStorage.getItem('azit:demo:db') || '{}'); return ((db.users || {})[u.uid] || {}).tour || null; }")
+            await pg.goto(base + 'index.html?tour=1')
+            with contextlib.suppress(Exception):
+                await pg.wait_for_selector('.tour', timeout=5000)
+            reopened = await pg.locator('.tour').count()
+            url_clean = 'tour=' not in pg.url
+            if reopened:
+                await pg.click('[data-tour="skip"]')
+                await pg.wait_for_timeout(150)
+            ok('사용 안내', tour_first == 1 and tour_n >= 6 and await pg.locator('.tour').count() == 0 and tour_again == 0 and seen and reopened == 1 and url_clean,
+               f'처음 {"열림" if tour_first else "안 열림"}, {tour_n}장({", ".join(tour_titles[:2])}…), 다시 열어도 {"안 뜸" if not tour_again else "또 뜸"}, 계정 표시 {seen}, 다시 보기 {"열림" if reopened else "안 열림"}')
             await unlock('test')
             await pg.goto(base + 'index.html')
             await pg.wait_for_timeout(1200)
