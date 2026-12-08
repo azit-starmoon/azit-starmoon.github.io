@@ -578,12 +578,6 @@ export async function moveResult(fromUid, rid, { to, fromName = '' } = {}) {
   }
 }
 
-// 결과지 여러 건을 이어 붙여 PDF로 저장하는 화면. keys: '계정/결과번호' 목록
-export const PRINT_MAX = 30;
-export function printUrl(keys) {
-  return `print.html?k=${keys.slice(0, PRINT_MAX).join(',')}`;
-}
-
 // ── 공유 링크 ────────────────────────────────────
 function newToken() {
   const chars = 'abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789';

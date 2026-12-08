@@ -1,5 +1,5 @@
 import { mountHeader, mountFooter, esc, toast, modal, fmtDate, copyText } from '../ui.js';
-import { listMyResults, deleteResult, createShare, revokeShare, resultUrl, personUrl, shareUrl, printUrl } from '../backend.js';
+import { listMyResults, deleteResult, createShare, revokeShare, resultUrl, personUrl, shareUrl } from '../backend.js';
 import { TESTS, groupIds, codeOf } from '../registry.js';
 import { personKey, fmtBirth, matchPerson } from '../examinee.js';
 import { requireApproved } from '../guard.js';
@@ -7,6 +7,7 @@ import { requireUnlock, watchLock } from '../lock.js';
 import { summaryOf } from '../summaries.js';
 import { importLinks } from '../links.js';
 import { createPicker } from '../pick.js';
+import { savePdfs, PDF_MAX } from '../pdfsave.js';
 
 const box = document.querySelector('[data-list]');
 const title = (id) => (TESTS.find((t) => t.id === id) || {}).title || id;
@@ -16,7 +17,7 @@ const testLine = (id) => `${codeOf(id) ? `<span class="tcard-code">${esc(codeOf(
 const view = { q: '', test: '', by: 'result' };
 let list = [];
 // 결과를 골라 결과지를 한 번에 PDF로 (결과별 보기의 체크 상자)
-const picker = createPicker({ from: 'me', onChange: () => picker.paint(box) });
+const picker = createPicker({ onChange: () => picker.paint(box) });
 picker.wire(box);
 
 (async () => {
@@ -52,7 +53,7 @@ async function load() {
       <select class="input" data-test aria-label="검사 고르기"><option value="">모든 검사</option>${groupIds(tests).map((g) => `<optgroup label="${esc(g.name)}">${g.tests.map((t) => `<option value="${esc(t)}" ${view.test === t ? 'selected' : ''}>${esc(title(t))}</option>`).join('')}</optgroup>`).join('')}</select>
       <span class="spacer"></span><span class="tag" data-count></span>
     </div>
-    <p class="pick-line" data-pick-line ${view.by === 'person' ? 'hidden' : ''}><label class="pick-all"><input type="checkbox" data-pick-all> 보이는 결과 모두 고르기</label><span>골라서 결과지를 PDF 하나로 저장할 수 있어요</span></p>
+    <p class="pick-line" data-pick-line ${view.by === 'person' ? 'hidden' : ''}><label class="pick-all"><input type="checkbox" data-pick-all> 보이는 결과 모두 고르기</label><span>골라서 결과지를 결과마다 PDF 파일로 받을 수 있어요</span></p>
     <ul class="record-list" data-rows></ul>`;
   box.querySelector('.seg').addEventListener('click', (e) => {
     const b = e.target.closest('[data-by]');
@@ -121,13 +122,15 @@ function drawPeople() {
       return `<li class="record record--plain record--person">
       <div class="meta"><strong>${esc(nm)}<span class="born">${r.birth ? esc(fmtBirth(r.birth)) : '생년월일 없음'}</span></strong><span>검사 ${ids.length}개${rs.length > ids.length ? `, 결과 ${rs.length}건` : ''}, <span class="nowrap">최근 ${esc(fmtDate(r.createdAt))}</span></span>
         <span class="person-codes">${ids.map((id) => `<span class="tcard-code" title="${esc(title(id))}">${esc(codeOf(id) || title(id))}</span>`).join('')}</span></div>
-      <div class="acts"><a class="btn btn--small" href="${personUrl(r.uid, r.rid)}">종합 결과지</a><a class="btn btn--ghost btn--small" href="${printUrl(rs.map((x) => `${x.uid}/${x.rid}`))}&amp;from=me" title="이 분의 결과지 ${rs.length}건을 PDF 하나로">결과지 PDF</a></div>
+      <div class="acts"><a class="btn btn--small" href="${personUrl(r.uid, r.rid)}">종합 결과지</a><button type="button" class="btn btn--ghost btn--small" data-pdf-keys="${esc(rs.slice(0, PDF_MAX).map((x) => `${x.uid}/${x.rid}`).join(','))}" title="이 분의 결과지 ${Math.min(rs.length, PDF_MAX)}건을 결과마다 PDF 파일로">결과지 PDF</button></div>
     </li>`;
     })
     .join('');
 }
 
 async function onAction(e) {
+  const pdf = e.target.closest('[data-pdf-keys]');
+  if (pdf) { savePdfs(pdf.dataset.pdfKeys.split(',')); return; }
   const b = e.target.closest('[data-act]');
   if (!b) return;
   const row = b.closest('[data-rid]');

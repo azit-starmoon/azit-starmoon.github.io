@@ -33,7 +33,7 @@ const tabFromHash = () => { const h = location.hash.replace('#', ''); return TAB
 const view = { tab: tabFromHash(), q: '', test: '', owner: '', mq: '', limit: PAGE };
 const ia = { test: '', level: 0, flat: true, ran: false }; // 문항 분석 화면 상태
 // 결과를 골라 결과지를 한 번에 PDF로 (결과 표의 체크 상자)
-const picker = createPicker({ from: 'admin', onChange: () => picker.paint(box) });
+const picker = createPicker({ onChange: () => picker.paint(box) });
 picker.wire(box);
 
 (async () => {
@@ -165,7 +165,7 @@ function draw() {
         <select class="input" data-owner aria-label="상담사 고르기"><option value="">모든 상담사</option>${owners.map(([uid, name]) => `<option value="${esc(uid)}" ${view.owner === uid ? 'selected' : ''}>${esc(name)}</option>`).join('')}</select>
         ${me.owner ? '<span class="spacer"></span><button type="button" class="btn btn--ghost btn--small" data-csv>CSV 내려받기</button>' : ''}
       </div>
-      <p class="pick-line"><label class="pick-all"><input type="checkbox" data-pick-all> 보이는 결과 모두 고르기</label><span>골라서 결과지를 PDF 하나로 저장할 수 있어요</span></p>
+      <p class="pick-line"><label class="pick-all"><input type="checkbox" data-pick-all> 보이는 결과 모두 고르기</label><span>골라서 결과지를 결과마다 PDF 파일로 받을 수 있어요</span></p>
       <p class="list-meta" data-meta aria-live="polite"></p>
       <div class="table-wrap"><table class="list list--results">
         <colgroup><col class="c-who"><col class="c-test"><col class="c-sum"><col class="c-owner"><col class="c-date"><col class="c-acts"></colgroup>

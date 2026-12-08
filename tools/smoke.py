@@ -20,8 +20,8 @@
       다른 기기에서도 '보냄', 그사이 다른 곳에서 보낸 검사는 뒤로 가기·검사 중·시작할 때 막기,
       멈춘·기한 지난·없는 링크 안내, 닫힌 링크의 답 정리, 보낸 링크 지우기
     - '보통이다' 알림: 처음 고를 때 한 번('다시 고를게요'면 같은 문항), 10문항 넘게 답한 뒤 3분의 1을 넘으면 한 번 더
-    - 결과 골라서 PDF로: 체크 상자와 아래 띠, 두 결과지를 이어 그린 인쇄 화면(인쇄 창 한 번, 인쇄할 때 결과지마다 새 쪽),
-      검사자별 '결과지 PDF' 주소
+    - 결과 골라서 PDF로: 체크 상자와 아래 띠, 같은 화면에서 결과마다 PDF 파일 하나씩 내려받기(진행 창, 파일 목록),
+      검사자별 '결과지 PDF'(그 분 결과를 결과마다 파일로)
  4. 첫 화면 검사 고르기 탭(추천 묶음 + 분류, 한 칸씩, 고른 탭 기억), 검사 결과 목록과 결과지마다: 목차, 스크롤이 막힘 없이 내려가는지, 목차 표시가 따라오는지
  5. 관리 화면이 오류 없이 열리는지, 생년월일 없는 예전 결과(흉내 낸 1건)에 '생년월일 넣기'가 되는지,
     CSV 열이 머리줄과 맞고 '생년월일' 열이 빈칸 없이 채워지는지
@@ -211,7 +211,7 @@ async def run(args):
     rnd = random.Random(args.seed)
     try:
         async with async_playwright() as p:
-            browser = await p.chromium.launch()
+            browser = await p.chromium.launch(executable_path=os.environ.get('AZIT_CHROME') or None)
             ctx = await browser.new_context(viewport={'width': 390, 'height': 844}, device_scale_factor=1)
             pg = await ctx.new_page()
             pg.on('pageerror', lambda e: report['errors'].append(f'pageerror {pg.url.split("/")[-1]}: {e}'))
@@ -1176,48 +1176,61 @@ async def run(args):
             if any(t['id'] == 'johari' for t in all_tests):
                 await run_johari()
 
-            # 결과 골라서 PDF로: 검사 결과 목록에서 두 건을 고르면 아래 띠가 뜨고, 'PDF로 저장'은 두 결과지를 이어 그린 화면을 열어 인쇄 창을 한 번 연다
+            # 결과 골라서 PDF로: 검사 결과 목록에서 두 건을 고르면 아래 띠가 뜨고, 'PDF로 받기'는 같은 화면에서 결과마다 PDF 파일 하나씩 내려받는다
             await unlock('result')
-            await pg.add_init_script("window.__printed = 0; window.print = () => { window.__printed += 1; };")
             await pg.goto(base + 'me.html')
             try:
+                got = []
+                pg.on('download', lambda d: got.append(d))
+
+                async def pdf_files(expect, timeout=90000):
+                    # 진행 창이 'PDF N개를 만들었어요'가 될 때까지 기다리고, 내려받은 파일을 읽는다
+                    await pg.wait_for_selector('.pdf-dialog h2:has-text("만들었어요")', timeout=timeout)
+                    for _ in range(40):
+                        if len(got) >= expect:
+                            break
+                        await pg.wait_for_timeout(250)
+                    out = []
+                    for d in list(got):
+                        path = await d.path()
+                        data = open(path, 'rb').read() if path else b''
+                        if shots and data:
+                            (shots / d.suggested_filename).write_bytes(data)  # --shots면 받은 PDF도 남긴다
+                        out.append({'name': d.suggested_filename, 'pdf': data[:5] == b'%PDF-' and data.rstrip().endswith(b'%%EOF'),
+                                    'pages': data.count(b'/Type /Page ') , 'size': len(data)})
+                    got.clear()
+                    return out
+
                 await pg.wait_for_selector('.record [data-pick]', timeout=10000)
                 boxes = pg.locator('.record [data-pick]')
                 n_boxes = await boxes.count()
                 await boxes.nth(0).check()
                 await boxes.nth(1).check()
                 bar = await pg.inner_text('.pick-bar') if await pg.locator('.pick-bar:not([hidden])').count() else ''
-                want = await pg.evaluate("() => [...document.querySelectorAll('.record [data-pick]:checked')].map((c) => c.value)")
+                start_url = pg.url
                 await pg.click('[data-pick-print]')
-                await pg.wait_for_selector('.print-item [data-body] .cover', timeout=15000)
-                await pg.wait_for_timeout(1500)
-                pr = await pg.evaluate("""() => ({
-                  items: document.querySelectorAll('.print-item').length,
-                  drawn: document.querySelectorAll('.print-item [data-body] .cover').length,
-                  printed: window.__printed, title: document.title,
-                  back: document.querySelector('.print-acts a') ? document.querySelector('.print-acts a').getAttribute('href') : '',
-                  keys: new URLSearchParams(location.search).get('k') || '',
-                })""")
-                await shot('print-two')
-                await pg.emulate_media(media='print')
-                pm = await pg.evaluate("""() => { const it = document.querySelectorAll('.print-item'); return { bar: getComputedStyle(document.querySelector('.print-bar')).display,
-                  brk: it[1] ? getComputedStyle(it[1]).breakBefore : '', toc: [...document.querySelectorAll('.print-items .toc')].every((t) => getComputedStyle(t).display === 'none') }; }""")
-                await pg.emulate_media(media='screen')
-                ok('결과 골라서 PDF로', n_boxes >= 2 and '2건' in bar and pr['items'] == 2 and pr['drawn'] == 2 and pr['printed'] == 1 and '결과지 2건' in pr['title']
-                   and pr['back'] == 'me.html' and sorted(pr['keys'].split(',')) == sorted(want) and pm['bar'] == 'none' and pm['brk'] == 'page' and pm['toc'],
-                   f"체크 상자 {n_boxes}개, 띠 '{' '.join(bar.split())[:20]}', 결과지 {pr['drawn']}/{pr['items']}장, 인쇄 창 {pr['printed']}번, 제목 '{pr['title'][:28]}', 인쇄할 때 위 띠 {pm['bar']}, 둘째 장 앞 {pm['brk']}")
-                # 검사자별 보기의 '결과지 PDF'는 그 분 결과를 모두 담은 주소
-                await pg.goto(base + 'me.html')
-                await pg.wait_for_selector('.record', timeout=10000)
+                files = await pdf_files(2)
+                await shot('pdf-two')
+                same_page = pg.url == start_url
+                n_list = await pg.locator('.pdf-files li').count()
+                await pg.click('.pdf-dialog [data-pdf-close]')
+                ok('결과 골라서 PDF로', n_boxes >= 2 and '2건' in bar and same_page and len(files) == 2 and n_list == 2
+                   and all(f['pdf'] and f['pages'] >= 1 and f['name'].endswith('.pdf') for f in files) and len({f['name'] for f in files}) == 2,
+                   f"체크 상자 {n_boxes}개, 띠 '{' '.join(bar.split())[:20]}', 같은 화면 {same_page}, 파일 " + ', '.join(f"{f['name']}({f['pages']}쪽, {f['size'] // 1024}KB)" for f in files))
+                # 검사자별 보기의 '결과지 PDF'는 그 분 결과를 결과마다 파일로
                 await pg.click('[data-by="person"]')
-                href = await pg.get_attribute('.record--person .acts a[href^="print.html"]', 'href') or ''
+                keys = await pg.get_attribute('.record--person .acts [data-pdf-keys]', 'data-pdf-keys') or ''
                 n_person = await pg.evaluate("""async () => {
                   const B = await import('./assets/js/backend.js'); const E = await import('./assets/js/examinee.js');
                   const list = await B.listMyResults(); const first = list[0]; return list.filter((r) => E.personKey(r) === E.personKey(first)).length;
                 }""")
-                keys_n = len(href.split('k=')[-1].split('&')[0].split(',')) if 'k=' in href else 0
+                keys_n = len(keys.split(',')) if keys else 0
                 lead = await pg.inner_text('.record--person .meta strong')
-                ok('검사자별 결과지 PDF', href.startswith('print.html?k=') and 'from=me' in href and keys_n == min(n_person, 30), f"{lead.split(chr(10))[0]}: 주소에 {keys_n}건 (그 분 결과 {n_person}건)")
+                await pg.click('.record--person .acts [data-pdf-keys]')
+                files = await pdf_files(keys_n, timeout=240000)
+                await pg.click('.pdf-dialog [data-pdf-close]')
+                ok('검사자별 결과지 PDF', keys_n == min(n_person, 30) and len(files) == keys_n and all(f['pdf'] for f in files) and pg.url == start_url,
+                   f"{lead.split(chr(10))[0]}: {keys_n}건 (그 분 결과 {n_person}건), 받은 파일 {len(files)}개")
             except Exception as e:
                 ok('결과 골라서 PDF로', False, f'멈춤: {str(e)[:80]}')
 

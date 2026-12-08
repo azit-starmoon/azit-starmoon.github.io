@@ -1,9 +1,8 @@
-// AZIT : Star&Moon — 결과 고르기 → 결과지를 한 번에 PDF로 (검사 결과 목록과 관리 화면이 함께 쓴다)
-// 고른 결과는 '계정/결과번호' 키로 모아 두고, 화면 아래 띠에서 PDF로 저장(print.html)으로 보낸다.
-import { printUrl, PRINT_MAX } from './backend.js';
+// AZIT : Star&Moon — 결과 고르기 → 결과지를 결과마다 PDF 파일로 (검사 결과 목록과 관리 화면이 함께 쓴다)
+// 고른 결과는 '계정/결과번호' 키로 모아 두고, 화면 아래 띠의 'PDF로 받기'를 누르면 이 화면에서 바로 파일로 내려받는다(pdfsave.js).
+import { savePdfs, PDF_MAX } from './pdfsave.js';
 
-// from: 인쇄 화면의 '목록으로'가 돌아올 곳 ('me' | 'admin')
-export function createPicker({ from = 'me', onChange } = {}) {
+export function createPicker({ onChange } = {}) {
   const picked = new Set();
   const bar = document.createElement('div');
   bar.className = 'pick-bar no-print';
@@ -13,7 +12,7 @@ export function createPicker({ from = 'me', onChange } = {}) {
   bar.innerHTML = `<div class="pick-bar-in">
     <p class="pick-n" aria-live="polite" data-pick-n></p>
     <button type="button" class="btn btn--ghost btn--small" data-pick-clear>고르기 풀기</button>
-    <button type="button" class="btn btn--small" data-pick-print>PDF로 저장</button>
+    <button type="button" class="btn btn--small" data-pick-print>PDF로 받기</button>
   </div>`;
   document.body.appendChild(bar);
   const nEl = bar.querySelector('[data-pick-n]');
@@ -23,15 +22,15 @@ export function createPicker({ from = 'me', onChange } = {}) {
     const n = picked.size;
     bar.hidden = !n;
     document.body.classList.toggle('has-pick-bar', n > 0);
-    const over = n > PRINT_MAX;
-    nEl.innerHTML = over ? `<strong>${n}건</strong> 골랐어요 <span>한 번에 ${PRINT_MAX}건까지 저장할 수 있어요</span>` : `<strong>${n}건</strong> 골랐어요`;
+    const over = n > PDF_MAX;
+    nEl.innerHTML = over ? `<strong>${n}건</strong> 골랐어요 <span>한 번에 ${PDF_MAX}건까지 받을 수 있어요</span>` : `<strong>${n}건</strong> 골랐어요`;
     go.disabled = over;
     if (onChange) onChange(picked);
   }
   bar.querySelector('[data-pick-clear]').addEventListener('click', () => { picked.clear(); sync(); });
   go.addEventListener('click', () => {
-    if (!picked.size || picked.size > PRINT_MAX) return;
-    location.href = `${printUrl([...picked])}&from=${encodeURIComponent(from)}`;
+    if (!picked.size || picked.size > PDF_MAX) return;
+    savePdfs([...picked]);
   });
 
   // 목록 안의 체크 상자를 고른 상태에 맞춘다 (다시 그린 뒤, 모두 고르기·풀기 뒤)

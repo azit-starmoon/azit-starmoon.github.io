@@ -2380,24 +2380,23 @@ table.list .r-owner .r-move { display: inline-flex; min-height: 26px; margin-top
 .mv-note { margin-top: 14px; font-size: var(--fs-xs); color: var(--ink-3); line-height: 1.65; }
 .moved-note { background: var(--bg); color: var(--ink-2); }
 
-/* ── 결과지 여러 건을 PDF로 (print.html) ── */
-.print-bar { background: var(--card); border-bottom: 1px solid var(--line-2); }
-.print-bar-in { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 18px 20px; }
-.print-head { flex: 1 1 320px; min-width: 0; }
-.print-title { font-family: var(--font-display); font-size: var(--fs-xl); font-weight: 600; line-height: 1.35; }
-.print-head p { margin-top: 4px; font-size: var(--fs-s); color: var(--ink-2); line-height: 1.6; }
-.print-missed { color: #b4443a; }
-.print-acts { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-.print-item + .print-item { margin-top: 36px; border-top: 2px dashed var(--line); }
-.print-label { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; max-width: var(--col); margin: 0 auto; padding: 18px 20px 0; font-size: var(--fs-s); color: var(--ink-2); }
-.print-label .n { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--brand-deep); }
-.print-label strong { font-weight: 700; color: var(--ink); }
-.print-label .when, .print-label .who { color: var(--ink-3); font-size: var(--fs-xs); }
-.print-items .toc { display: none !important; }
-@media print {
-  .print-bar, .print-label { display: none !important; }
-  .print-item + .print-item { break-before: page; margin-top: 0; border-top: 0; }
-}
+/* ── 결과지를 결과마다 PDF 파일로 (assets/js/pdfsave.js, pdf-frame.html) ── */
+.pdf-now { font-size: var(--fs-b); color: var(--ink); line-height: 1.55; overflow-wrap: anywhere; }
+.pdf-now strong { font-variant-numeric: tabular-nums; color: var(--brand-deep); margin-right: 6px; }
+.pdf-meter { height: 8px; margin-top: 12px; background: var(--line-2); border-radius: 99px; overflow: hidden; }
+.pdf-meter i { display: block; height: 100%; background: var(--brand); border-radius: inherit; transition: width .3s ease; }
+.pdf-note { margin-top: 10px; color: #b4443a !important; font-size: var(--fs-s) !important; line-height: 1.6; }
+.pdf-files { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 6px; max-height: 40vh; overflow-y: auto; }
+.pdf-files li { display: flex; align-items: center; gap: 10px; padding: 8px 10px; background: var(--bg); border-radius: var(--r-m); font-size: var(--fs-s); color: var(--ink-2); }
+.pdf-files li span { flex: 1; min-width: 0; overflow-wrap: anywhere; line-height: 1.45; }
+.pdf-files li .btn { flex-shrink: 0; }
+/* 보이지 않는 틀 안: 결과지만 흰 바탕에, 움직임 없이 다 그려진 모습으로 */
+.pdf-body { background: #fff; overflow: hidden; }
+.pdf-body .toc, .pdf-body .report-actions, .pdf-body .shared-note, .pdf-body .no-print, .pdf-body .save-chip { display: none !important; }
+.pdf-body *, .pdf-body *::before, .pdf-body *::after { animation: none !important; transition: none !important; }
+.pdf-body .cst-draw .cst-line, .pdf-body .cst-draw .cst-starg, .pdf-body .cst-draw .cst-arrow, .pdf-body .b5-draw .b5-star-shape { opacity: 1 !important; stroke-dashoffset: 0 !important; transform: none !important; }
+.pdf-body .summary-box, .pdf-body .domain-read, .pdf-body .subtype-card, .pdf-body .feature, .pdf-body .record { box-shadow: none; }
+.pdf-sheet { padding: 4px 0 24px; }
 
 /* ── 조하리의 창 ─────────────────────────────────── */
 /* 문항: 단어 아래 짧은 풀이 */
