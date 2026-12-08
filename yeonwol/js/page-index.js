@@ -4,6 +4,7 @@ import { compute, CITIES, EL_KO, PILLAR_KO, ganEl, zhiEl, zi, ganKo, zhiKo, ZHI_
 import { STEMS, SHINSAL, ELEMENTS } from './content.js';
 import { keep, loadSaved, forget, birthText, idOf } from './box.js';
 import { needBlock } from './need-view.js';
+import { portraitBlock, timelineBlock } from './portrait.js';
 
 const form = document.querySelector('[data-form]');
 const out = document.querySelector('[data-result]');
@@ -190,6 +191,8 @@ function render(r) {
     <div class="yw-chart" role="group" aria-label="사주 원국표">${chartRows}</div>
     <p class="yw-tip">글자, 십신, 12운성, 신살을 누르면 설명이 열려요. 12신살은 위가 연지 기준, 아래가 일지 기준이에요.</p>
 
+    ${portraitBlock(r)}
+
     <section class="yw-block" aria-labelledby="me-t">
       <div class="yw-block-head"><h2 id="me-t">나 · 일간 ${r.me} ${me.ko}</h2><p>사주의 주인인 일간은 ${me.yang ? '양' : '음'}의 ${me.el}, ${esc(me.image)}예요.</p></div>
       <button type="button" class="yw-me-card ${EL_CLASS[me.el]}" data-stem="${r.me}" data-p="day">
@@ -211,6 +214,7 @@ function render(r) {
       <ul class="yw-sal-list">${salList}</ul>
     </section>
 
+    ${timelineBlock(r)}
     ${dw}
     ${sw}
 

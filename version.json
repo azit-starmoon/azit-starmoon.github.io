@@ -1,5 +1,5 @@
 {
- "v": "20261208-014122",
+ "v": "20261208-022838",
  "files": [
   "./",
   "admin.html",
@@ -178,6 +178,7 @@
   "yeonwol/js/page-learn.js",
   "yeonwol/js/page-login.js",
   "yeonwol/js/page-match.js",
+  "yeonwol/js/portrait.js",
   "yeonwol/js/saju.js",
   "yeonwol/js/shell.js",
   "yeonwol/js/terms.js",
