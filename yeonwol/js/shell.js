@@ -1,8 +1,8 @@
 // 연월명리 — 바깥 틀 (출입 확인, 잠금, 머리말, 아래 메뉴, 꼬리말)
 // AZIT : Star&Moon과는 화면도 구조도 따로 간다. 함께 쓰는 것은 계정(구글 로그인·승인)과 저장소뿐이고,
 // 그래서 AZIT 쪽에서는 화면 없는 backend.js·config.js만 가져온다.
-import { ready, accessStatus, onUser, signOut, isDemo, myRole, ROLE_NAME } from '../../assets/js/backend.js';
-import { LOCKS } from '../../assets/js/config.js';
+import { ready, accessStatus, signOut, isDemo, myRole, ROLE_NAME } from '../../assets/js/backend.js';
+import { useAccount } from './box.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -16,22 +16,23 @@ const PAGES = [
 export function reveal() { document.documentElement.classList.remove('booting'); }
 setTimeout(reveal, 8000);
 
-// 승인된 상담사만. 아니면 연월명리 로그인 화면으로 보냈다가 이 화면으로 돌아온다.
+// 계정 없이도 들어온다. 시작할 때 사용자 코드만 묻는다.
+// 승인된 계정으로 들어와 있으면 환영 인사를 하고, 그 계정의 사주함에도 함께 남긴다.
 export async function enter(page) {
-  await ready();
-  const st = await accessStatus();
-  if (!st.user || !st.approved) {
-    location.replace(`login.html?next=${encodeURIComponent(page)}`);
-    return null;
-  }
-  onUser((u) => { if (u === null) location.replace('login.html'); });
-  mountChrome(page, st);
-  await unlock(st.member && st.member.name);
+  let st = { user: null, approved: false };
+  try {
+    // 계정 확인이 늦어도(연결 문제) 화면은 열리게 한다
+    st = await Promise.race([ready().then(() => accessStatus()), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 6000))]);
+  } catch (e) { console.warn('계정 확인 실패, 계정 없이 열어요', e); }
+  const member = !!(st.user && st.approved);
+  useAccount(member);
+  mountChrome(page, st, member);
+  await unlock(member ? ((st.member && st.member.name) || st.user.name) : null, member);
   reveal();
   return st;
 }
 
-function mountChrome(page, st) {
+function mountChrome(page, st, member) {
   const h = document.createElement('header');
   h.className = 'yw-top';
   h.innerHTML = `<div class="yw-dancheong" aria-hidden="true"></div>
@@ -41,7 +42,7 @@ function mountChrome(page, st) {
         <span class="yw-brand-text"><strong>연월명리</strong><small>AZIT 산하</small></span>
       </a>
       <nav class="yw-nav" aria-label="연월명리 메뉴">${PAGES.map((p) => `<a href="${p.href}" ${p.href === page ? 'aria-current="page"' : ''}><i aria-hidden="true">${p.mark}</i>${p.long}</a>`).join('')}</nav>
-      <button type="button" class="yw-me-btn" data-acct aria-haspopup="dialog">${esc((st.user.name || '나').trim().charAt(0))}<span class="sr-only"> 계정</span></button>
+      ${member ? `<button type="button" class="yw-me-btn" data-acct aria-haspopup="dialog">${esc((st.user.name || '나').trim().charAt(0))}<span class="sr-only"> 계정</span></button>` : ''}
     </div>`;
   document.body.prepend(h);
   if (isDemo) {
@@ -56,7 +57,8 @@ function mountChrome(page, st) {
   tab.className = 'yw-tabbar';
   tab.setAttribute('aria-label', '연월명리 아래 메뉴');
   tab.innerHTML = PAGES.map((p) => `<a href="${p.href}" ${p.href === page ? 'aria-current="page"' : ''}><i aria-hidden="true">${p.mark}</i><span>${p.name}</span></a>`).join('')
-    + `<button type="button" data-acct><i aria-hidden="true">我</i><span>계정</span></button>`;
+    + (member ? '<button type="button" data-acct><i aria-hidden="true">我</i><span>계정</span></button>' : '');
+  if (!member) tab.classList.add('is-3');
   document.body.appendChild(tab);
 
   const f = document.createElement('footer');
@@ -68,6 +70,7 @@ function mountChrome(page, st) {
     <div class="yw-foot-end"><a href="${AZIT_HOME}">AZIT : Star&amp;Moon 검사실로 가기</a></div>`;
   document.body.appendChild(f);
 
+  if (!member) return;
   // 계정 창
   const acct = document.createElement('div');
   acct.className = 'yw-acct';
@@ -90,7 +93,7 @@ function mountChrome(page, st) {
     if (e.target.closest('[data-out]')) {
       relock();
       try { await signOut(); } catch (err) { console.error(err); }
-      location.href = 'login.html';
+      location.href = 'index.html';
     }
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !acct.hidden) close(); });
@@ -103,9 +106,10 @@ function mountChrome(page, st) {
 }
 
 // ── 화면 잠금 ─────────────────────────────────
-// 상담사 기기를 다른 사람에게 건넬 때를 위한 잠금. 번호는 AZIT 검사 코드와 같고(해시로만 비교), 열린 표시는 따로 둔다.
+// 시작할 때 묻는 연월명리 사용자 코드(AZIT 검사 코드와 다름). 번호는 'azit-starmoon:yeonwol:<번호>'의 SHA-256 값으로만 둔다.
+const CODE_HASH = 'a4ebf43e6cafd3c87b2b2181e88b48a7db9189141c864219910e0e36b9216abf';
 const DEMO_CODE = '0000';
-const LKEY = isDemo ? 'yw:demo:lock' : 'yw:lock';
+const LKEY = isDemo ? 'yw:demo:code' : 'yw:code';
 const FKEY = `${LKEY}:fail`;
 const MAX_AGE = 12 * 3600e3;
 const read = (st, k) => { try { return JSON.parse(st.getItem(k) || 'null'); } catch (e) { return null; } };
@@ -114,11 +118,11 @@ export function relock() { write(sessionStorage, LKEY, null); }
 const isOpen = () => { const s = read(sessionStorage, LKEY); return !!s && Date.now() - s.at < MAX_AGE; };
 
 async function digest(code) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`azit-starmoon:test:${code}`));
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`azit-starmoon:yeonwol:${code}`));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-function unlock(name) {
+function unlock(name, member) {
   if (isOpen()) return Promise.resolve();
   return new Promise((resolve) => {
     const root = document.createElement('div');
@@ -129,15 +133,15 @@ function unlock(name) {
     root.innerHTML = `<div class="yw-dancheong" aria-hidden="true"></div>
       <div class="yw-lock-card">
         <span class="yw-seal yw-seal--l" aria-hidden="true"><span>延</span><span>月</span></span>
-        <h1 id="yw-lock-t" tabindex="-1">${name ? `${esc(name)} 선생님, 어서 오세요` : '어서 오세요'}</h1>
-        <p>검사 코드 네 자리를 누르면 연월명리가 열려요.${isDemo ? ` <strong>체험 모드에서는 ${DEMO_CODE}이에요.</strong>` : ''}</p>
+        <h1 id="yw-lock-t" tabindex="-1">${member ? `${esc(name)} 선생님, 어서 오세요` : '연월명리에 오신 것을 환영해요'}</h1>
+        <p>${member ? '사용자 코드 네 자리를 누르면 연월명리가 열려요.' : '안내받은 사용자 코드 네 자리를 입력해 주세요.'}${isDemo ? ` <strong>체험 모드에서는 ${DEMO_CODE}이에요.</strong>` : ''}</p>
         <div class="yw-lock-dots" data-dots aria-hidden="true"><i></i><i></i><i></i><i></i></div>
         <p class="yw-lock-msg" data-msg role="status" aria-live="polite"></p>
-        <div class="yw-keypad" role="group" aria-label="검사 코드 입력">
+        <div class="yw-keypad" role="group" aria-label="사용자 코드 입력">
           ${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => `<button type="button" data-k="${n}">${n}</button>`).join('')}
           <span></span><button type="button" data-k="0">0</button><button type="button" data-k="del" aria-label="한 자리 지우기">←</button>
         </div>
-        <button type="button" class="yw-lock-out" data-out>다른 계정으로 로그인</button>
+        ${member ? '<button type="button" class="yw-lock-out" data-out>다른 계정으로 로그인</button>' : ''}
       </div>`;
     const dots = root.querySelector('[data-dots]');
     const msg = root.querySelector('[data-msg]');
@@ -155,7 +159,7 @@ function unlock(name) {
     async function submit() {
       busy = true;
       let ok = false;
-      try { ok = isDemo ? code === DEMO_CODE : (await digest(code)) === LOCKS.test; } catch (e) { msg.textContent = '이 브라우저에서는 잠금을 풀 수 없어요. 크롬이나 사파리로 열어 주세요.'; }
+      try { ok = isDemo ? code === DEMO_CODE : (await digest(code)) === CODE_HASH; } catch (e) { msg.textContent = '이 브라우저에서는 잠금을 풀 수 없어요. 크롬이나 사파리로 열어 주세요.'; }
       if (ok) {
         write(sessionStorage, LKEY, { at: Date.now() });
         write(localStorage, FKEY, null);

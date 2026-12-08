@@ -257,17 +257,15 @@ async function remember(inp, r) {
   const p = r.pillars;
   const rec = { ...inp, chart: ['hour', 'day', 'month', 'year'].map((k) => (p[k] ? p[k].gan + p[k].zhi : '')).filter(Boolean).join(' ') };
   delete rec.error;
-  const ok = await keep(rec);
+  await keep(rec);
   const st = document.querySelector('[data-save-state]');
-  if (st) st.textContent = ok ? '사주함에 넣어 두었어요.' : '이 기기의 사주함에 넣어 두었어요.';
-
+  if (st) st.textContent = '사주함에 넣어 두었어요.';
   loadBox();
 }
 
 async function loadBox() {
   const r = await loadSaved();
   saved = r.list;
-  box.note.textContent = r.localOnly ? '일부는 이 기기에만 있어요. 계정 저장이 열리면 자동으로 옮겨져요.' : '';
   drawBox();
 }
 

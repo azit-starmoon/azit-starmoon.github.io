@@ -357,9 +357,10 @@ shares/{token}: { ownerUid, resultId, createdBy, createdAt, payload: { testId, v
 
 ## 연월명리 (yeonwol/)
 
-AZIT 산하 사주 공부 페이지예요. 주소는 `/yeonwol/`이에요. 화면과 구조는 AZIT와 섞이지 않게 따로 가요: 자체 로그인 화면(`yeonwol/login.html`), 자체 잠금·머리말·휴대폰 아래 메뉴(`yeonwol/js/shell.js`), 자체 국악풍 스타일(`yeonwol/yeonwol.css`, AZIT `style.css`를 불러오지 않음). AZIT 링크는 꼬리말 맨 끝에만 있어요. 함께 쓰는 것은 계정(구글 로그인·승인)과 저장소뿐이라 AZIT에서는 화면 없는 `backend.js`·`config.js`·`inapp.js`만 가져와요. 잠금 번호는 AZIT 검사 코드(`LOCKS.test`)와 같고, 열린 표시는 따로(`yw:lock`) 둬요.
+AZIT 산하 사주 공부 페이지예요. 주소는 `/yeonwol/`이에요. 계정 없이 쓰고, 시작할 때 연월명리 사용자 코드(네 자리, AZIT 검사 코드와 다름)만 물어요. 번호는 `yeonwol/js/shell.js`의 `CODE_HASH`에 'azit-starmoon:yeonwol:<번호>'의 SHA-256 값으로만 있어요. 승인된 AZIT 계정으로 들어와 있으면 환영 인사를 하고 그 계정의 사주함(`saju/{uid}`)에도 남겨요. 화면과 구조는 AZIT와 섞이지 않게 따로 가요(자체 국악풍 `yeonwol/yeonwol.css`, 머리말·휴대폰 아래 메뉴는 `shell.js`). AZIT 링크는 꼬리말 맨 끝에만 있어요.
 
-- **내 사주함**: 원국표를 그리면 입력값(이름·성별·달력·생년월일·시각·출생지·계산 기준)과 여덟 글자가 `saju/{uid}/{키}`에 저장돼요. 키는 이름·생년월일·시각 등으로 만들어서 같은 사람은 덮어써요. 본인 계정만 읽고 쓸 수 있어요(보안 규칙의 `saju`). 계정 저장이 막히면(규칙 게시 전 등) 이 기기의 localStorage(`yw:saju:local:{uid}`)에 두었다가, 계정 저장이 되면 자동으로 옮겨요.
+- **내 사주함**: 원국표를 그리면 입력값과 여덟 글자를 이 기기(localStorage `yw:saju:device`)에 남기고, 담당자에게 한 번 모아요(`sajuLog/{키}`). 키는 이름·성별·달력·생년월일·시각으로 만들어서 같은 사람은 다시 보내지 않아요(보낸 키는 `yw:saju:sent`에 적어 두고, 규칙도 덮어쓰기를 막아요). `sajuLog`는 누구나 새로 쓸 수만 있고 읽기는 담당자만 돼요. 승인된 계정이면 `saju/{uid}`에도 저장해요.
+- **용어 풀이**: 설명 카드 안의 십신·12운성·신살·자리 이름 같은 용어를 누르면 짧은 풀이가 떠요(`yeonwol/js/terms.js`).
 
 - `yeonwol/index.html`: 생년월일시 입력 → 원국표(십신·지장간·12운성·신살), 오행 분포, 대운. 글자·십신·신살을 누르면 설명 카드가 열려요.
 - `yeonwol/index.html` 결과의 '나에게 부족한 것과 채우는 법': `yeonwol/js/analysis.js`가 일간의 힘(월지 3, 일지 1.5, 나머지 1의 무게로 나와 같은 오행·나를 생하는 오행의 몫)과 조후(亥子丑월 화, 巳午未월 수)로 필요한 오행을 골라요. 간단한 억부·조후 기준이라고 화면에 밝혀 둬요.

@@ -1,5 +1,6 @@
 // 연월명리 — 공통 (글자 카드). 바깥 틀과 출입 확인은 shell.js에 있다.
 import { esc } from './shell.js';
+import { linkTerms } from './terms.js';
 import { STEMS, BRANCHES, ELEMENTS, TEN_GOD_INFO, STAGE_INFO, SHINSAL, PILLAR_INFO, TWELVE_INFO } from './content.js';
 
 export { enter, esc } from './shell.js';
@@ -32,7 +33,10 @@ export function openCard(html, inner = false) {
   const s = ensureSheet();
   if (!inner) lastFocus = document.activeElement;
   s.querySelector('.yw-sheet-card').scrollTop = 0;
-  s.querySelector('[data-body]').innerHTML = html;
+  const body = s.querySelector('[data-body]');
+  body.innerHTML = html;
+  const title = body.querySelector('#yw-sheet-title');
+  linkTerms(body, title ? title.textContent : '');
   s.hidden = false;
   document.documentElement.classList.add('yw-sheet-open');
   requestAnimationFrame(() => s.classList.add('is-open'));

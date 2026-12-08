@@ -435,6 +435,15 @@ export async function saveSaju(rec) {
   await dbSet(`saju/${u.uid}/${key}`, { ...clean, savedAt: Date.now() });
   return key;
 }
+// 연월명리를 계정 없이 쓸 때도 조회한 원국을 담당자에게 모은다(sajuLog). 아무나 새로 쓸 수 있고, 같은 키는 덮어쓰지 못하며, 읽기는 담당자만.
+export async function logSaju(rec) {
+  const clean = Object.fromEntries(SAJU_FIELDS.filter((k) => rec[k] !== undefined && rec[k] !== '').map((k) => [k, rec[k]]));
+  clean.name = String(clean.name || '').slice(0, 30);
+  if (clean.city) clean.city = String(clean.city).slice(0, 20);
+  const key = sajuKey(clean);
+  await dbSet(`sajuLog/${key}`, { ...clean, savedAt: Date.now() });
+  return key;
+}
 export async function listSaju() {
   await ready();
   if (!user) return [];

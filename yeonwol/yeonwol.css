@@ -501,3 +501,16 @@ html.yw-sheet-open { overflow: hidden; }
 .yw-ctl { stroke: var(--red); }
 .yw-key-gen { color: var(--teal); }
 .yw-key-ctl { color: var(--red); }
+@media (max-width: 719px) { .yw-tabbar.is-3 { grid-template-columns: repeat(3, 1fr); } }
+
+/* 용어 풀이 */
+.yw-term { display: inline; padding: 0 1px; margin: 0; border: 0; background: none; font: inherit; color: inherit; font-weight: 700; border-bottom: 1.5px dotted var(--red); cursor: pointer; line-height: inherit; }
+.yw-term:hover { color: var(--red); background: #f5e1da; }
+.yw-pop { position: fixed; inset: 0; z-index: 290; display: grid; place-items: center; padding: 20px; }
+.yw-pop[hidden] { display: none; }
+.yw-pop-bg { position: absolute; inset: 0; background: rgba(20, 16, 10, .35); }
+.yw-pop-card { position: relative; width: min(360px, 100%); max-height: 70vh; overflow-y: auto; background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--red); border-radius: 4px; padding: 18px 18px 16px; box-shadow: 0 18px 40px -16px rgba(0,0,0,.45); line-height: 1.7; }
+.yw-pop-k { font-size: .74rem; color: var(--red); font-weight: 700; letter-spacing: .06em; padding-right: 32px; }
+.yw-pop-card h3 { font-size: 1.25rem; margin: 2px 0 6px; }
+.yw-pop-card p { font-size: .95rem; color: var(--ink-2); }
+.yw-pop-x { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--tint); font-size: 1.2rem; cursor: pointer; color: var(--ink-2); }

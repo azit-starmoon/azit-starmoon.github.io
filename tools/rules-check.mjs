@@ -289,6 +289,11 @@ const CASES = [
   ['승인 전: 스스로 관리자', 'pending', 'write', 'admins/req', true, false],
   ['승인 전: 내가 관리자인지 보기', 'pending', 'read', 'admins/req', true],
 
+  ['로그인 안 함: 연월명리 원국 모으기', 'anon', 'write', 'sajuLog/s1', { name: '홍길동', gender: 'f', calendar: 'solar', y: 1990, m: 5, d: 15, time: '14:30', savedAt: 1 }, true],
+  ['로그인 안 함: 모은 원국 보기', 'anon', 'read', 'sajuLog', false],
+  ['로그인 안 함: 모르는 칸 넣어 모으기', 'anon', 'write', 'sajuLog/s1', { ...{ name: '홍길동', gender: 'f', calendar: 'solar', y: 1990, m: 5, d: 15, time: '14:30', savedAt: 1 }, memo: 'x' }, false],
+  ['상담사: 모은 원국 보기', 'member', 'read', 'sajuLog', false],
+  ['담당자: 모은 원국 보기', 'owner', 'read', 'sajuLog', true],
   ['로그인 안 함: 공유 링크 보기', 'anon', 'read', `shares/${TOKEN}`, true],
   ['로그인 안 함: 결과 보기', 'anon', 'read', 'results/mem/r1', false],
   ['로그인 안 함: 공유 링크 만들기', 'anon', 'write', `shares/${NEWTOK}`, share('mem', 'mem', 'r1'), false],
