@@ -125,7 +125,7 @@ const GLYPH = {
   const soonSec = soonEl.closest('section');
   if (soonSec) soonSec.hidden = soon.length === 0;
 
-  mountFooter();
+  mountFooter({ yeonwol: true });
 })();
 
 // 검사 고르기 탭: 고른 탭은 이 탭(세션) 안에서 기억해서, 검사를 하고 돌아와도 같은 탭이 열린다

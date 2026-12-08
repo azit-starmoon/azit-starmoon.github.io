@@ -235,6 +235,9 @@ ul, ol { margin: 0; padding: 0; }
 .site-footer .brand-mark { width: 22px; height: 22px; }
 .site-footer .brand-word { font-size: 1rem; }
 .site-footer .brand-sub, .site-footer .brand-colon { display: inline; }
+.footer-faint { margin-top: 18px; font-size: .66rem; line-height: 1; }
+.footer-faint a { color: inherit; opacity: .38; text-decoration: none; }
+.footer-faint a:hover, .footer-faint a:focus-visible { opacity: .8; text-decoration: underline; }
 
 /* ── 검사 진행 ─────────────────────────── */
 .runner-page { min-height: 100vh; display: flex; flex-direction: column; }

@@ -279,10 +279,12 @@ export function mountHeader(active = '') {
   return header;
 }
 
-export function mountFooter() {
+// opts.yeonwol: 맨 끝에 연월명리로 가는 아주 작은 링크 (검사실 첫 화면에만)
+export function mountFooter(opts = {}) {
   const f = document.createElement('footer');
   f.className = 'site-footer';
-  f.innerHTML = `<div class="wrap"><a class="brand" href="index.html">${brandHTML()}</a><p style="margin-top:10px">${esc(SITE.tagline)}</p></div>`;
+  f.innerHTML = `<div class="wrap"><a class="brand" href="index.html">${brandHTML()}</a><p style="margin-top:10px">${esc(SITE.tagline)}</p>${
+    opts.yeonwol ? '<p class="footer-faint"><a href="yeonwol/">연월명리</a></p>' : ''}</div>`;
   document.body.appendChild(f);
 }
 
