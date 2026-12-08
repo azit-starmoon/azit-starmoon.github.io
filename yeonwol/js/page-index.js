@@ -256,14 +256,44 @@ const box = {
   note: document.querySelector('[data-box-note]'),
 };
 let saved = [];
+let editing = null; // '고치기'로 고치는 중인 사주함 원국
+
+const editBar = document.createElement('div');
+editBar.className = 'yw-editbar';
+editBar.hidden = true;
+form.prepend(editBar);
+function startEdit(x) {
+  editing = x;
+  fillForm(x);
+  editBar.innerHTML = `<p><b>${esc(x.name || '이름 없음')}</b> 님의 원국을 고치는 중이에요. 고칠 곳을 바꾸고 아래 <b>원국표 그리기</b>를 누르면 사주함의 원국이 새것으로 바뀌어요.</p><button type="button" class="yw-editbar-x" data-edit-cancel>그만두기</button>`;
+  editBar.hidden = false;
+  form.classList.add('is-editing');
+  form.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+  (x.time ? form.birth : form.unknown).focus({ preventScroll: true });
+}
+function stopEdit() {
+  editing = null;
+  editBar.hidden = true;
+  form.classList.remove('is-editing');
+}
+editBar.addEventListener('click', (e) => { if (e.target.closest('[data-edit-cancel]')) stopEdit(); });
 
 async function remember(inp, r) {
   const p = r.pillars;
   const rec = { ...inp, chart: ['hour', 'day', 'month', 'year'].map((k) => (p[k] ? p[k].gan + p[k].zhi : '')).filter(Boolean).join(' ') };
   delete rec.error;
-  await keep(rec);
+  const replaces = editing && editing.id;
+  const res = await keep(rec, { replaces });
+  stopEdit();
+  const ml = out.querySelector('[data-match-link]');
+  if (ml) ml.href = `match.html?a=${encodeURIComponent(res.id)}`;
   const st = document.querySelector('[data-save-state]');
-  if (st) st.textContent = '사주함에 넣어 두었어요.';
+  if (st) {
+    st.textContent = replaces ? '사주함의 원국을 고쳐 두었어요.'
+      : res.status === 'replaced' ? '같은 사람의 예전 원국을 이 원국으로 바꿔 두었어요.'
+      : res.status === 'kept' ? '사주함에는 시각까지 넣은 원국이 이미 있어서 그대로 두었어요.'
+      : '사주함에 넣어 두었어요.';
+  }
   loadBox();
 }
 
@@ -285,6 +315,7 @@ function drawBox() {
         <span>${x.gender === 'f' ? '여' : '남'} · ${esc(birthText(x))} · ${esc(x.time || '시각 모름')}</span>
         <span class="yw-box-chart">${esc(x.chart || '')}</span>
       </button>
+      <button type="button" class="yw-box-edit" data-edit="${esc(x.id)}" aria-label="${esc(x.name || '이 사주')} 고치기">고치기</button>
       <button type="button" class="yw-box-del" data-del="${esc(x.id)}" aria-label="${esc(x.name || '이 사주')} 지우기">×</button>
     </li>`).join('') || '<li class="yw-empty">찾는 사주가 없어요.</li>';
 }
@@ -309,9 +340,16 @@ box.search.addEventListener('input', drawBox);
 box.list.addEventListener('click', async (e) => {
   const o = e.target.closest('[data-open]');
   const d = e.target.closest('[data-del]');
+  const ed = e.target.closest('[data-edit]');
+  if (ed) {
+    const x = saved.find((s) => s.id === ed.dataset.edit);
+    if (x) startEdit(x);
+    return;
+  }
   if (o) {
     const x = saved.find((s) => s.id === o.dataset.open);
     if (!x) return;
+    stopEdit();
     fillForm(x);
     run(true, false);
     return;

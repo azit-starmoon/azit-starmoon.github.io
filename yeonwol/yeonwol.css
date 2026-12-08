@@ -605,3 +605,11 @@ html.yw-sheet-open { overflow: hidden; }
 .yw-tl-gods { font-size: var(--fs-xs); color: var(--teal); font-weight: 700; }
 .yw-tl-sub { margin-top: 22px; font-size: 1.05rem; }
 .yw-tl--years { gap: 8px; }
+
+/* 사주함 원국 고치기 */
+.yw-box-edit { flex-shrink: 0; border: 0; border-radius: 3px; background: var(--tint); color: var(--teal); font: inherit; font-size: .78rem; font-weight: 700; padding: 0 10px; cursor: pointer; }
+.yw-box-edit:hover { background: #e6dbc6; }
+.yw-form.is-editing { box-shadow: 0 0 0 2px var(--teal); }
+.yw-editbar { display: flex; gap: 10px; align-items: center; justify-content: space-between; background: #e4efe9; border-left: 4px solid var(--teal); border-radius: 3px; padding: 10px 12px; margin-bottom: 12px; font-size: var(--fs-s); line-height: 1.6; color: var(--ink); }
+.yw-editbar[hidden] { display: none; }
+.yw-editbar-x { flex-shrink: 0; border: 1px solid var(--teal); background: transparent; color: var(--teal); border-radius: 3px; font: inherit; font-size: .8rem; padding: 4px 10px; cursor: pointer; }
