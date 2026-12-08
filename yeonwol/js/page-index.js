@@ -329,8 +329,40 @@ function confirmDelete(btn) {
   return false;
 }
 
-enter('index.html').then((st) => {
+// 여러 사람을 한 번에 사주함에 넣는 링크: index.html#import=<base64url(JSON 배열)>
+// 주소의 # 뒤는 서버로 가지 않고, 넣은 뒤 바로 지운다.
+async function importFromHash() {
+  const m = location.hash.match(/^#import=([A-Za-z0-9_-]+)$/);
+  if (!m) return 0;
+  history.replaceState(null, '', location.pathname + location.search);
+  let list = [];
+  try {
+    const b = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
+    list = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, (c) => c.charCodeAt(0))));
+  } catch (e) { console.error(e); return 0; }
+  let n = 0;
+  for (const x of Array.isArray(list) ? list.slice(0, 200) : []) {
+    const rec = {
+      name: String(x.name || '').slice(0, 20), gender: x.gender === 'm' ? 'm' : 'f',
+      calendar: x.calendar === 'lunar' ? 'lunar' : 'solar', leap: !!x.leap,
+      y: +x.y, m: +x.m, d: +x.d, time: /^\d\d:\d\d$/.test(x.time || '') ? x.time : '',
+      lon: +x.lon || 127.5, city: x.city || '기타 (경도 127.5도로 봐요)', trueSolar: x.trueSolar !== false,
+      zi: x.zi === 'ya' ? 'ya' : 'jo', salBase: ['day', 'year'].includes(x.salBase) ? x.salBase : 'both',
+    };
+    try {
+      const p = compute(rec).pillars;
+      rec.chart = ['hour', 'day', 'month', 'year'].map((k) => (p[k] ? p[k].gan + p[k].zhi : '')).filter(Boolean).join(' ');
+      await keep(rec);
+      n++;
+    } catch (e) { console.warn('넣지 못한 사주', e); }
+  }
+  return n;
+}
+
+enter('index.html').then(async (st) => {
   if (!st) return;
+  const added = await importFromHash();
+  if (added) box.note.textContent = `사주함에 ${added}명을 넣었어요.`;
   loadBox().then(() => {
     // 궁합 화면 등에서 ?open=<id>로 들어오면 그 사주를 바로 연다
     const id = new URLSearchParams(location.search).get('open');
