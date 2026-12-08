@@ -26,6 +26,8 @@ export async function enter(page) {
   } catch (e) { console.warn('계정 확인 실패, 계정 없이 열어요', e); }
   const member = !!(st.user && st.approved);
   useAccount(member);
+  st.isOwner = !!(member && st.owner);
+  if (page === 'data.html' && !st.isOwner) { location.replace('index.html'); return null; }
   mountChrome(page, st, member);
   await unlock(member ? ((st.member && st.member.name) || st.user.name) : null, member);
   reveal();
@@ -33,6 +35,7 @@ export async function enter(page) {
 }
 
 function mountChrome(page, st, member) {
+  const pages = st.isOwner ? [...PAGES, { href: 'data.html', name: '자료', long: '데이터 관리', mark: '錄' }] : PAGES;
   const h = document.createElement('header');
   h.className = 'yw-top';
   h.innerHTML = `<div class="yw-dancheong" aria-hidden="true"></div>
@@ -41,7 +44,7 @@ function mountChrome(page, st, member) {
         <span class="yw-seal" aria-hidden="true"><span>延</span><span>月</span></span>
         <span class="yw-brand-text"><strong>연월명리</strong><small>AZIT 산하</small></span>
       </a>
-      <nav class="yw-nav" aria-label="연월명리 메뉴">${PAGES.map((p) => `<a href="${p.href}" ${p.href === page ? 'aria-current="page"' : ''}><i aria-hidden="true">${p.mark}</i>${p.long}</a>`).join('')}</nav>
+      <nav class="yw-nav" aria-label="연월명리 메뉴">${pages.map((p) => `<a href="${p.href}" ${p.href === page ? 'aria-current="page"' : ''}><i aria-hidden="true">${p.mark}</i>${p.long}</a>`).join('')}</nav>
       ${member ? `<button type="button" class="yw-me-btn" data-acct aria-haspopup="dialog">${esc((st.user.name || '나').trim().charAt(0))}<span class="sr-only"> 계정</span></button>` : ''}
     </div>`;
   document.body.prepend(h);
@@ -56,9 +59,9 @@ function mountChrome(page, st, member) {
   const tab = document.createElement('nav');
   tab.className = 'yw-tabbar';
   tab.setAttribute('aria-label', '연월명리 아래 메뉴');
-  tab.innerHTML = PAGES.map((p) => `<a href="${p.href}" ${p.href === page ? 'aria-current="page"' : ''}><i aria-hidden="true">${p.mark}</i><span>${p.name}</span></a>`).join('')
+  tab.innerHTML = pages.map((p) => `<a href="${p.href}" ${p.href === page ? 'aria-current="page"' : ''}><i aria-hidden="true">${p.mark}</i><span>${p.name}</span></a>`).join('')
     + (member ? '<button type="button" data-acct><i aria-hidden="true">我</i><span>계정</span></button>' : '');
-  if (!member) tab.classList.add('is-3');
+  tab.style.gridTemplateColumns = `repeat(${pages.length + (member ? 1 : 0)}, 1fr)`;
   document.body.appendChild(tab);
 
   const f = document.createElement('footer');

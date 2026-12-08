@@ -444,6 +444,16 @@ export async function logSaju(rec) {
   await dbSet(`sajuLog/${key}`, { ...clean, savedAt: Date.now() });
   return key;
 }
+// 담당자: 모인 원국 전체 보기와 지우기
+export async function listSajuLog() {
+  await ready();
+  const v = (await dbGet('sajuLog')) || {};
+  return Object.entries(v).map(([id, x]) => ({ id, ...x })).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0));
+}
+export async function deleteSajuLog(id) {
+  requireUser();
+  await dbRemove(`sajuLog/${id}`);
+}
 export async function listSaju() {
   await ready();
   if (!user) return [];

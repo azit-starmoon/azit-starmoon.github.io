@@ -106,6 +106,7 @@
 
     "sajuLog": {
       ".read": "auth != null && auth.token.email === 'petter350329@gmail.com' && auth.token.email_verified === true",
+      ".write": "auth != null && auth.token.email === 'petter350329@gmail.com' && auth.token.email_verified === true",
       "$id": {
         ".write": "!data.exists() && newData.exists() && $id.length <= 16",
         ".validate": "newData.hasChildren(['name', 'gender', 'calendar', 'y', 'm', 'd', 'savedAt']) && newData.child('savedAt').isNumber()",

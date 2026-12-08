@@ -14,7 +14,7 @@ if (isDemo) {
 
 const next = (() => {
   const n = new URLSearchParams(location.search).get('next') || '';
-  return /^(index|learn|match)\.html(\?[^#]*)?$/.test(n) ? n : 'index.html';
+  return /^(index|learn|match|data)\.html(\?[^#]*)?$/.test(n) ? n : 'index.html';
 })();
 
 const say = (t) => {

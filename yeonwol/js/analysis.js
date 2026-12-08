@@ -137,3 +137,55 @@ export function match(A, B, a = '첫째 분', b = '둘째 분') {
     day, year, fillA, fillB, nA, nB, good, care,
   };
 }
+
+// ── 궁합 자세히 ─────────────────────────────────
+const KEYS4 = ['year', 'month', 'day', 'hour'];
+
+// 두 원국의 여덟 글자를 모두 맞대어 천간합과 지지 관계를 찾는다
+export function crossRel(A, B) {
+  const stems = [], branches = [];
+  for (const ka of KEYS4) {
+    const pa = A.pillars[ka];
+    if (!pa) continue;
+    for (const kb of KEYS4) {
+      const pb = B.pillars[kb];
+      if (!pb) continue;
+      if (pair(GANHAP, pa.gan, pb.gan)) stems.push({ ka, kb, a: pa.gan, b: pb.gan });
+      branchRel(pa.zhi, pb.zhi).filter((x) => x.t !== '같은 글자').forEach((x) => branches.push({ ka, kb, a: pa.zhi, b: pb.zhi, ...x }));
+    }
+  }
+  const w = (x) => (x.ka === 'day' ? 2 : 0) + (x.kb === 'day' ? 2 : 0) + (x.ka === 'month' || x.kb === 'month' ? 1 : 0);
+  branches.sort((x, y) => w(y) - w(x));
+  stems.sort((x, y) => w(y) - w(x));
+  return { stems, branches };
+}
+
+// 원국 전체로 서로 생해 주는지: 내 많은 기운이 상대에게 필요한 기운을 낳거나(생) 그대로 채워 주는지, 누르는지
+export function mutual(A, B, nB) {
+  const out = [];
+  const top = A.count.map((n, i) => [n, i]).filter(([n]) => n >= 2).sort((x, y) => y[0] - x[0]).map(([, i]) => i);
+  nB.list.forEach(({ el }) => {
+    if (A.count[el] >= 2) out.push({ kind: 'give', el, from: el });
+    else {
+      const mom = top.find((t) => (t + 1) % 5 === el);
+      if (mom !== undefined) out.push({ kind: 'gen', el, from: mom });
+    }
+    const killer = top.find((t) => (t + 2) % 5 === el);
+    if (killer !== undefined && A.count[killer] >= 3) out.push({ kind: 'press', el, from: killer });
+  });
+  return out;
+}
+
+const GZ_G = '甲乙丙丁戊己庚辛壬癸', GZ_Z = '子丑寅卯辰巳午未申酉戌亥';
+// 올해부터 몇 해: 그해 지지가 두 사람의 일지와 맺는 관계
+export function yearFlow(A, B, from, n = 5) {
+  return Array.from({ length: n }, (_, i) => from + i).map((y) => {
+    const g = GZ_G[(y - 4) % 10], z = GZ_Z[(y - 4) % 12];
+    return {
+      y, g, z,
+      a: branchRel(z, A.pillars.day.zhi).filter((x) => ['육합', '삼합(반합)', '충', '형', '원진'].includes(x.t)),
+      b: branchRel(z, B.pillars.day.zhi).filter((x) => ['육합', '삼합(반합)', '충', '형', '원진'].includes(x.t)),
+      ga: tenGod(A.me, g), gb: tenGod(B.me, g),
+    };
+  });
+}

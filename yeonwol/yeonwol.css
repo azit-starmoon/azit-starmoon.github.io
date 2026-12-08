@@ -514,3 +514,58 @@ html.yw-sheet-open { overflow: hidden; }
 .yw-pop-card h3 { font-size: 1.25rem; margin: 2px 0 6px; }
 .yw-pop-card p { font-size: .95rem; color: var(--ink-2); }
 .yw-pop-x { position: absolute; top: 8px; right: 8px; width: 34px; height: 34px; border-radius: 50%; border: 0; background: var(--tint); font-size: 1.2rem; cursor: pointer; color: var(--ink-2); }
+
+/* 궁합 자세히 */
+.yw-kinds { border: 0; padding: 0; margin: 4px 0 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+.yw-kinds legend { font-weight: 700; font-size: var(--fs-s); margin-bottom: 6px; width: 100%; padding: 0; }
+.yw-kinds label { position: relative; }
+.yw-kinds input { position: absolute; opacity: 0; inset: 0; }
+.yw-kinds span { display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 3px; background: #fffdf8; cursor: pointer; font-size: .92rem; }
+.yw-kinds input:checked + span { background: var(--red); border-color: var(--red); color: var(--paper); }
+.yw-kinds input:focus-visible + span { outline: 2px solid var(--red); outline-offset: 2px; }
+.yw-kind-bar { position: sticky; top: 58px; z-index: 50; margin: 16px -20px 0; padding: 10px 20px 4px; background: rgba(244, 237, 225, .94); backdrop-filter: blur(4px); border-bottom: 1px solid var(--line-2); }
+@media (max-width: 719px) { .yw-kind-bar { top: 54px; } }
+.yw-kind-bar .yw-kinds { margin: 0 0 6px; }
+.yw-kind-bar legend { display: none; }
+.yw-meet-head { font-size: 1.1rem; color: var(--red); letter-spacing: .03em; }
+.yw-meet-gods small { color: var(--ink-3); }
+.yw-treats { display: grid; gap: 12px; margin-top: 12px; }
+@media (min-width: 760px) { .yw-treats { grid-template-columns: 1fr 1fr; } }
+.yw-treat { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 16px; display: grid; gap: 8px; align-content: start; }
+.yw-treat h3 { font-size: 1.05rem; }
+.yw-treat-style { font-size: var(--fs-s); color: var(--ink-2); background: var(--tint); padding: 8px 10px; border-radius: 3px; }
+.yw-treat ul { padding-left: 18px; display: grid; gap: 6px; font-size: var(--fs-s); }
+.yw-treat-hurt { font-size: var(--fs-s); color: var(--ink-2); border-top: 1px dashed var(--line); padding-top: 8px; }
+.yw-treat-hurt b { color: var(--red); margin-right: 4px; }
+.yw-conf { list-style: none; padding: 0; margin-top: 12px; display: grid; gap: 10px; }
+.yw-conf li { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.yw-conf p { padding: 10px 14px; font-size: var(--fs-s); }
+.yw-conf-when { background: #f5e1da; }
+.yw-conf-when em { font-style: normal; font-size: .74rem; background: var(--red); color: var(--paper); padding: 1px 6px; border-radius: 2px; }
+.yw-conf b { margin-right: 6px; }
+.yw-conf-fix b { color: var(--teal); }
+.yw-yrs { list-style: none; padding: 0; margin-top: 12px; display: grid; gap: 8px; }
+.yw-yrs li { display: grid; grid-template-columns: 92px 1fr; gap: 12px; align-items: start; background: var(--panel); border: 1px solid var(--line-2); border-radius: 4px; padding: 10px 12px; font-size: var(--fs-s); }
+.yw-yr-head { display: grid; gap: 4px; }
+.yw-yr-head span { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+.yw-yr-head .yw-mini { font-size: 1.1rem; }
+.yw-yr-gods { color: var(--ink-3); font-size: .8rem; margin-bottom: 2px; }
+.yw-yr-body p + p { margin-top: 2px; }
+
+/* 사주함 접기 */
+.yw-box > summary { list-style: none; cursor: pointer; }
+.yw-box > summary::-webkit-details-marker { display: none; }
+.yw-box > summary .yw-box-head::after { content: '펼치기 ▾'; margin-left: auto; font-size: .78rem; color: var(--ink-3); }
+.yw-box[open] > summary .yw-box-head::after { content: '접기 ▴'; }
+.yw-box:not([open]) { padding-bottom: 18px; }
+
+/* 데이터 관리 */
+.yw-data-tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 16px; }
+.yw-data-tools input { flex: 1; min-width: 200px; min-height: 44px; border: 1px solid var(--line); border-radius: 3px; padding: 0 12px; font: inherit; background: #fffdf8; }
+.yw-data-count { font-size: var(--fs-s); color: var(--ink-2); }
+.yw-table-wrap { margin-top: 12px; overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; }
+.yw-table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+.yw-table th, .yw-table td { padding: 9px 10px; border-bottom: 1px solid var(--line-2); text-align: left; white-space: nowrap; }
+.yw-table th { background: var(--tint); font-weight: 700; position: sticky; top: 0; }
+.yw-table td.yw-han-cell { font-family: var(--han); letter-spacing: .06em; }
+.yw-table .yw-btn { min-height: 34px; padding: 0 10px; font-size: .8rem; }

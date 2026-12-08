@@ -364,7 +364,17 @@ async function importFromHash() {
 enter('index.html').then(async (st) => {
   if (!st) return;
   const added = await importFromHash();
-  if (added) box.note.textContent = `사주함에 ${added}명을 넣었어요.`;
+  if (added) { box.note.textContent = `사주함에 ${added}명을 넣었어요.`; document.querySelector('[data-box]').open = true; }
+  // 데이터 관리 화면에서 '원국 보기'로 들어오면(#view=) 사주함에 넣지 않고 그려만 본다
+  const vm = location.hash.match(/^#view=([A-Za-z0-9_-]+)=*$/);
+  if (vm) {
+    history.replaceState(null, '', location.pathname + location.search);
+    try {
+      const b = atob(vm[1].replace(/-/g, '+').replace(/_/g, '/'));
+      fillForm(JSON.parse(new TextDecoder().decode(Uint8Array.from(b, (c) => c.charCodeAt(0)))));
+      run(true, false);
+    } catch (e) { console.error(e); }
+  }
   loadBox().then(() => {
     // 궁합 화면 등에서 ?open=<id>로 들어오면 그 사주를 바로 연다
     const id = new URLSearchParams(location.search).get('open');

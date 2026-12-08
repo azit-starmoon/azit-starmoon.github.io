@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko" class="booting">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>데이터 관리 | 연월명리</title>
+<meta name="description" content="두 사람의 사주를 견주어 보기">
+<meta name="theme-color" content="#1e1b17">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="연월명리">
+<meta property="og:title" content="연월명리">
+<meta property="og:description" content="사주의 결을 함께 읽고 배우는 곳">
+<link rel="icon" href="seal.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&amp;family=Noto+Serif+KR:wght@500;700;900&amp;display=swap">
+<link rel="stylesheet" href="yeonwol.css">
+</head>
+<body class="yw">
+<a class="sr-only" href="#main">본문으로 건너뛰기</a>
+<main id="main">
+  <section class="yw-hero yw-hero--short" aria-labelledby="yw-title">
+    <div class="yw-wrap">
+      <p class="yw-kicker">錄 · 데이터 관리</p>
+      <h1 id="yw-title" class="yw-title">모인 원국</h1>
+      <p class="yw-lead">연월명리에서 조회된 원국이 모두 모여요. 같은 사람은 한 번만 모여요. 담당자 계정에만 보이는 화면이에요.</p>
+      <div class="yw-data-tools">
+        <input type="search" placeholder="이름이나 생년월일(예: 1990)로 찾기" aria-label="모인 원국에서 찾기" data-q>
+        <button type="button" class="yw-btn yw-btn--line" data-csv>CSV로 내려받기</button>
+      </div>
+      <p class="yw-data-count" data-count style="margin-top:10px"></p>
+    </div>
+  </section>
+  <section class="yw-sec"><div class="yw-wrap"><div class="yw-table-wrap" data-table><p class="yw-empty" style="padding:16px">불러오는 중이에요</p></div></div></section>
+</main>
+<script type="module" src="js/fresh.js"></script>
+<script type="module" src="js/page-data.js"></script>
+</body>
+</html>

@@ -294,6 +294,8 @@ const CASES = [
   ['로그인 안 함: 모르는 칸 넣어 모으기', 'anon', 'write', 'sajuLog/s1', { ...{ name: '홍길동', gender: 'f', calendar: 'solar', y: 1990, m: 5, d: 15, time: '14:30', savedAt: 1 }, memo: 'x' }, false],
   ['상담사: 모은 원국 보기', 'member', 'read', 'sajuLog', false],
   ['담당자: 모은 원국 보기', 'owner', 'read', 'sajuLog', true],
+  ['담당자: 모은 원국 지우기', 'owner', 'write', 'sajuLog/s1', null, true],
+  ['상담사: 모은 원국 지우기', 'member', 'write', 'sajuLog/s1', null, false],
   ['로그인 안 함: 공유 링크 보기', 'anon', 'read', `shares/${TOKEN}`, true],
   ['로그인 안 함: 결과 보기', 'anon', 'read', 'results/mem/r1', false],
   ['로그인 안 함: 공유 링크 만들기', 'anon', 'write', `shares/${NEWTOK}`, share('mem', 'mem', 'r1'), false],
