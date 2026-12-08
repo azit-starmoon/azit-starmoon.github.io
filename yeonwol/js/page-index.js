@@ -332,7 +332,7 @@ function confirmDelete(btn) {
 // 여러 사람을 한 번에 사주함에 넣는 링크: index.html#import=<base64url(JSON 배열)>
 // 주소의 # 뒤는 서버로 가지 않고, 넣은 뒤 바로 지운다.
 async function importFromHash() {
-  const m = location.hash.match(/^#import=([A-Za-z0-9_-]+)$/);
+  const m = location.hash.match(/^#import=([A-Za-z0-9_-]+)=*$/);
   if (!m) return 0;
   history.replaceState(null, '', location.pathname + location.search);
   let list = [];
@@ -341,7 +341,9 @@ async function importFromHash() {
     list = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, (c) => c.charCodeAt(0))));
   } catch (e) { console.error(e); return 0; }
   let n = 0;
-  for (const x of Array.isArray(list) ? list.slice(0, 200) : []) {
+  for (let x of Array.isArray(list) ? list.slice(0, 200) : []) {
+    // 짧은 꼴: [이름, 성별, 연, 월, 일, 시각]
+    if (Array.isArray(x)) x = { name: x[0], gender: x[1], y: x[2], m: x[3], d: x[4], time: x[5] };
     const rec = {
       name: String(x.name || '').slice(0, 20), gender: x.gender === 'm' ? 'm' : 'f',
       calendar: x.calendar === 'lunar' ? 'lunar' : 'solar', leap: !!x.leap,
