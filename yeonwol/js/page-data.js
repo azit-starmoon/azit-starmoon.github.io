@@ -2,7 +2,7 @@
 // sajuLog에 모인 원국 전체를 보고, 찾고, CSV로 내려받고, 지운다.
 import { enter, esc } from './common.js';
 import { listSajuLog, deleteSajuLog } from '../../assets/js/backend.js';
-import { birthText } from './box.js';
+import { birthText, syncAll } from './box.js';
 
 const table = document.querySelector('[data-table]');
 const q = document.querySelector('[data-q]');
@@ -52,6 +52,7 @@ document.querySelector('[data-csv]').addEventListener('click', () => {
 
 enter('data.html').then(async (st) => {
   if (!st) return;
+  await syncAll();
   try { rows = await listSajuLog(); } catch (e) {
     console.error(e);
     table.innerHTML = '<p class="yw-empty" style="padding:16px">불러오지 못했어요. Firebase 보안 규칙을 최신으로 게시했는지 확인해 주세요.</p>';
