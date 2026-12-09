@@ -2501,3 +2501,44 @@ table.list .r-owner .r-move { display: inline-flex; min-height: 26px; margin-top
 .take-step { color: var(--brand); font-size: var(--fs-xs); font-weight: 800; letter-spacing: .04em; margin-bottom: 4px; }
 .take-peer--wait { background: var(--tint); box-shadow: none; }
 .take-peer--wait h2 { color: var(--ink-2); }
+
+/* ---------- 검사 안내장 (assets/js/guide.js) ---------- */
+.tcard-acts { display: flex; gap: 6px; flex-shrink: 0; }
+.tcard-guide { padding: 0 12px; }
+@media (max-width: 560px) {
+  .tcard-foot { flex-wrap: wrap; row-gap: 8px; }
+  .tcard-meta { flex: 1 1 100%; }
+  .tcard-acts { margin-left: auto; }
+}
+.gd-open, .gd-open body { overflow: hidden; }
+.modal.gd:focus { outline: none; }
+.modal.gd { position: relative; width: min(420px, 100%); padding: 0; overflow-x: hidden; }
+.gd-x { position: absolute; right: 12px; top: 12px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .8); color: var(--ink-3); font-size: 17px; cursor: pointer; display: grid; place-items: center; z-index: 1; }
+.gd-x:hover { color: var(--ink); }
+.gd-hero { background: var(--sky); padding: 22px 22px 18px; }
+.modal.gd .gd-name { display: flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: var(--fs-s); padding-right: 40px; }
+.gd-name .tcard-code { margin-left: 0; vertical-align: 0; }
+.modal.gd h2 { font-family: var(--font-display); font-size: 1.4rem; font-weight: 600; line-height: 1.4; margin: 10px 0 0; word-break: keep-all; }
+.gd-body { padding: 4px 22px 22px; }
+.gd-st { display: flex; gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px dashed var(--line); }
+.gd-pic { flex: none; width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; overflow: hidden; }
+.gd-pic svg { width: 64px; height: 56px; }
+.gd-pic--1 { background: #f3eefc; }
+.gd-pic--2 { background: #eef2ff; }
+.modal.gd .gd-step { font-size: 11px; font-weight: 700; color: var(--brand); letter-spacing: .05em; }
+.modal.gd .gd-big { font-weight: 700; font-size: .95rem; line-height: 1.45; margin-top: 2px; color: var(--ink); word-break: keep-all; }
+.modal.gd .gd-sub { font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.5; margin-top: 2px; word-break: keep-all; }
+.gd-s3 { padding: 14px 0 16px; }
+.gd-grid { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 0; padding: 0; }
+.gd-grid li { background: var(--tint); border-radius: 16px; padding: 12px 4px; text-align: center; }
+.gd-ic { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 8px; background: #fff; border-radius: 14px; }
+.gd-ic svg { width: 54px; height: 54px; }
+.gd-grid strong { display: block; font-size: .82rem; line-height: 1.4; word-break: keep-all; }
+.gd-go { width: 100%; }
+@media (max-width: 380px) {
+  .gd-hero { padding: 20px 18px 16px; }
+  .gd-body { padding: 4px 16px 18px; }
+  .gd-ic { width: 56px; height: 56px; }
+  .gd-ic svg { width: 48px; height: 48px; }
+  .gd-grid strong { font-size: .78rem; }
+}

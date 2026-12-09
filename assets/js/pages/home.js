@@ -6,6 +6,7 @@ import { findFinished, draftIdOf } from '../drafts.js';
 import { importLinks } from '../links.js';
 import { requireApproved } from '../guard.js';
 import { requireUnlock } from '../lock.js';
+import { hasGuide, openGuide } from '../guide.js';
 import { fmtBirth } from '../examinee.js';
 import { attachMap } from '../../../tests/attachment/chart.js';
 import { schemaRose } from '../../../tests/schema/chart.js';
@@ -83,8 +84,9 @@ const GLYPH = {
         <p class="tcard-desc">${esc(t.desc)}</p>
         <div class="tcard-foot">
           <div class="tcard-meta"><span>${t.items}${t.linkOnly ? '단어' : '문항'}</span><span>약 ${t.minutes}분</span>${t.linkOnly ? '<span class="tag">링크 전용</span>' : ''}<span class="tag tag--brand" data-live="${t.id}" hidden></span></div>
+          <div class="tcard-acts">${hasGuide(t.id) ? `<button type="button" class="btn btn--small btn--ghost tcard-guide" data-guide="${t.id}" aria-label="${esc(t.title)} 안내장 보기">안내장</button>` : ''}
           ${t.linkOnly ? `<a class="btn btn--small tcard-go" href="send.html?t=${t.id}" aria-label="${esc(t.title)} 링크로 보내기">링크로 보내기</a>`
-            : `<a class="btn btn--small tcard-go" href="test.html?t=${t.id}" aria-label="${esc(t.title)} 시작하기">시작하기</a>`}
+            : `<a class="btn btn--small tcard-go" href="test.html?t=${t.id}" aria-label="${esc(t.title)} 시작하기">시작하기</a>`}</div>
         </div>
       </div>
     </article>`;
@@ -108,6 +110,11 @@ const GLYPH = {
       </div>`),
   ].join('');
   wireHomeTabs(tabs.map((tb) => tb.id));
+  // 검사 카드의 '안내장': 이 검사로 무엇을 알 수 있는지 한 장으로 보여 준다
+  document.querySelector('[data-home-panels]').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-guide]');
+    if (b) openGuide(b.dataset.guide);
+  });
 
   drawBundles(meta);
   drawResume();
