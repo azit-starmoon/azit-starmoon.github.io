@@ -1,7 +1,8 @@
 import { loadTest } from '../registry.js';
 import { runTest } from '../runner.js';
 import { isDemo, greetingName } from '../backend.js';
-import { brandHTML } from '../ui.js';
+import { brandHTML, esc } from '../ui.js';
+import { guideHTML } from '../guide.js';
 import { requireApproved } from '../guard.js';
 import { requireUnlock, relock } from '../lock.js';
 
@@ -22,9 +23,10 @@ const resume = params.get('resume');
     return;
   }
   if (def.linkOnly) {
+    document.title = `${def.title} | AZIT : Star&Moon`;
     // 지인 답이 있어야 하는 검사는 이 기기에서 바로 하지 않고 링크로 보낸다
     app.innerHTML = `<div class="gate"><a class="brand" href="index.html" style="justify-content:center;margin-bottom:18px">${brandHTML()}</a>
-      <h1>링크로 보내는 검사예요</h1><p>${def.title}은 내담자와 지인 3명 이상이 각자 답해야 결과가 열려요. 링크로 보내 주세요.</p><a class="btn" href="send.html?t=${encodeURIComponent(def.id)}">링크로 보내기</a></div>`;
+      <h1>${esc(def.title)}</h1>${guideHTML(def.id)}<p>${esc(def.title)}은 내담자와 지인 3명 이상이 각자 답해야 결과가 열려요. 링크로 보내 주세요.</p><a class="btn" href="send.html?t=${encodeURIComponent(def.id)}">링크로 보내기</a></div>`;
     return;
   }
   document.title = `${def.title} | AZIT : Star&Moon`;

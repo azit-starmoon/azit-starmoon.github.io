@@ -1,5 +1,5 @@
 // AZIT : Star&Moon — 검사 안내장
-// 검사 카드의 '안내장'을 누르면 뜨는 한 장짜리 안내: 질문형 제목 + STEP 1(이럴 때) · STEP 2(답하기) · STEP 3(알게 되는 것, 그림 세 칸).
+// 검사에 들어가면 첫 화면(소개)에 나오는 안내: 질문형 제목 + STEP 1(이럴 때) · STEP 2(답하기) · STEP 3(알게 되는 것, 그림 세 칸).
 // 새 검사를 열 때 GUIDES 에 한 칸을 더하면 된다(그림은 아래 ICON, SCENE 에서 골라 씀).
 import { esc } from './ui.js';
 import { TESTS } from './registry.js';
@@ -218,49 +218,20 @@ export const hasGuide = (id) => !!GUIDES[id];
 
 const br = (s) => esc(s).replace(/\n/g, '<br>');
 
-// 안내장 열기. 반환값: 시작하기를 눌렀으면 true
-export function openGuide(id, { startHref } = {}) {
+// 검사 첫 화면(상담사용 소개)에 넣는 안내: 질문형 제목 + STEP 1~3. extra 는 STEP 2 아래에 붙일 마크업(부 구성 등)
+export function guideHTML(id, { extra = '' } = {}) {
   const g = GUIDES[id];
   const t = TESTS.find((x) => x.id === id);
-  if (!g || !t) return Promise.resolve(false);
+  if (!g || !t) return '';
   const unit = t.linkOnly ? '단어' : '문항';
-  const href = startHref || (t.linkOnly ? `send.html?t=${id}` : `test.html?t=${id}`);
-  const go = t.linkOnly ? '링크로 보내기' : '이 검사 시작하기';
-  return new Promise((resolve) => {
-    const back = document.createElement('div');
-    back.className = 'modal-backdrop gd-back';
-    back.innerHTML = `<div class="modal gd" role="dialog" tabindex="-1" aria-modal="true" aria-labelledby="gd-q">
-      <button type="button" class="gd-x" data-gd-close aria-label="안내장 닫기">✕</button>
-      <div class="gd-hero">
-        <p class="gd-name">${t.code ? `<span class="tcard-code">${esc(t.code)}</span>` : ''}<span>${esc(t.title)}</span></p>
-        <h2 id="gd-q">${esc(g.q)}</h2>
-      </div>
-      <div class="gd-body">
-        <div class="gd-st"><div class="gd-pic gd-pic--1">${(SCENE[g.scene] || SCENE.mirror)()}</div>
-          <div><p class="gd-step">STEP 1 · 이럴 때</p><p class="gd-big">${esc(g.when)}</p></div></div>
-        <div class="gd-st"><div class="gd-pic gd-pic--2">${sheet()}</div>
-          <div><p class="gd-step">STEP 2 · 답하기</p><p class="gd-big">${t.items}${unit} · 약 ${t.minutes}분</p><p class="gd-sub">${esc(g.how)}</p></div></div>
-        <div class="gd-s3"><p class="gd-step">STEP 3 · 이런 걸 알게 돼요</p>
-          <ul class="gd-grid">${g.tiles.map(([ic, label]) => `<li><span class="gd-ic">${ic}</span><strong>${br(label)}</strong></li>`).join('')}</ul></div>
-        <a class="btn gd-go" href="${esc(href)}">${go}</a>
-      </div>
+  return `<div class="gd">
+      <p class="gd-q">${esc(g.q)}</p>
+      <div class="gd-st"><div class="gd-pic gd-pic--1">${(SCENE[g.scene] || SCENE.mirror)()}</div>
+        <div><p class="gd-step">STEP 1 · 이럴 때</p><p class="gd-big">${esc(g.when)}</p></div></div>
+      <div class="gd-st gd-st--2"><div class="gd-pic gd-pic--2">${sheet()}</div>
+        <div><p class="gd-step">STEP 2 · 답하기</p><p class="gd-big">${t.items}${unit} · 약 ${t.minutes}분</p><p class="gd-sub">${esc(g.how)}</p></div></div>
+      ${extra ? `<div class="gd-extra">${extra}</div>` : ''}
+      <div class="gd-s3"><p class="gd-step">STEP 3 · 이런 걸 알게 돼요</p>
+        <ul class="gd-grid">${g.tiles.map(([ic, label]) => `<li><span class="gd-ic">${ic}</span><strong>${br(label)}</strong></li>`).join('')}</ul></div>
     </div>`;
-    const prevFocus = document.activeElement;
-    const close = (v) => {
-      document.removeEventListener('keydown', onKey);
-      back.remove();
-      document.documentElement.classList.remove('gd-open');
-      if (prevFocus && prevFocus.focus) prevFocus.focus({ preventScroll: true });
-      resolve(v);
-    };
-    const onKey = (e) => { if (e.key === 'Escape') close(false); };
-    back.addEventListener('click', (e) => {
-      if (e.target === back || e.target.closest('[data-gd-close]')) close(false);
-      else if (e.target.closest('.gd-go')) { document.removeEventListener('keydown', onKey); resolve(true); }
-    });
-    document.addEventListener('keydown', onKey);
-    document.body.appendChild(back);
-    document.documentElement.classList.add('gd-open');
-    back.querySelector('.modal.gd').focus({ preventScroll: true });
-  });
 }

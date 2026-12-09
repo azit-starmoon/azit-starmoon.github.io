@@ -5,6 +5,7 @@ import { ready, onUser, currentUser, saveResult, saveDraft, listDrafts, deleteDr
 import { esc, toast, googleButton, brandHTML, login, fmtDate, modal } from './ui.js';
 import { constellation, starGlyph } from './charts.js';
 import { codeOf, bundleOf, getTestMeta } from './registry.js';
+import { hasGuide, guideHTML } from './guide.js';
 import { parseBirth, fmtBirth, longBirth } from './examinee.js';
 import { sameName, samePerson, startOf, draftIdOf, findFinished } from './drafts.js';
 
@@ -353,6 +354,11 @@ export async function runTest(def, mount, opts = {}) {
     </section>`;
   }
 
+  // 부 구성 목록 (한 부짜리 검사는 안내에서 빼도 되지만, 구성 설명이 있으면 그대로 보여 준다)
+  function partsHTML() {
+    return `<ol class="parts-list">${(def.intro.overview || def.parts).map((p) => `<li><div><strong>${esc(p.title)} <span class="tag">${p.count}문항</span></strong><span>${esc(p.summary)}</span></div></li>`).join('')}</ol>`;
+  }
+
   function renderIntro() {
     if (L) return renderLinkIntro();
     const u = currentUser();
@@ -366,10 +372,10 @@ export async function runTest(def, mount, opts = {}) {
       <h1 class="intro-title" id="intro-title" tabindex="-1" data-focus>${esc(def.title)}</h1>
       ${bundleStrip()}
       ${sessions.length ? resumeBox(sessions) : ''}
-      <p class="intro-lead">${esc(intro.lead)}</p>
+      ${hasGuide(def.id) ? guideHTML(def.id, { extra: (def.intro.overview || def.parts).length > 1 ? partsHTML() : '' }) : `<p class="intro-lead">${esc(intro.lead)}</p>
       <dl class="intro-facts">${intro.facts.map((f) => `<div><dt>${esc(f.dt)}</dt><dd>${esc(f.dd)}</dd></div>`).join('')}</dl>
-      <ol class="parts-list">${(intro.overview || def.parts).map((p) => `<li><div><strong>${esc(p.title)} <span class="tag">${p.count}문항</span></strong><span>${esc(p.summary)}</span></div></li>`).join('')}</ol>
-      <div class="gets"><h3>결과지에 담기는 것</h3><ul>${intro.gets.map((g) => `<li class="tag">${esc(g)}</li>`).join('')}</ul></div>
+      ${partsHTML()}
+      <div class="gets"><h3>결과지에 담기는 것</h3><ul>${intro.gets.map((g) => `<li class="tag">${esc(g)}</li>`).join('')}</ul></div>`}
       <div class="intro-actions">${actions}</div>
     </section>`;
   }

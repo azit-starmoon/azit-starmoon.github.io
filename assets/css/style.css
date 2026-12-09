@@ -2502,43 +2502,31 @@ table.list .r-owner .r-move { display: inline-flex; min-height: 26px; margin-top
 .take-peer--wait { background: var(--tint); box-shadow: none; }
 .take-peer--wait h2 { color: var(--ink-2); }
 
-/* ---------- 검사 안내장 (assets/js/guide.js) ---------- */
-.tcard-acts { display: flex; gap: 6px; flex-shrink: 0; }
-.tcard-guide { padding: 0 12px; }
-@media (max-width: 560px) {
-  .tcard-foot { flex-wrap: wrap; row-gap: 8px; }
-  .tcard-meta { flex: 1 1 100%; }
-  .tcard-acts { margin-left: auto; }
-}
-.gd-open, .gd-open body { overflow: hidden; }
-.modal.gd:focus { outline: none; }
-.modal.gd { position: relative; width: min(420px, 100%); padding: 0; overflow-x: hidden; }
-.gd-x { position: absolute; right: 12px; top: 12px; width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, .8); color: var(--ink-3); font-size: 17px; cursor: pointer; display: grid; place-items: center; z-index: 1; }
-.gd-x:hover { color: var(--ink); }
-.gd-hero { background: var(--sky); padding: 22px 22px 18px; }
-.modal.gd .gd-name { display: flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: var(--fs-s); padding-right: 40px; }
-.gd-name .tcard-code { margin-left: 0; vertical-align: 0; }
-.modal.gd h2 { font-family: var(--font-display); font-size: 1.4rem; font-weight: 600; line-height: 1.4; margin: 10px 0 0; word-break: keep-all; }
-.gd-body { padding: 4px 22px 22px; }
-.gd-st { display: flex; gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px dashed var(--line); }
+/* ---------- 검사 안내 (검사 첫 화면, assets/js/guide.js) ---------- */
+.gd { margin: 16px 0 22px; }
+.intro-card .gd-q, .gate .gd-q { font-family: var(--font-display); font-size: 1.45rem; font-weight: 600; line-height: 1.4; color: var(--ink); background: var(--sky); border-radius: var(--r-m); padding: 18px 20px; margin: 0 0 6px; word-break: keep-all; }
+.gd-st { display: flex; gap: 14px; align-items: center; padding: 14px 0; border-bottom: 1px dashed var(--line); text-align: left; }
 .gd-pic { flex: none; width: 64px; height: 64px; border-radius: 16px; display: grid; place-items: center; overflow: hidden; }
 .gd-pic svg { width: 64px; height: 56px; }
 .gd-pic--1 { background: #f3eefc; }
 .gd-pic--2 { background: #eef2ff; }
-.modal.gd .gd-step { font-size: 11px; font-weight: 700; color: var(--brand); letter-spacing: .05em; }
-.modal.gd .gd-big { font-weight: 700; font-size: .95rem; line-height: 1.45; margin-top: 2px; color: var(--ink); word-break: keep-all; }
-.modal.gd .gd-sub { font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.5; margin-top: 2px; word-break: keep-all; }
-.gd-s3 { padding: 14px 0 16px; }
-.gd-grid { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 0; padding: 0; }
-.gd-grid li { background: var(--tint); border-radius: 16px; padding: 12px 4px; text-align: center; }
-.gd-ic { display: grid; place-items: center; width: 64px; height: 64px; margin: 0 auto 8px; background: #fff; border-radius: 14px; }
-.gd-ic svg { width: 54px; height: 54px; }
-.gd-grid strong { display: block; font-size: .82rem; line-height: 1.4; word-break: keep-all; }
-.gd-go { width: 100%; }
-@media (max-width: 380px) {
-  .gd-hero { padding: 20px 18px 16px; }
-  .gd-body { padding: 4px 16px 18px; }
-  .gd-ic { width: 56px; height: 56px; }
-  .gd-ic svg { width: 48px; height: 48px; }
-  .gd-grid strong { font-size: .78rem; }
+.gd .gd-step { font-size: 11px; font-weight: 700; color: var(--brand); letter-spacing: .05em; margin: 0; }
+.gd .gd-big { font-weight: 700; font-size: 1rem; line-height: 1.45; margin: 2px 0 0; color: var(--ink); word-break: keep-all; }
+.gd .gd-sub { font-size: var(--fs-s); color: var(--ink-2); line-height: 1.5; margin: 2px 0 0; word-break: keep-all; }
+.gd-extra { padding: 12px 0 0 78px; border-bottom: 1px dashed var(--line); }
+.gd-extra .parts-list { margin: 0 0 14px; gap: 8px; }
+.gd-extra .parts-list span { font-size: var(--fs-s); }
+.gd-s3 { padding: 14px 0 0; text-align: left; }
+.gd-grid { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 10px 0 0; padding: 0; }
+.gd-grid li { background: var(--tint); border-radius: 16px; padding: 14px 4px; text-align: center; }
+.gd-ic { display: grid; place-items: center; width: 72px; height: 72px; margin: 0 auto 8px; background: #fff; border-radius: 16px; }
+.gd-ic svg { width: 60px; height: 60px; }
+.gd-grid strong { display: block; font-size: .86rem; line-height: 1.4; word-break: keep-all; color: var(--ink); }
+@media (max-width: 520px) {
+  .intro-card .gd-q, .gate .gd-q { font-size: 1.3rem; padding: 16px; }
+  .gd-extra { padding-left: 0; }
+  .gd-grid { gap: 8px; }
+  .gd-ic { width: 58px; height: 58px; }
+  .gd-ic svg { width: 50px; height: 50px; }
+  .gd-grid strong { font-size: .8rem; }
 }
