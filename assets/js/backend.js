@@ -861,3 +861,57 @@ export async function rewriteResult(rid, record, createdAt) {
 export function peerUrl(ptoken) {
   return new URL(`peer.html?p=${encodeURIComponent(ptoken)}`, location.href).href;
 }
+
+// ── 숨은 방(night/) ─────────────────────────────
+// nightResults/{rid}  담당자만 읽는다. 승인된 계정은 자기 이름(by)으로 새로 쓰기만 한다
+// nightShares/{토큰}   공유 링크. 기한(expiresAt) 안에서만 누구나 읽는다. 만든 사람이나 담당자가 멈춘다
+export const NIGHT_SHARE_DAYS = 7;
+
+export async function nightSave({ scores, answers }) {
+  await ready();
+  const u = requireUser();
+  const member = await safeGet(`members/${u.uid}`);
+  const rid = newKey('nightResults');
+  await dbSet(`nightResults/${rid}`, { by: u.uid, byName: (member && member.name) || u.name || '', createdAt: Date.now(), scores, answers });
+  return rid;
+}
+
+export async function nightList() {
+  requireUser();
+  if (!(await isOwner())) throw new Error('담당자만 볼 수 있어요.');
+  const all = (await dbGet('nightResults')) || {};
+  return Object.entries(all).map(([id, r]) => ({ id, ...r })).sort((a, b) => b.createdAt - a.createdAt);
+}
+
+export async function nightGet(rid) {
+  requireUser();
+  return dbGet(`nightResults/${rid}`);
+}
+
+export async function nightDelete(rid) {
+  requireUser();
+  if (!(await isOwner())) throw new Error('담당자만 지울 수 있어요.');
+  await dbRemove(`nightResults/${rid}`);
+}
+
+export async function nightShare(scores) {
+  await ready();
+  const u = requireUser();
+  const token = newToken();
+  const now = Date.now();
+  await dbSet(`nightShares/${token}`, { createdBy: u.uid, createdAt: now, expiresAt: now + NIGHT_SHARE_DAYS * 864e5, scores });
+  return { token, expiresAt: now + NIGHT_SHARE_DAYS * 864e5 };
+}
+
+export async function nightShareGet(token) {
+  if (!/^[A-Za-z0-9]{20,40}$/.test(token || '')) return null;
+  try {
+    const s = await dbGet(`nightShares/${token}`);
+    return s && s.expiresAt > Date.now() ? s : null;
+  } catch (e) { return null; } // 기한이 지나면 규칙이 읽기를 막는다
+}
+
+export async function nightShareStop(token) {
+  requireUser();
+  await dbRemove(`nightShares/${token}`);
+}

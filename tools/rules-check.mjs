@@ -202,6 +202,16 @@ TREE.invites[INV].peer = PT;
 TREE.peerInvites = { [PT]: peerInv('mem'), [PEXP]: peerInv('mem', { createdAt: NOW - 5 * 864e5, expiresAt: NOW - 2 * 864e5 }), [PCAN]: peerInv('mem', { cancelledAt: NOW }) };
 TREE.peers = { [PT]: { 1: peerAns() } };
 
+// 숨은 방(night/): 결과는 담당자만 읽고, 승인된 계정은 자기 이름으로 새로 쓰기만 한다. 공유는 기한 안에서만 누구나 읽는다
+const NR = 'NightRes0001';
+const NS = 'NiGhTsHaReAbCdEfGhJk2345';
+const NSX = 'NiGhTeXpIrEdAbCdEfGh2345';
+const NSN = 'NiGhTnEwAbCdEfGhJkMn2345';
+const nres = (by, extra = {}) => ({ by, byName: '상담1', createdAt: NOW, scores: { dominant: 50 }, ...extra });
+const nshare = (by, extra = {}) => ({ createdBy: by, createdAt: NOW, expiresAt: NOW + 7 * 864e5, scores: { dominant: 50 }, ...extra });
+TREE.nightResults = { [NR]: nres('mem') };
+TREE.nightShares = { [NS]: nshare('mem'), [NSX]: nshare('mem', { createdAt: NOW - 9 * 864e5, expiresAt: NOW - 2 * 864e5 }) };
+
 // [설명, 누구, 읽기/쓰기, 자리, (쓸 값), 기대]
 const CASES = [
   ['담당자: 모든 결과 보기', 'owner', 'read', 'results', true],
@@ -360,6 +370,30 @@ const CASES = [
   ['로그인 안 함: 지인 답 한 칸 보기', 'anon', 'read', `peers/${PT}/1`, false],
   ['로그인 안 함: 지인 답 지우기', 'anon', 'write', `peers/${PT}/1`, null, false],
   ['로그인 안 함: 내담자 링크에 공유 토큰 적기', 'anon', 'write', `invites/${INV}/share`, NEWTOK, false],
+  ['숨은 방: 담당자가 결과 목록 보기', 'owner', 'read', 'nightResults', true],
+  ['숨은 방: 담당자가 결과 지우기', 'owner', 'write', `nightResults/${NR}`, null, true],
+  ['숨은 방: 확인 안 된 담당자 주소로 결과 보기', 'fake', 'read', 'nightResults', false],
+  ['숨은 방: 관리자가 결과 목록 보기', 'admin', 'read', 'nightResults', false],
+  ['숨은 방: 상담사가 결과 목록 보기', 'member', 'read', 'nightResults', false],
+  ['숨은 방: 상담사가 결과 한 건 보기', 'member', 'read', `nightResults/${NR}`, false],
+  ['숨은 방: 상담사가 새 결과 남기기', 'member', 'write', 'nightResults/NightRes0002', nres('mem'), true],
+  ['숨은 방: 관리자가 새 결과 남기기', 'admin', 'write', 'nightResults/NightRes0002', nres('adm'), true],
+  ['숨은 방: 남의 이름으로 결과 남기기', 'member', 'write', 'nightResults/NightRes0002', nres('mem2'), false],
+  ['숨은 방: 상담사가 남은 결과 고쳐 쓰기', 'member', 'write', `nightResults/${NR}`, nres('mem', { scores: { dominant: 99 } }), false],
+  ['숨은 방: 상담사가 결과 지우기', 'member', 'write', `nightResults/${NR}`, null, false],
+  ['숨은 방: 승인 전 계정이 결과 남기기', 'pending', 'write', 'nightResults/NightRes0002', nres('req'), false],
+  ['숨은 방: 로그인 안 함이 결과 남기기', 'anon', 'write', 'nightResults/NightRes0002', nres('mem'), false],
+  ['숨은 방: 로그인 안 함이 공유 보기', 'anon', 'read', `nightShares/${NS}`, true],
+  ['숨은 방: 로그인 안 함이 기한 지난 공유 보기', 'anon', 'read', `nightShares/${NSX}`, false],
+  ['숨은 방: 로그인 안 함이 공유 목록 보기', 'anon', 'read', 'nightShares', false],
+  ['숨은 방: 상담사가 공유 만들기', 'member', 'write', `nightShares/${NSN}`, nshare('mem'), true],
+  ['숨은 방: 기한 8일 넘는 공유 만들기', 'member', 'write', `nightShares/${NSN}`, nshare('mem', { expiresAt: NOW + 30 * 864e5 }), false],
+  ['숨은 방: 남의 이름으로 공유 만들기', 'member', 'write', `nightShares/${NSN}`, nshare('mem2'), false],
+  ['숨은 방: 상담사가 내 공유 멈추기', 'member', 'write', `nightShares/${NS}`, null, true],
+  ['숨은 방: 다른 상담사가 공유 멈추기', 'member2', 'write', `nightShares/${NS}`, null, false],
+  ['숨은 방: 담당자가 공유 멈추기', 'owner', 'write', `nightShares/${NS}`, null, true],
+  ['숨은 방: 공유 고쳐 쓰기', 'member', 'write', `nightShares/${NS}/expiresAt`, NOW + 60 * 864e5, false],
+  ['숨은 방: 로그인 안 함이 공유 만들기', 'anon', 'write', `nightShares/${NSN}`, nshare('mem'), false],
 ];
 
 const split = (p) => p.split('/').filter(Boolean);
