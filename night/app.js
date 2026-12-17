@@ -7,6 +7,7 @@ const PER = 9;
 const PAGES = Math.ceil(ITEMS.length / PER);
 const byKey = Object.fromEntries(TYPES.map((t) => [t.key, t]));
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fill = (v) => (v ? esc(v) : '<span class="blank">(빈칸)</span>');
 const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const set = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 저장 못 해도 진행 */ } };
 const top = () => window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
@@ -73,7 +74,7 @@ function test() {
     ${FACTS[page] ? `<div class="fact">${esc(FACTS[page])}</div>` : ''}
     ${ids.map((id, i) => {
       const it = ITEMS.find((x) => x.id === id);
-      return `<div class="q" data-q="${id}"><h3><small>Q${page * PER + i + 1}</small>${esc(it.text)}</h3>
+      return `<div class="q" data-q="${id}"><h3><small>Q${page * PER + i + 1}</small>${fill(it.text)}</h3>
         <div class="scale" role="radiogroup" aria-label="${esc(it.text)}">${SCALE.map((s) => `<button type="button" role="radio" aria-checked="${answers[id] === s.v}" aria-label="${s.label}" data-v="${s.v}" class="${answers[id] === s.v ? 'on' : ''}"></button>`).join('')}</div>
         <div class="ends"><span>전혀 아니에요</span><span>반반</span><span>아주 그래요</span></div></div>`;
     }).join('')}
@@ -127,23 +128,23 @@ function result(r) {
     <h1>나의 친밀감 성향 지도</h1>
     <div class="card top">
       <p class="rank">${tied > 1 ? `공동 1위 · ${tied}가지` : '가장 높은 성향'}</p>
-      <h2>${esc(a.name)}</h2><p class="en">${esc(a.en)} · ${esc(a.group)}</p>
+      <h2>${esc(a.name)}</h2><p class="en">${esc(a.en)} · ${fill(a.group)}</p>
       <p class="score">${a.score}%</p>
-      <p class="short">${esc(a.short)}</p>
+      <p class="short">${fill(a.short)}</p>
     </div>
     <div class="card">
       <h2>${esc(a.name)} 성향이 가장 높게 나왔어요</h2>
-      <p class="lead" style="margin-top:0">${esc(a.long)}</p>
+      <p class="lead" style="margin-top:0">${fill(a.long)}</p>
       <p class="talk"><b>잘 맞는 짝</b> · ${esc(pairNames)}</p>
-      <p class="talk"><b>함께 나눠 볼 이야기</b> · ${esc(a.talk)}</p>
+      <p class="talk"><b>함께 나눠 볼 이야기</b> · ${fill(a.talk)}</p>
     </div>
     <div class="mini">
-      ${[b, c].map((x, i) => `<div class="card"><b>${x.rank === 1 ? '공동 1위' : `${x.rank}위`} ${esc(x.name)}</b><span class="s">${x.score}%</span><p>${esc(x.short)}</p></div>`).join('')}
+      ${[b, c].map((x, i) => `<div class="card"><b>${x.rank === 1 ? '공동 1위' : `${x.rank}위`} ${esc(x.name)}</b><span class="s">${x.score}%</span><p>${fill(x.short)}</p></div>`).join('')}
     </div>
     <div class="card">
       <h2>27가지 성향 전체</h2>
       <p class="note" style="margin:0 0 10px">성향마다 따로 계산해서 합이 100이 되지 않아요. 눌러 보면 풀이가 열려요.</p>
-      <ul class="list">${rows.map((x) => { const t = tier(x.score); return `<li class="${t.cls}"><span class="pct">${x.score}%</span><span class="nm">${esc(x.name)}<small>${esc(t.label)}</small></span><span class="tb"><i style="width:${Math.max(x.score, 2)}%"></i></span><span class="more">${esc(x.long)}<br><b>나눠 볼 이야기</b> · ${esc(x.talk)}</span></li>`; }).join('')}</ul>
+      <ul class="list">${rows.map((x) => { const t = tier(x.score); return `<li class="${t.cls}"><span class="pct">${x.score}%</span><span class="nm">${esc(x.name)}<small>${esc(t.label)}</small></span><span class="tb"><i style="width:${Math.max(x.score, 2)}%"></i></span><span class="more">${fill(x.long)}<br><b>나눠 볼 이야기</b> · ${fill(x.talk)}</span></li>`; }).join('')}</ul>
     </div>
     <div class="card">
       <h2>어떤 성향이든 지켜요</h2>

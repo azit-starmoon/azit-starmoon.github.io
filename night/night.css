@@ -70,3 +70,4 @@ p{margin:0}
 .safety li{display:block;cursor:default}
 .safety b{color:var(--star);margin-right:8px}
 @media (max-width:520px){.facts{grid-template-columns:1fr 1fr 1fr}.mini{grid-template-columns:1fr}h1{font-size:1.65rem}}
+.blank{color:var(--ink3);font-style:italic;font-weight:400}
