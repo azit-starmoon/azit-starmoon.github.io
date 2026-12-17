@@ -29,4 +29,6 @@ export const OWNER_EMAIL = 'petter350329@gmail.com';
 export const LOCKS = {
   test: 'a5e9a9b13a9f13abeff52c0b11f921f4f01b7704445db01bc1ca0109cb5088b9',
   result: '2e47771646bdd028ce2e07a14ca12109fbf366873fcf2e8133be925a22f1a996',
+  // 검사 코드 창에서 이 번호를 누르면 검사 목록 대신 숨은 방(night/)이 열린다. 'azit-starmoon:hidden:<번호>'의 SHA-256.
+  hidden: 'b8ef5de5957a0d6b934032032eb625b247411f7e02dcd9ecd0f59cd2127ac12e',
 };

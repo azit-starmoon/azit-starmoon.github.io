@@ -174,6 +174,15 @@ function showLock(kind, opts) {
       paint();
       return;
     }
+    if (!ok && kind === 'test' && !isDemo && LOCKS.hidden) {
+      let hid = false;
+      try { hid = (await digest('hidden', code)) === LOCKS.hidden; } catch (e) { /* 아래에서 틀린 번호로 처리 */ }
+      if (hid) {
+        try { sessionStorage.setItem('azit:night', '1'); } catch (e) { /* 저장 못 하면 숨은 방이 첫 화면으로 돌려보낸다 */ }
+        location.href = new URL('night/', location.href).href;
+        return;
+      }
+    }
     if (ok) {
       markUnlocked(kind);
       dots.classList.add('is-ok');
