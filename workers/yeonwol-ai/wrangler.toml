@@ -1,0 +1,24 @@
+# 연월명리 AI 풀이 중계. 배포: 이 폴더에서 npx wrangler deploy
+# 비밀값(저장소에 두지 않음): npx wrangler secret put GEMINI_API_KEY / ACCESS_CODE
+name = "yeonwol-ai"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Gemini는 일부 Cloudflare 지역(아시아 엣지 등)에서 오는 요청을 "User location is not supported"로 막는다.
+# Worker를 미국 GCP 지역 가까이에서 돌게 해서 피한다.
+[placement]
+region = "gcp:us-central1"
+
+[vars]
+ALLOWED_ORIGINS = "https://azit-starmoon.github.io"
+ALLOW_LOCAL = "1"
+MODEL = "gemini-3.8-flash"
+FALLBACK_MODEL = "gemini-3.5-flash-lite"
+DAILY_LIMIT = "100"
+IP_DAILY_LIMIT = "20"
+BAD_CODE_LIMIT = "10"
+
+[[kv_namespaces]]
+binding = "USAGE"
+id = "d52964e0dcd3467f8f9d664e32b1113c"

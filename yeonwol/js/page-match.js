@@ -7,6 +7,7 @@ import { TEN_GOD_INFO, ELEMENTS } from './content.js';
 import { match, crossRel, mutual, yearFlow } from './analysis.js';
 import { roleOf } from './need-view.js';
 import { loadSaved, birthText } from './box.js';
+import { aiPanes, mountAi, matchData } from './ai-view.js';
 import { J, KINDS, FLOW, GOD_REL, PERSON, POS, POS_G, BRANCH_TIP, CONFLICT, CLASH_FIX, YEAR_TEXT } from './match-content.js';
 
 const pick = document.querySelector('[data-pick]');
@@ -152,7 +153,7 @@ function show(xa, xb, kind, scroll) {
     <div class="yw-pair">${mini(A, an)}<span class="yw-pair-knot" aria-hidden="true">緣</span>${mini(B, bn)}</div>
     <form class="yw-kind-bar" data-kind>${kindSeg(kind)}</form>
 
-    <section class="yw-block" aria-labelledby="m1">
+    ${aiPanes(`<section class="yw-block" aria-labelledby="m1">
       <div class="yw-block-head"><h2 id="m1">두 일간의 만남</h2><p>${esc(kname)} 사이로 읽었어요. 위에서 관계를 바꾸면 풀이도 바뀌어요.</p></div>
       <div class="yw-panel yw-meet">
         <div class="yw-meet-row">
@@ -217,11 +218,12 @@ function show(xa, xb, kind, scroll) {
         <div class="yw-sum-col is-good"><h3>잘 맞는 점</h3><ul>${li(m.good) || '<li>두드러지게 당기는 점은 적어요. 함께 쌓아 가는 시간이 인연을 만들어요.</li>'}</ul></div>
         <div class="yw-sum-col is-hard"><h3>조심할 점</h3><ul>${li(m.care) || '<li>크게 부딪히는 자리는 보이지 않아요.</li>'}</ul></div>
       </div>
-    </section>
+    </section>`)}
 
     <div class="yw-again"><a class="yw-btn yw-btn--line" href="index.html?open=${encodeURIComponent(xa.id)}">${esc(an)} 원국 보기</a><a class="yw-btn yw-btn--line" href="index.html?open=${encodeURIComponent(xb.id)}">${esc(bn)} 원국 보기</a></div>
   </div>`;
   out.hidden = false;
+  mountAi(out, { kind: 'match', data: matchData(A, B, an, bn, kind) });
   out.querySelector('[data-kind]').addEventListener('change', (e) => {
     const k = e.target.value;
     setQuery(xa.id, xb.id, k);
