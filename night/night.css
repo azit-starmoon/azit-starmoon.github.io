@@ -142,3 +142,37 @@ details p,details ul{padding-bottom:12px;color:var(--ink2)}
 .rlist b{color:var(--gold)}
 @media (max-width:520px){.title{font-size:1.8rem}.top-name{font-size:1.9rem}.card{padding:22px 18px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ── 2026-12 리모델링 v2: 색은 그대로, 배치를 크게 ── */
+.wrap:has(> .hero){max-width:1040px;display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+.wrap:has(> .hero) > .card{margin-top:0}
+.hero{min-height:min(86vh,820px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 4px 56px}
+.hero .title{font-size:clamp(2.4rem,7vw,4.2rem);line-height:1.18}
+.hero .subtitle{font-size:clamp(1.15rem,2.6vw,1.45rem);margin-top:18px}
+.hero .lead{max-width:34em;margin-left:auto;margin-right:auto}
+.hero .row{margin-top:30px}
+.hero [data-start]{min-width:min(280px,100%);padding:17px 34px;font-size:1.1rem}
+.card h2{font-size:1.45rem;margin-bottom:16px}
+@media (min-width:860px){
+  .wrap:has(> .hero){grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+  .wrap:has(> .hero) > .hero{grid-column:1/-1}
+  .wrap:has(> .hero) > .card{height:100%}
+}
+/* 문항: 한 문항씩 카드로, 번호는 크게 */
+.q{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 20px 18px;margin-top:14px;border-bottom:1px solid var(--line)}
+.q h3{font-size:1.14rem;line-height:1.6}
+.q h3 small{display:block;font-family:var(--display);font-size:1.9rem;line-height:1;color:var(--gold);margin:0 0 12px;letter-spacing:.02em}
+.scale{gap:8px;margin-top:20px}
+@media (min-width:640px){
+  .scale button:nth-child(1),.scale button:nth-child(7){max-width:56px}
+  .scale button:nth-child(2),.scale button:nth-child(6){max-width:48px}
+  .scale button:nth-child(3),.scale button:nth-child(5){max-width:40px}
+  .scale button:nth-child(4){max-width:32px}
+}
+.progress .bar{height:7px}
+.progress .pt span:first-child{font-family:var(--display);font-size:1.05rem;color:var(--gold)}
+/* 결과: 첫 성향을 크게 */
+.halo{padding:56px 24px 48px}
+.halo .top-name{font-size:clamp(2.3rem,7vw,3.4rem);margin:12px 0 4px}
+.halo .score{font-size:clamp(3.4rem,11vw,5.2rem)}
+.halo .score small{font-size:.4em}
