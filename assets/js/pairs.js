@@ -6,8 +6,8 @@ import { SCHEMAS } from '../../tests/schema/items.js';
 import { levelOf as esteemLevel } from '../../tests/esteem/scoring.js';
 
 const STYLE_NAME = { secure: '안정형', anxious: '불안형', fearful: '두려움-회피형', avoidant: '회피형' };
-const BLUE = '#2a78d6';
-const GREEN = '#1baf7a';
+const BLUE = '#3a6fb8';
+const GREEN = '#2b9a72';
 const num = (v) => typeof v === 'number' && Number.isFinite(v);
 const bar = (v, color) => `<span class="pp-bar" aria-hidden="true"><span style="width:${num(v) ? Math.max(0, Math.min(100, v)) : 0}%;background:${color}"></span></span>`;
 const band = (v) => (v >= 60 ? 2 : v >= 40 ? 1 : 0);

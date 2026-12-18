@@ -2,7 +2,7 @@
 // 심리도식 이론에서 일반적으로 설명하는 내용을 바탕으로 이 사이트를 위해 새로 쓴 글이다.
 
 // 영역 색은 차트 검증 스크립트로 확인한 순서(원으로 이어져 이웃끼리 구분됨)
-export const DOMAIN_COLOR = { d1: '#2a78d6', d2: '#eb6834', d3: '#1baf7a', d4: '#eda100', d5: '#e87ba4' };
+export const DOMAIN_COLOR = { d1: '#3a6fb8', d2: '#d4683a', d3: '#2b9a72', d4: '#d39a24', d5: '#cf7898' };
 export const LEVEL_LABEL = { strong: '강함', active: '작동', mild: '약간', low: '낮음' };
 
 export const DOMAIN_TEXT = {

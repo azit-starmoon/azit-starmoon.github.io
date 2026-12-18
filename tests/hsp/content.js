@@ -3,7 +3,7 @@
 // 꽃잎 색: dataviz 기본 범주색 1~4번을 꽃잎 차례(D 위, O 오른쪽, E 아래, S 왼쪽)대로.
 // 이웃한 꽃잎끼리 색각 이상 대비 통과(최저 ΔE 9.1), 비슷한 주황(O)과 노랑(S)은 서로 마주 보게 두었다.
 // 꽃잎마다 이름을 직접 적어 색만으로 구분하지 않는다.
-export const FACET_COLOR = { d: '#2a78d6', o: '#eb6834', e: '#1baf7a', s: '#eda100' };
+export const FACET_COLOR = { d: '#3a6fb8', o: '#d4683a', e: '#2b9a72', s: '#d39a24' };
 
 export const LEVEL_LABEL = { low: '낮음', mid: '보통', high: '높음', vhigh: '매우 높음' };
 

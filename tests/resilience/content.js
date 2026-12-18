@@ -4,7 +4,7 @@
 export const LEVEL_LABEL = { low: '키우는 중', mid: '보통', high: '든든함', vhigh: '아주 든든함' };
 
 // 영역 색: dataviz 기본 범주색 1~3번(인접 쌍 모두 색각 이상 대비 통과). 색만으로 구분하지 않도록 이름과 점수를 늘 함께 적는다.
-export const DOMAIN_COLOR = { self: '#2a78d6', rel: '#eb6834', pos: '#1baf7a' };
+export const DOMAIN_COLOR = { self: '#3a6fb8', rel: '#d4683a', pos: '#2b9a72' };
 
 export const DOMAIN_TEXT = {
   self: {

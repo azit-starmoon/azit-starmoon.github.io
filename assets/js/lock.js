@@ -81,7 +81,7 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 const LOCK_SVG = `<svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
   <path class="lock-shackle" d="M10.5 14.5v-3.6a5.5 5.5 0 0 1 11 0v3.6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
   <rect x="6.5" y="14" width="19" height="13.5" rx="4.2" fill="currentColor"/>
-  <path d="M16 17.4l.98 2.12 2.12.98-2.12.98L16 23.6l-.98-2.12-2.12-.98 2.12-.98z" fill="#f2b544"/>
+  <path d="M16 17.4l.98 2.12 2.12.98-2.12.98L16 23.6l-.98-2.12-2.12-.98 2.12-.98z" fill="#c19a55"/>
 </svg>`;
 const DEL_SVG = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5.5h10.5a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1-1.5 1.5H9L3 12z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>`;
 

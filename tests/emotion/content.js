@@ -3,7 +3,7 @@
 export const LEVEL_LABEL = { low: '키우는 중', mid: '보통', high: '든든함', vhigh: '강점' };
 
 // 2부 전략 무리 색: dataviz 기본 범주색 1~3번(세 색은 모든 쌍에서 색각 이상 대비 통과). 이름을 늘 글자로 함께 적는다.
-export const GROUP_COLOR = { help: '#2a78d6', pause: '#1baf7a', cost: '#eb6834' };
+export const GROUP_COLOR = { help: '#3a6fb8', pause: '#2b9a72', cost: '#d4683a' };
 export const GROUP_TEXT = {
   help: { name: '도움이 되는 전략', desc: '오래 쓸수록 감정을 건강하게 흘려보내는 전략이에요.' },
   pause: { name: '잠깐 쉬어 가는 전략', desc: '급할 때 숨을 돌리게 해 주지만, 이것만 쓰면 감정이 쌓일 수 있어요.' },

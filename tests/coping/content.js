@@ -3,7 +3,7 @@
 export const LEVEL_LABEL = { low: '드묾', mid: '가끔', high: '자주', vhigh: '아주 자주' };
 
 // 무리 색: dataviz 기본 범주색 1~3번(세 색은 모든 쌍에서 색각 이상 대비 통과). 무리 이름을 늘 글자로 함께 적는다.
-export const GROUP_COLOR = { problem: '#2a78d6', heart: '#1baf7a', away: '#eb6834' };
+export const GROUP_COLOR = { problem: '#3a6fb8', heart: '#2b9a72', away: '#d4683a' };
 export const GROUP_DESC = {
   problem: '스트레스의 원인을 직접 다뤄요. 바꿀 수 있는 일 앞에서 특히 힘이 돼요.',
   heart: '스트레스로 생긴 마음을 다뤄요. 바꿀 수 없는 일 앞에서 특히 힘이 돼요.',

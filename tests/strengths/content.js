@@ -1,9 +1,9 @@
 // AZIT : Star&Moon — 성격 강점 검사 해석 글
 
-// 덕목 색: 기존 검사에서 검증된 범주색 다섯에 보라(#6a4ce2)를 더해, 그림의 원을 따라 이웃하는 덕목끼리 모두 대비를 통과하게 놓았다.
+// 덕목 색: 기존 검사에서 검증된 범주색 다섯에 보라(#5d4fb8)를 더해, 그림의 원을 따라 이웃하는 덕목끼리 모두 대비를 통과하게 놓았다.
 // dataviz 팔레트 검사(밝은 배경, 원형으로 맨 끝과 맨 앞도 이웃으로 검사): 색각 이상 최저 ΔE 9.1, 일반 시각 최저 ΔE 15 이상 통과.
 // 노랑·초록·분홍은 흰 바탕 대비가 3:1에 못 미쳐서, 그림에는 덕목 이름을 글자로 함께 적고 정확한 값은 막대 목록이 맡는다.
-export const VIRTUE_COLOR = { wis: '#2a78d6', cou: '#eb6834', hum: '#1baf7a', jus: '#eda100', tem: '#6a4ce2', tra: '#e87ba4' };
+export const VIRTUE_COLOR = { wis: '#3a6fb8', cou: '#d4683a', hum: '#2b9a72', jus: '#d39a24', tem: '#5d4fb8', tra: '#cf7898' };
 
 export const TIER_LABEL = { sig: '대표 강점', mid: '중간 강점', rest: '덜 쓰는 강점' };
 export const LEVEL_LABEL = { high: '뚜렷함', mid: '보통', low: '약함' };

@@ -16,7 +16,7 @@ export const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel
 let markSeq = 0;
 export function brandMark(cls = 'brand-mark') {
   const id = `bm${++markSeq}`;
-  return `<svg class="${cls}" viewBox="0 0 32 32" aria-hidden="true"><defs><mask id="${id}"><rect width="32" height="32" fill="#fff"/><circle cx="19.5" cy="11.5" r="9.5" fill="#000"/></mask></defs><circle cx="14" cy="17" r="11" fill="currentColor" mask="url(#${id})"/><path d="M25 3.5l1.15 3.35 3.35 1.15-3.35 1.15L25 12.5l-1.15-3.35L20.5 8l3.35-1.15z" fill="#f2b544"/></svg>`;
+  return `<svg class="${cls}" viewBox="0 0 32 32" aria-hidden="true"><defs><mask id="${id}"><rect width="32" height="32" fill="#fff"/><circle cx="19.5" cy="11.5" r="9.5" fill="#000"/></mask></defs><circle cx="14" cy="17" r="11" fill="currentColor" mask="url(#${id})"/><path d="M25 3.5l1.15 3.35 3.35 1.15-3.35 1.15L25 12.5l-1.15-3.35L20.5 8l3.35-1.15z" fill="#c19a55"/></svg>`;
 }
 
 export function brandHTML() {

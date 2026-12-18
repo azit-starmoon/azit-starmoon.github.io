@@ -11,11 +11,11 @@ export const SHORT_LEVELS = ['전혀', '조금', '꽤', '아주'];
 export const LIKERT_SCALE = LEVELS.map((label, i) => ({ value: i + 1, label }));
 
 export const AREAS = {
-  feel: { id: 'feel', name: '마음과 감정', color: '#2a78d6' },
-  rel: { id: 'rel', name: '사람과 관계', color: '#eb6834' },
-  work: { id: 'work', name: '일하는 방식', color: '#1baf7a' },
-  mind: { id: 'mind', name: '생각과 판단', color: '#eda100' },
-  out: { id: 'out', name: '에너지와 표현', color: '#e87ba4' },
+  feel: { id: 'feel', name: '마음과 감정', color: '#3a6fb8' },
+  rel: { id: 'rel', name: '사람과 관계', color: '#d4683a' },
+  work: { id: 'work', name: '일하는 방식', color: '#2b9a72' },
+  mind: { id: 'mind', name: '생각과 판단', color: '#d39a24' },
+  out: { id: 'out', name: '에너지와 표현', color: '#cf7898' },
 };
 export const AREA_ORDER = ['feel', 'rel', 'work', 'mind', 'out'];
 

@@ -2,7 +2,7 @@
 // 성인 애착 이론에서 일반적으로 설명하는 내용을 바탕으로 이 사이트를 위해 새로 쓴 글이다.
 
 // 지도 색은 차트 검증 스크립트로 확인한 순서(왼쪽 아래부터 시계 방향 이웃끼리 구분됨)
-export const STYLE_COLOR = { secure: '#2a78d6', anxious: '#eb6834', fearful: '#1baf7a', avoidant: '#eda100' };
+export const STYLE_COLOR = { secure: '#3a6fb8', anxious: '#d4683a', fearful: '#2b9a72', avoidant: '#d39a24' };
 
 export const LEVEL_LABEL = { high: '높음', mid: '보통', low: '낮음' };
 export const CONF_TEXT = {

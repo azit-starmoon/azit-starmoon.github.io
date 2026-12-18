@@ -3,7 +3,7 @@
 // 유형 이름은 성인 애착 유형 검사와 같게 두어 두 결과를 나란히 비교할 수 있게 한다.
 
 export const LEVEL_LABEL = { high: '높은 편', mid: '보통', low: '낮은 편' };
-export const DIM_COLOR = { an: '#eb6834', av: '#eda100' };
+export const DIM_COLOR = { an: '#d4683a', av: '#d39a24' };
 
 export const STYLES = {
   secure: {

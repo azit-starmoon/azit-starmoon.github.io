@@ -4,7 +4,7 @@
 const f1 = (v) => (Math.round(v * 10) / 10).toFixed(1);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const NAMES = { open: '열린 창', blind: '보이지 않는 창', hidden: '숨겨진 창', unknown: '미지의 창' };
-const COLORS = { open: '#2a78d6', blind: '#eb6834', hidden: '#1baf7a', unknown: '#8a8fa8' };
+const COLORS = { open: '#3a6fb8', blind: '#d4683a', hidden: '#2b9a72', unknown: '#8b8478' };
 let uid = 0;
 
 export function windowChart(counts = {}, { size = 300, labels = true, title = '' } = {}) {

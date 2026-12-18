@@ -613,3 +613,103 @@ html.yw-sheet-open { overflow: hidden; }
 .yw-editbar { display: flex; gap: 10px; align-items: center; justify-content: space-between; background: #e4efe9; border-left: 4px solid var(--teal); border-radius: 3px; padding: 10px 12px; margin-bottom: 12px; font-size: var(--fs-s); line-height: 1.6; color: var(--ink); }
 .yw-editbar[hidden] { display: none; }
 .yw-editbar-x { flex-shrink: 0; border: 1px solid var(--teal); background: transparent; color: var(--teal); border-radius: 3px; font: inherit; font-size: .8rem; padding: 4px 10px; cursor: pointer; }
+
+/* ══════════════════════════════════════════════════════════════
+   2026-12 리모델링 — 한지 등불
+   참고: 피그마 커뮤니티 'Traditional Korean Lamp Website'의 한지에 번지는 등불 빛, 나무색 글씨, 넉넉한 여백.
+   단청 띠와 주홍 낙관은 연월명리의 얼굴이라 남기되, 띠는 가늘고 천연염색 빛으로 낮췄다.
+   ══════════════════════════════════════════════════════════════ */
+:root {
+  --paper: #f3ece0;
+  --paper-2: #ebe2d2;
+  --panel: #faf6ef;
+  --ink: #2a221b;
+  --ink-2: #51463a;
+  --ink-3: #7c6f5f;
+  --line: #d9cbb3;
+  --line-2: #e7dcc9;
+  --tint: #efe6d6;
+  --red: #a93a2c;
+  --teal: #3b6b60;
+  --ochre: #b98b3e;
+  --navy: #34405a;
+  --lamp: #e9c98f;
+  --wood: #3a2e24;
+  --shadow-s: 0 1px 2px rgba(60, 40, 15, .05), 0 12px 28px -22px rgba(60, 40, 15, .45);
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+::selection { background: rgba(233, 201, 143, .55); color: var(--ink); }
+.yw { caret-color: var(--red); scrollbar-color: #cdbd9f transparent; }
+.yw { background-image:
+    radial-gradient(ellipse 70% 42% at 50% -6%, rgba(233, 201, 143, .42), rgba(233, 201, 143, .12) 55%, transparent 80%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .15 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* 단청 띠: 굵은 오방색 → 가는 천연염색 한 줄 */
+.yw-dancheong { height: 3px; opacity: .8; background:
+  repeating-linear-gradient(90deg, var(--teal) 0 22px, transparent 22px 26px, var(--ochre) 26px 32px, transparent 32px 36px, var(--red) 36px 50px, transparent 50px 54px, var(--navy) 54px 68px, transparent 68px 72px); }
+
+/* 머리말: 먹빛 띠 → 한지 위 나무색 글씨 */
+.yw-top { background: rgba(243, 236, 224, .9); color: var(--ink); backdrop-filter: saturate(140%) blur(10px); box-shadow: none; border-bottom: 1px solid var(--line); }
+.yw-brand { color: var(--ink); }
+.yw-brand-text strong { font-weight: 600; letter-spacing: .22em; }
+.yw-brand-text small { color: var(--ink-3); }
+.yw-nav a { color: var(--ink-2); transition: color .18s ease, background-color .18s ease; }
+.yw-nav a:hover { color: var(--ink); background: rgba(58, 46, 36, .05); }
+.yw-nav a i { border-color: var(--line); }
+.yw-nav a[aria-current=page] { color: var(--ink); }
+.yw-me-btn { border-color: var(--line); color: var(--ink); }
+.yw-demo { background: #f1e2bf; color: #4b3a10; border-bottom: 1px solid #e2cc98; }
+@media (max-width: 719px) {
+  .yw-tabbar { background: rgba(247, 242, 233, .96); backdrop-filter: blur(10px); box-shadow: none; border-top: 1px solid var(--line); }
+  .yw-tabbar::before { display: none; }
+  .yw-tabbar a, .yw-tabbar button { color: var(--ink-3); }
+  .yw-tabbar i { border-color: var(--line); font-weight: 600; }
+  .yw-tabbar [aria-current=page] { color: var(--ink); }
+}
+
+/* 제목: 굵은 바탕체 → 가는 명조, 넉넉한 자간 */
+.yw-title { font-weight: 500; letter-spacing: .02em; line-height: 1.32; }
+.yw-kicker { letter-spacing: .18em; font-weight: 600; }
+.yw-block-head h2 { font-weight: 600; }
+.yw-block-head h2::before { width: 7px; height: 7px; }
+.yw-who-name, .yw-card-title { font-weight: 600; }
+
+/* 판: 겹선 대신 한 줄, 그림자는 아주 옅게 */
+.yw-panel { outline: 0; border-color: var(--line); border-radius: 6px; box-shadow: var(--shadow-s); }
+.yw-chart { border-radius: 6px; }
+.yw-field input:not([type=radio]):not([type=checkbox]), .yw-field select, .yw-pick select, .yw-box-search, .yw-gate-url { background: #fffcf6; border-color: #d6c8b0; border-radius: 4px; transition: border-color .16s ease, box-shadow .16s ease; }
+.yw-field input:focus, .yw-field select:focus, .yw-pick select:focus { outline: none; border-color: var(--ink-2); box-shadow: 0 0 0 3px rgba(169, 58, 44, .12); }
+.yw-seg span { background: #fffcf6; border-radius: 4px; transition: background-color .16s ease, color .16s ease, border-color .16s ease; }
+.yw-seg input:checked + span { background: var(--wood); border-color: var(--wood); }
+
+/* 단추: 나무색, 눌리면 살짝 */
+.yw-btn { background: var(--wood); border-color: var(--wood); border-radius: 4px; letter-spacing: .06em; transition: background-color .18s ease, transform .16s var(--ease-out); }
+.yw-btn:hover { background: #241c15; }
+.yw-btn:active { transform: scale(.97); }
+.yw-btn--line { background: transparent; color: var(--ink); border-color: #cdbd9f; }
+.yw-btn--line:hover { background: rgba(58, 46, 36, .05); }
+.yw-btn--plain { background: transparent; border-color: transparent; }
+.yw-btn--soft { background: var(--red); border-color: var(--red); }
+.yw-glyph { transition: transform .18s var(--ease-out); }
+
+/* 잠금: 그림자 진 둥근 판 → 가는 선 */
+.yw-keypad button { background: transparent; box-shadow: none; border-color: #cdbd9f; font-weight: 400; transition: background-color .16s ease, color .16s ease, transform .14s var(--ease-out); }
+.yw-keypad button:hover { background: rgba(58, 46, 36, .05); }
+.yw-keypad button:active { background: var(--wood); color: var(--paper); transform: scale(.95); }
+.yw-lock-card h1 { font-weight: 500; }
+.yw-sheet-card { border-top-width: 3px; border-radius: 10px 10px 0 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .yw-btn, .yw-keypad button, .yw-glyph { transition: none; }
+  .yw-btn:active, .yw-keypad button:active { transform: none; }
+}
+/* 링크로 만든 단추는 '.yw a { color: inherit }'에 글자색을 뺏기지 않게 */
+.yw a.yw-btn { color: var(--paper); text-decoration: none; }
+.yw a.yw-btn--line, .yw a.yw-btn--plain { color: var(--ink); }
+/* 둥근 판 한쪽 색 띠 → 판 전체 옅은 물빛 (impeccable: side-stripe 금지) */
+.yw-sal-item { border-left-width: 1px; border-color: color-mix(in srgb, var(--t) 30%, var(--line)); background: color-mix(in srgb, var(--t) 5%, var(--panel)); }
+.yw-rel li { border-left: 0; }
+.yw-pt-one { border-left-width: 1px; border-color: #dfc2b4; background: #f8ece4; }
+.yw-editbar { border-left: 0; border: 1px solid #c9dcd2; }
+/* 오행 빛깔: 뜻은 그대로, 천연염색처럼 한 톤 낮춤 */
+:root { --el-wood: #3e6c5d; --el-fire: #a8443a; --el-earth: #b0873f; --el-metal: #8e877b; --el-water: #2b2f3e; }

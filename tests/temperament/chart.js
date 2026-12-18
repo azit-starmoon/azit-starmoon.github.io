@@ -5,7 +5,7 @@
 import { esc } from '../../assets/js/ui.js';
 import { DIMS, DIM_ORDER } from './items.js';
 
-export const GROUP_COLOR = { temp: '#2a78d6', char: '#1baf7a' };
+export const GROUP_COLOR = { temp: '#3a6fb8', char: '#2b9a72' };
 
 const clamp = (v) => Math.max(0, Math.min(100, Number(v) || 0));
 const f1 = (n) => n.toFixed(1);

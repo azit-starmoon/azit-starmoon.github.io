@@ -142,3 +142,76 @@ details p,details ul{padding-bottom:12px;color:var(--ink2)}
 .rlist b{color:var(--gold)}
 @media (max-width:520px){.title{font-size:1.8rem}.top-name{font-size:1.9rem}.card{padding:22px 18px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ══════════════════════════════════════════════════════════════
+   2026-12 리모델링 — 검은 유리병과 금빛 (향수 브랜드 결)
+   참고: 피그마 커뮤니티 'Luxury Perfume Brand Website'의 거의 검은 바탕, 샴페인 금빛 가는 명조, 머리카락 같은 선.
+   와인빛은 바탕에 스민 빛으로만 남기고, 반짝임·글로·그라데이션 글씨는 걷어 냈다.
+   ══════════════════════════════════════════════════════════════ */
+:root{
+  --bg:#0c090a;--bg2:#120c0e;--card:rgba(255,240,225,.025);--card2:rgba(120,30,55,.16);
+  --ink:#f3e9e1;--ink2:#cdbcb2;--ink3:#9a8a82;--line:rgba(227,199,154,.16);
+  --gold:#e3c79a;--rose:#d9a493;--wine:#6e1f36;--berry:#a3385f;
+  --ease-out:cubic-bezier(0.23,1,0.32,1);
+}
+::selection{background:rgba(227,199,154,.3);color:#fff}
+html{scrollbar-color:#3a2a2c transparent}
+body{caret-color:var(--gold);background:
+    radial-gradient(1100px 620px at 50% -12%,rgba(110,31,54,.42),transparent 64%),
+    radial-gradient(700px 500px at 100% 100%,rgba(110,31,54,.16),transparent 60%),
+    var(--bg)}
+.veil{display:none}
+.wrap{padding-top:64px}
+:focus-visible{outline:1px solid var(--gold);outline-offset:4px}
+
+/* 글씨: 그라데이션 대신 한 가지 금빛, 가는 명조 */
+.title{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#f1dfc2;font-weight:300;font-size:2.6rem;letter-spacing:-.025em;line-height:1.22}
+.title small{-webkit-text-fill-color:currentColor}
+.eyebrow{font-size:.72rem;letter-spacing:.32em;color:var(--gold);opacity:.85}
+.subtitle{color:#e6d3c3;font-weight:300}
+h2{color:#f1e3d6;font-weight:300;font-size:1.36rem;letter-spacing:-.01em}
+h3{color:var(--gold);font-weight:400}
+
+/* 판: 유리 효과 대신 가는 금선 한 줄 */
+.card{background:var(--card);backdrop-filter:none;box-shadow:none;border-radius:4px;padding:30px 26px}
+.fact{background:transparent;border-radius:4px;border-color:var(--line)}
+.trait{border-radius:4px;background:var(--card2)}
+.rlist li button{border-radius:4px;background:var(--card)}
+.share-out input{border-radius:4px}
+
+/* 단추: 샴페인 금빛 단색, 각진 모서리, 빛나는 고리 없음 */
+.btn{border-radius:2px;background:var(--gold);color:#1a1012;font-weight:600;letter-spacing:.08em;padding:14px 30px;box-shadow:none;transition:background-color .2s ease,border-color .2s ease,color .2s ease,transform .16s var(--ease-out)}
+.btn:hover{transform:none;background:#ecd5ae}
+.btn:active{transform:scale(.97)}
+.btn--glow,.btn--glow:not([disabled]){animation:none;box-shadow:none}
+.btn--ghost{background:transparent;color:var(--ink);border-color:rgba(227,199,154,.32)}
+.btn--ghost:hover{background:rgba(227,199,154,.06);border-color:rgba(227,199,154,.6)}
+.btn[disabled]{opacity:.28}
+ol.steps li::before{background:transparent;border:1px solid rgba(227,199,154,.5);color:var(--gold)}
+ul.dots li::before{content:'';width:5px;height:5px;background:var(--gold);transform:rotate(45deg);top:15px;left:4px}
+.includes li::before{content:'';width:5px;height:5px;background:var(--gold);transform:rotate(45deg);top:14px;left:4px}
+
+/* 진행 막대: 가는 금선 */
+.progress{background:linear-gradient(180deg,rgba(12,9,10,.98) 78%,rgba(12,9,10,0))}
+.blank{color:#9a7f86;border-bottom-color:rgba(227,199,154,.28)}
+.progress .bar{height:2px;border-radius:0;background:rgba(227,199,154,.12)}
+.progress .bar i{background:var(--gold);box-shadow:none;transition:width .4s var(--ease-out)}
+
+/* 7점 척도: 선만 있는 원, 고르면 금빛(동의)·와인빛(비동의)으로 채움 */
+.scale button{border-width:1px;border-color:rgba(205,188,178,.32);transition:background-color .18s ease,border-color .18s ease,transform .16s var(--ease-out)}
+.scale button:nth-child(n+5){border-color:rgba(227,199,154,.5)}
+.scale button:hover{background:rgba(227,199,154,.07)}
+.scale button:active{transform:scale(.92)}
+.scale button.on{background:var(--gold);border-color:var(--gold);box-shadow:0 0 0 4px rgba(227,199,154,.1)}
+.scale button:nth-child(-n+3).on{background:var(--berry);border-color:var(--berry);box-shadow:0 0 0 4px rgba(163,56,95,.14)}
+.scale button:nth-child(4).on{background:#cdbcb2;border-color:#cdbcb2;box-shadow:0 0 0 4px rgba(205,188,178,.1)}
+
+/* 결과 첫 판 */
+.halo{background:radial-gradient(120% 90% at 50% 0%,rgba(110,31,54,.5),rgba(12,9,10,.2) 70%);border-color:rgba(227,199,154,.28)}
+.halo::before{display:none}
+.top-name{text-shadow:none;font-weight:300;letter-spacing:-.02em;color:#f6e8d8}
+.halo .score{font-weight:300}
+.t5 i{background:var(--gold);box-shadow:none}.t4 i{background:var(--rose)}.t3 i{background:#a5677d}.t2 i{background:#6d3a4c}.t1 i{background:#47283a}
+.list .tb,.list .tb i{border-radius:0;height:3px}
+.toast{background:var(--gold);border-radius:2px;box-shadow:none}
+.moon{filter:none}

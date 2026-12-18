@@ -4,7 +4,7 @@
 // dataviz 팔레트 검사(밝은 배경): 원을 따라 이웃한 네 쌍 모두 통과(색각 이상 최저 ΔE 9.1, 일반 시각 최저 ΔE 22.9).
 // 주황(보존)과 노랑(변화)은 서로 비슷해 보일 수 있어 원의 맞은편에 두었다(이웃하지 않는다).
 // 초록·노랑은 흰 바탕 대비가 3:1에 못 미쳐서, 그림에는 가치 이름을 글자로 함께 적고 정확한 값은 막대 목록이 맡는다.
-export const GROUP_COLOR = { trans: '#2a78d6', cons: '#eb6834', enh: '#1baf7a', open: '#eda100' };
+export const GROUP_COLOR = { trans: '#3a6fb8', cons: '#d4683a', enh: '#2b9a72', open: '#d39a24' };
 
 export const TIER_LABEL = { core: '핵심 가치', mid: '중간', low: '덜 앞세움' };
 

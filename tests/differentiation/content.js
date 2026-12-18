@@ -3,7 +3,7 @@
 
 export const TOTAL_LABEL = { vhigh: '단단함', high: '단단한 편', mid: '보통', low: '자라는 중' };
 export const FACET_LABEL = { vhigh: '매우 높은 편', high: '높은 편', mid: '보통', low: '낮은 편' };
-export const FACET_COLOR = { ip: '#2a78d6', er: '#eb6834', ec: '#1baf7a', fo: '#eda100' };
+export const FACET_COLOR = { ip: '#3a6fb8', er: '#d4683a', ec: '#2b9a72', fo: '#d39a24' };
 
 export const OVERALL = {
   vhigh: { title: '가까이 있어도 나로 서 있는 사람', text: '가까운 사람들과 깊이 이어져 있으면서도 내 생각과 감정을 지켜요. 관계가 흔들려도 쉽게 휩쓸리거나 끊어 내지 않아요.' },

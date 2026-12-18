@@ -3,7 +3,7 @@
 
 export const LEVEL_LABEL = { high: '높음', mid: '보통', low: '낮음' };
 export const THEME_LABEL = { high: '짙은 편', mid: '보통', low: '옅은 편' };
-export const THEME_COLOR = { ag: '#2a78d6', cm: '#eb6834', rd: '#1baf7a', mk: '#eda100' };
+export const THEME_COLOR = { ag: '#3a6fb8', cm: '#d4683a', rd: '#2b9a72', mk: '#d39a24' };
 
 // 의미 지도의 네 자리
 export const STATES = {

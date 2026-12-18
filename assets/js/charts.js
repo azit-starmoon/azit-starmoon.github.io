@@ -64,8 +64,8 @@ export function constellation(scores = {}, opts = {}) {
     const uid = Math.random().toString(36).slice(2, 7);
     arrows = `<defs>
       <marker id="ag${uid}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d99a1e"/></marker>
-      <marker id="as${uid}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa0bd"/></marker>
-    </defs>${opts.growth ? arrow(opts.growth, '#d99a1e', `ag${uid}`) : ''}${opts.stress ? arrow(opts.stress, '#9aa0bd', `as${uid}`) : ''}`;
+      <marker id="as${uid}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a39b8d"/></marker>
+    </defs>${opts.growth ? arrow(opts.growth, '#d99a1e', `ag${uid}`) : ''}${opts.stress ? arrow(opts.stress, '#a39b8d', `as${uid}`) : ''}`;
   }
 
   const title = opts.title || '아홉 유형 별자리';
@@ -80,7 +80,7 @@ export function constellation(scores = {}, opts = {}) {
 
 function sparkle(x, y, s) {
   const k = s * 0.22;
-  return `<path d="M${x},${(y - s).toFixed(1)} L${(x + k).toFixed(1)},${(y - k).toFixed(1)} L${(x + s).toFixed(1)},${y} L${(x + k).toFixed(1)},${(y + k).toFixed(1)} L${x},${(y + s).toFixed(1)} L${(x - k).toFixed(1)},${(y + k).toFixed(1)} L${(x - s).toFixed(1)},${y} L${(x - k).toFixed(1)},${(y - k).toFixed(1)}Z" fill="#f2b544"/>`;
+  return `<path d="M${x},${(y - s).toFixed(1)} L${(x + k).toFixed(1)},${(y - k).toFixed(1)} L${(x + s).toFixed(1)},${y} L${(x + k).toFixed(1)},${(y + k).toFixed(1)} L${x},${(y + s).toFixed(1)} L${(x - k).toFixed(1)},${(y + k).toFixed(1)} L${(x - s).toFixed(1)},${y} L${(x - k).toFixed(1)},${(y - k).toFixed(1)}Z" fill="#c19a55"/>`;
 }
 
 // 가로 막대 목록. rows: [{ key, label, num, value(0~100), color, core, note }]
@@ -102,7 +102,7 @@ export function legend(items) {
 }
 
 // 작은 별 장식 (결과지 마무리용)
-export function starGlyph(fill = '#f2b544') {
+export function starGlyph(fill = '#c19a55') {
   return `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.5l2.6 7.9 7.9 2.6-7.9 2.6L12 22.5l-2.6-7.9L1.5 12l7.9-2.6z" fill="${fill}"/></svg>`;
 }
 

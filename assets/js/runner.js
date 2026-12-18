@@ -616,7 +616,7 @@ export async function runTest(def, mount, opts = {}) {
       return { done, next: left.find((id) => bundle.tests.indexOf(id) > at) || left[0] || '' };
     })() : null;
     stage.innerHTML = `<section class="done" aria-live="polite">
-      <div class="done-mark" aria-hidden="true">${starGlyph('#4b5bdb')}</div>
+      <div class="done-mark" aria-hidden="true">${starGlyph('#2c3750')}</div>
       <h1 tabindex="-1" data-focus>검사 결과가 전송되었습니다</h1>
       <p>${esc(S.doneName || '')} 님, 끝까지 답해 주셔서 고마워요. 결과는 상담사님을 통해 안내받을 수 있어요.</p>
       <dl class="done-receipt">
@@ -662,7 +662,7 @@ export async function runTest(def, mount, opts = {}) {
     const at = L.tests.indexOf(def.id);
     const next = left.find((id) => L.tests.indexOf(id) > at) || left[0] || '';
     stage.innerHTML = `<section class="done" aria-live="polite">
-      <div class="done-mark" aria-hidden="true">${starGlyph('#4b5bdb')}</div>
+      <div class="done-mark" aria-hidden="true">${starGlyph('#2c3750')}</div>
       <h1 tabindex="-1" data-focus>답을 보냈어요</h1>
       <p>${esc(S.doneName || '')} 님, 끝까지 답해 주셔서 고마워요. 결과는 ${esc(L.invite.ownerName)} 상담사님이 안내해 드려요.</p>
       ${def.linkOnly && L.invite.peer ? `<p class="take-notice">이제 2단계예요. 나를 잘 아는 분 3명 이상이 답해야 결과가 열려요. 아래 단추를 눌러 지인에게 부탁 링크를 보내 주세요.</p>` : ''}

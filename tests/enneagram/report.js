@@ -232,7 +232,7 @@ export function renderReport(el, rec, ctx = {}) {
     'arrows',
     '성장과 스트레스',
     '유형마다 성장할 때 닮아 가는 유형과, 지칠 때 기우는 유형이 정해져 있어요. 그림에서 금색 화살표가 성장 방향, 회색 화살표가 스트레스 방향이에요.',
-    `<div class="figure-panel sky"><div>${constellation(ts, { core, growth: g, stress: st, size: 300, title: `${core}번의 성장 방향 ${g}번, 스트레스 방향 ${st}번` })}</div><p class="figure-legend"><span><i style="background:#d99a1e"></i>성장 방향</span><span><i style="background:#9aa0bd"></i>스트레스 방향</span></p></div>
+    `<div class="figure-panel sky"><div>${constellation(ts, { core, growth: g, stress: st, size: 300, title: `${core}번의 성장 방향 ${g}번, 스트레스 방향 ${st}번` })}</div><p class="figure-legend"><span><i style="background:#d99a1e"></i>성장 방향</span><span><i style="background:#a39b8d"></i>스트레스 방향</span></p></div>
     <div class="arrows">
       <div class="arrow-card arrow-card--growth"><p class="kind">성장할 때</p><div class="path">${core}${arrowGlyph('#e2b653')}${g}</div><p class="to">${esc(tName(g))}의 건강한 모습을 닮아 가요</p><p>${esc(T.growth)}</p></div>
       <div class="arrow-card"><p class="kind">지칠 때</p><div class="path">${core}${arrowGlyph('#8f96b8')}${st}</div><p class="to">${esc(tName(st))}의 힘든 모습으로 기울어요</p><p>${esc(T.stress)}</p></div>
