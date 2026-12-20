@@ -185,3 +185,5 @@ details p,details ul{padding-bottom:12px;color:var(--ink2)}
 .posts li a .type-art--ic{float:left;width:36px;height:36px;margin:2px 12px 0 0}
 .preview ul.plain li{display:flex;align-items:flex-start;gap:0}
 .preview ul.plain li .type-art--ic{margin-top:-2px}
+
+.credit-link{font-size:.72rem;opacity:.55;margin-top:6px}.credit-link a{color:inherit}

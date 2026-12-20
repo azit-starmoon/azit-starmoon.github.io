@@ -64,7 +64,8 @@ export function renderResult(el, scores, opts = {}) {
       ${opts.actions || ''}
     </div>
     <p class="share-out" data-share-out hidden></p>
-    <p class="note foot">${fill(R.disclaimer)}</p>`;
+    <p class="note foot">${fill(R.disclaimer)}</p>
+    <p class="note foot credit-link"><a href="credits.html">그림 출처</a></p>`;
 
   el.querySelectorAll('.list li').forEach((li) => li.addEventListener('click', (e) => { if (!e.target.closest('a')) li.classList.toggle('open'); }));
   el.querySelectorAll('[data-copy]').forEach((btn) => btn.addEventListener('click', async () => {

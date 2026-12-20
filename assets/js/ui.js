@@ -284,7 +284,7 @@ export function mountFooter(opts = {}) {
   const f = document.createElement('footer');
   f.className = 'site-footer';
   f.innerHTML = `<div class="wrap"><a class="brand" href="index.html">${brandHTML()}</a><p style="margin-top:10px">${esc(SITE.tagline)}</p>${
-    opts.yeonwol ? '<p class="footer-faint"><a href="yeonwol/">연월명리</a></p>' : ''}</div>`;
+    opts.yeonwol ? '<p class="footer-faint"><a href="yeonwol/">연월명리</a></p>' : ''}<p class="footer-faint"><a href="credits.html">그림 출처</a></p></div>`;
   document.body.appendChild(f);
 }
 
