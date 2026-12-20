@@ -1,0 +1,10 @@
+숨은 방 — 직접 넣는 그림 칸
+
+아래 이름으로 이 폴더(night/img)에 파일을 올리면 결과 화면, 성향 목록, 글 페이지에 바로 보여요.
+파일이 없으면 그림 없이 그대로 보여요.
+
+- daddy_mommy.webp  (대디/마미)
+- little.webp       (리틀)
+- ageplayer.webp    (에이지플레이어)
+
+정사각형, 400×400px 이상, webp 형식을 권장해요. (png를 쓰려면 night/art.js의 .webp를 .png로 바꿔 주세요.)
