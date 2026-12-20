@@ -2,6 +2,7 @@
 import { esc, fmtDate, resultCode } from '../../assets/js/ui.js';
 import { wireToc } from '../../assets/js/toc.js';
 import { starGlyph } from '../../assets/js/charts.js';
+import { typeArt } from '../../assets/js/typeart.js';
 import { attachMap } from '../attachment/chart.js';
 import { DIMS, FACETS, FACET_ORDER } from './items.js';
 import { SPREAD_LIMIT, ACQ_LIMIT } from './scoring.js';
@@ -110,9 +111,8 @@ export function renderReport(el, rec, ctx = {}) {
     'style',
     '유형 자세히',
     '불안과 회피가 각각 보통(50)을 넘는지로 네 유형을 나눠요. 성인 애착 유형 검사와 같은 기준이에요.',
-    `<div class="domain-read">
-      <p class="cp-kicker">${esc(St.name)}</p>
-      <h3>${esc(St.title)}</h3>
+    `<div class="type-hero">${typeArt('attachment', s.style, { alt: `${St.name} 그림` })}<div><p class="cp-kicker">${esc(St.name)}</p><p class="type-hero-line">${esc(St.title)}</p></div></div>
+    <div class="domain-read">
       <p>${esc(St.text)}</p>
       <dl class="cp-facts"><div><dt>이 믿음의 힘</dt><dd>${esc(St.strong)}</dd></div><div><dt>살필 점</dt><dd>${esc(St.watch)}</dd></div></dl>
     </div>`

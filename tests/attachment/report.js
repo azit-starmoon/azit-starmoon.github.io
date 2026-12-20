@@ -2,6 +2,7 @@
 import { esc, fmtDate, resultCode } from '../../assets/js/ui.js';
 import { wireToc } from '../../assets/js/toc.js';
 import { starGlyph } from '../../assets/js/charts.js';
+import { typeArt } from '../../assets/js/typeart.js';
 import { FACETS, TARGETS } from './items.js';
 import { GAP_LIMIT, STYLE_NAMES } from './scoring.js';
 import { STYLES, STYLE_COLOR, DIMENSIONS, FACET_TEXT, AMB, TARGET_TEXT, LEVEL_LABEL, CONF_TEXT, CLOSING } from './content.js';
@@ -138,8 +139,8 @@ export function renderReport(el, rec, ctx = {}) {
     'style',
     `${st.name}, ${st.short} 사람`,
     '',
-    `<div class="domain-read">
-      <h3>${esc(st.title)}</h3>
+    `<div class="type-hero">${typeArt('attachment', s.style, { alt: `${st.name} 그림` })}<p class="type-hero-line">${esc(st.title)}</p></div>
+    <div class="domain-read">
       <p>${esc(st.summary)}</p>
       <dl class="att-moments">
         <div><dt>가까워질 때</dt><dd>${esc(st.close)}</dd></div>

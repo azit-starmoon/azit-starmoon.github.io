@@ -3,6 +3,7 @@ import { TYPES, tier } from './data.js';
 import { COPY } from './copy.js';
 import { READING } from './reading.js';
 import { TYPE_POSTS } from './blog.js';
+import { art } from './art.js';
 import { esc, fill, fmt, has, toast, copyText } from './common.js';
 
 const R = COPY.result;
@@ -30,6 +31,7 @@ export function renderResult(el, scores, opts = {}) {
     ${opts.date ? `<p class="eyebrow">${esc(opts.date)}</p>` : ''}
     <h1 class="title">${fill(R.title)}</h1>
     <section class="card halo">
+      ${art(a.key, 'type-art type-art--hero')}
       <p class="rank">${fill(R.topLabel)}</p>
       <h2 class="top-name">${esc(a.name)}</h2><p class="en">${esc(a.en)}${a.group ? ` · ${esc(a.group)}` : ''}</p>
       <p class="score">${a.score}<small>%</small></p>
@@ -51,7 +53,7 @@ export function renderResult(el, scores, opts = {}) {
       <h2>${fill(R.listTitle)}</h2>
       <p class="note">${fill(R.listNote)}</p>
       <ul class="list">${rows.map((x) => { const t = tier(x.score); const post = postOf(x.key); return `<li class="${t.cls}">
-        <span class="pct">${x.score}%</span><span class="nm">${esc(x.name)} <small>${esc(x.en)}</small><em>${esc(t.label)}</em></span>
+        <span class="pct">${x.score}%</span><span class="nm">${art(x.key, 'type-art type-art--ic')}${esc(x.name)} <small>${esc(x.en)}</small><em>${esc(t.label)}</em></span>
         <span class="tb"><i style="width:${Math.max(x.score, 2)}%"></i></span>
         <span class="more">${fill(x.short)}${full && post ? ` <a href="blog.html?p=${encodeURIComponent(post.slug)}">${esc(R.more)} →</a>` : ''}</span></li>`; }).join('')}</ul>
     </section>

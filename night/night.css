@@ -176,3 +176,12 @@ details p,details ul{padding-bottom:12px;color:var(--ink2)}
 .halo .top-name{font-size:clamp(2.3rem,7vw,3.4rem);margin:12px 0 4px}
 .halo .score{font-size:clamp(3.4rem,11vw,5.2rem)}
 .halo .score small{font-size:.4em}
+
+/* 성향 그림 (night/art.js) */
+.type-art{display:block;width:120px;height:120px;max-width:100%}
+.type-art--hero{width:clamp(120px,34vw,168px);height:auto;aspect-ratio:1;margin:0 auto 18px;position:relative;filter:drop-shadow(0 18px 34px rgba(0,0,0,.45)) drop-shadow(0 0 26px rgba(240,196,138,.22))}
+.type-art--ic{display:inline-block;width:30px;height:30px;vertical-align:-9px;margin-right:9px;flex:none}
+.type-art--post{width:132px;height:auto;aspect-ratio:1;margin:6px 0 16px;filter:drop-shadow(0 14px 28px rgba(0,0,0,.4))}
+.posts li a .type-art--ic{float:left;width:36px;height:36px;margin:2px 12px 0 0}
+.preview ul.plain li{display:flex;align-items:flex-start;gap:0}
+.preview ul.plain li .type-art--ic{margin-top:-2px}

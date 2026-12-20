@@ -1,5 +1,5 @@
 {
- "v": "20261218-063103",
+ "v": "20261220-132228",
  "files": [
   "./",
   "admin.html",
@@ -34,6 +34,7 @@
   "assets/js/summaries.js",
   "assets/js/toc.js",
   "assets/js/tracks.js",
+  "assets/js/typeart.js",
   "assets/js/ui.js",
   "assets/js/update.js",
   "assets/vendor/html2canvas-pro.min.js",

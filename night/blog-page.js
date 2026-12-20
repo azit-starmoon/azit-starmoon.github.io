@@ -3,6 +3,7 @@ import { TYPE_POSTS, ARTICLES } from './blog.js';
 import { COPY } from './copy.js';
 import { esc, fill, md, top } from './common.js';
 import { TYPES } from './data.js';
+import { art } from './art.js';
 
 const app = document.getElementById('app');
 const B = COPY.blog;
@@ -15,13 +16,13 @@ function render() {
   if (post) {
     app.innerHTML = `
       <p class="eyebrow"><a href="blog.html">← ${esc(B.back)}</a></p>
-      ${post.type ? `<p class="eyebrow">${esc(typeName(post.type))}</p>` : ''}
+      ${post.type ? `${art(post.type, 'type-art type-art--post')}<p class="eyebrow">${esc(typeName(post.type))}</p>` : ''}
       <h1 class="title">${fill(post.title)}</h1>
       <article class="card prose article">${md(post.body)}</article>
       <p class="row"><a class="btn btn--ghost" href="./">처음 화면</a></p>`;
     document.title = post.title || 'AZIT : Star&Moon';
   } else {
-    const item = (p) => `<li><a href="blog.html?p=${encodeURIComponent(p.slug)}"><b>${fill(p.title)}</b>${p.type ? ` <small>${esc(typeName(p.type))}</small>` : ''}<span>${fill(p.summary)}</span></a></li>`;
+    const item = (p) => `<li><a href="blog.html?p=${encodeURIComponent(p.slug)}">${p.type ? art(p.type, 'type-art type-art--ic') : ''}<b>${fill(p.title)}</b>${p.type ? ` <small>${esc(typeName(p.type))}</small>` : ''}<span>${fill(p.summary)}</span></a></li>`;
     app.innerHTML = `
       <p class="eyebrow"><a href="./">← 처음 화면</a></p>
       <h1 class="title">${fill(B.title)}</h1>

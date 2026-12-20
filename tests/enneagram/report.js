@@ -1,6 +1,7 @@
 // AZIT : Star&Moon — 한국형 성향 유형 검사 결과지
 import { esc, fmtDate, resultCode } from '../../assets/js/ui.js';
 import { wireToc } from '../../assets/js/toc.js';
+import { typeArt } from '../../assets/js/typeart.js';
 import { constellation, barList, legend, starGlyph, arrowGlyph, centerColor } from '../../assets/js/charts.js';
 import { TYPES } from './content-types.js';
 import { WINGS, TRI_ROLES, CENTERS, INSTINCTS, SUBTYPES, HORNEVIAN, HARMONIC } from './content-extra.js';
@@ -164,7 +165,7 @@ export function renderReport(el, rec, ctx = {}) {
   if (s.confidence !== 'high' && second) {
     const col = (t) => {
       const X = TYPES[t];
-      return `<div class="compare-col"><h3>${esc(tName(t))}</h3><dl>
+      return `<div class="compare-col"><h3>${typeArt('enneagram', t, { cls: 'type-art--ic' })}${esc(tName(t))}</h3><dl>
         <div><dt>바라는 것</dt><dd>${esc(X.desire)}</dd></div>
         <div><dt>두려운 것</dt><dd>${esc(X.fear)}</dd></div>
         <div><dt>주의가 가는 곳</dt><dd>${esc(X.attention)}</dd></div>
@@ -183,8 +184,9 @@ export function renderReport(el, rec, ctx = {}) {
   const coreSec = section(
     'core',
     `${tName(core)}`,
-    esc(T.tagline),
-    `<dl class="motive-grid">
+    '',
+    `<div class="type-hero">${typeArt('enneagram', core, { alt: `${tName(core)} 그림` })}<p class="type-hero-line">${esc(T.tagline)}</p></div>
+    <dl class="motive-grid">
       <div class="motive motive--strong"><dt>바라는 것</dt><dd>${esc(T.desire)}</dd></div>
       <div class="motive"><dt>두려워하는 것</dt><dd>${esc(T.fear)}</dd></div>
       <div class="motive"><dt>감정의 습관</dt><dd><span class="mname">${esc(T.passion.name)}</span><span class="mtext">${esc(T.passion.text)}</span></dd></div>

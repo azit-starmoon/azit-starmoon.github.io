@@ -4,6 +4,7 @@ import { COPY } from './copy.js';
 import { ARTICLES } from './blog.js';
 import { esc, fill, fmt, has, toast, top } from './common.js';
 import { renderResult } from './view.js';
+import { art } from './art.js';
 import { ready, currentUser, isOwner, nightSave, nightShare, nightShareStop } from '../assets/js/backend.js';
 
 const app = document.getElementById('app');
@@ -41,7 +42,7 @@ function intro() {
       <p class="hero-links"><a href="blog.html">${esc(I.guideLink)}</a><span data-owner-link></span></p>
     </header>
     ${sec(COPY.about.title, `<p class="prose">${fill(COPY.about.body)}</p>`)}
-    ${sec(COPY.preview.title, `<details class="preview"><summary>${fill(COPY.preview.button)}</summary><ul class="plain">${TYPES.map((t) => `<li><b>${esc(t.name)}</b> <small>${esc(t.en)}</small> — ${fill(t.short)}</li>`).join('')}</ul></details>`)}
+    ${sec(COPY.preview.title, `<details class="preview"><summary>${fill(COPY.preview.button)}</summary><ul class="plain">${TYPES.map((t) => `<li>${art(t.key, 'type-art type-art--ic')}<span><b>${esc(t.name)}</b> <small>${esc(t.en)}</small> — ${fill(t.short)}</span></li>`).join('')}</ul></details>`)}
     ${sec(COPY.features.title, `<ul class="dots">${COPY.features.items.map((x) => `<li>${fill(x)}</li>`).join('')}</ul>`)}
     ${sec(COPY.howto.title, `<ol class="steps">${COPY.howto.steps.map((x) => `<li>${fill(x)}</li>`).join('')}</ol>`)}
     ${sec(COPY.principles.title, `<ul class="plain principles">${SAFETY.map(([h, t]) => `<li><b>${fill(h)}</b> ${fill(t)}</li>`).join('')}</ul>`)}
