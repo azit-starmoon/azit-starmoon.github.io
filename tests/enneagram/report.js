@@ -56,14 +56,16 @@ export function renderReport(el, rec, ctx = {}) {
   const cover = `<header class="sky cover">
     <div class="col">
       <div class="cover-top"><span class="doc">한국형 성향 유형 검사 결과지</span><span class="cover-when">${esc(fmtDate(rec.createdAt))}${ctx.rid ? `<br>결과 코드 ${esc(resultCode(ctx.rid))}` : ''}</span></div>
-      <p class="cover-name"><strong>${esc(name)}</strong> 님의 핵심 유형</p>
-      <div class="cover-hero">
-        <div>
-          <div class="cover-numeral" aria-hidden="true">${core}</div>
-          <h1 class="cover-type">${esc(tName(core))}</h1>
-          <p class="cover-tagline">${esc(T.tagline)}</p>
-        </div>
-        <div class="cover-figure">${constellation(ts, { core, animate: true, size: 300, title: `아홉 유형 점수를 별 밝기로 나타낸 그림. 가장 밝은 별은 ${core}번.` })}</div>
+      <div class="cover-hero cover-hero--art">
+        <figure class="cover-art">
+          <div class="cover-art-frame">${typeArt('enneagram', core, { alt: `${tName(core)} 그림`, eager: true })}</div>
+          <figcaption>
+            <p class="cover-name"><strong>${esc(name)}</strong> 님의 핵심 유형</p>
+            <h1 class="cover-type">${esc(tName(core))}</h1>
+            <p class="cover-tagline">${esc(T.tagline)}</p>
+          </figcaption>
+        </figure>
+        <div class="cover-figure cover-figure--side">${constellation(ts, { core, animate: true, size: 300, title: `아홉 유형 점수를 별 밝기로 나타낸 그림. 가장 밝은 별은 ${core}번.` })}</div>
       </div>
       <dl class="cover-facts">
         <div><dt>날개</dt><dd>${esc(wingKey)}<small>${esc(W ? W.name : '')}</small></dd></div>
@@ -185,8 +187,7 @@ export function renderReport(el, rec, ctx = {}) {
     'core',
     `${tName(core)}`,
     '',
-    `<div class="type-hero">${typeArt('enneagram', core, { alt: `${tName(core)} 그림` })}<p class="type-hero-line">${esc(T.tagline)}</p></div>
-    <dl class="motive-grid">
+    `    <dl class="motive-grid">
       <div class="motive motive--strong"><dt>바라는 것</dt><dd>${esc(T.desire)}</dd></div>
       <div class="motive"><dt>두려워하는 것</dt><dd>${esc(T.fear)}</dd></div>
       <div class="motive"><dt>감정의 습관</dt><dd><span class="mname">${esc(T.passion.name)}</span><span class="mtext">${esc(T.passion.text)}</span></dd></div>

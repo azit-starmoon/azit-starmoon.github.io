@@ -2,6 +2,6 @@
 // 그림 파일: assets/img/types/<검사>/<유형>.webp (4:5 비율)
 const base = new URL('../img/types/', import.meta.url).href;
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-export function typeArt(test, key, { alt = '', cls = '' } = {}) {
-  return `<img class="type-art${cls ? ` ${cls}` : ''}" src="${base}${encodeURIComponent(test)}/${encodeURIComponent(key)}.webp" alt="${esc(alt)}" width="120" height="150" loading="lazy" decoding="async">`;
+export function typeArt(test, key, { alt = '', cls = '', eager = false } = {}) {
+  return `<img class="type-art${cls ? ` ${cls}` : ''}" src="${base}${encodeURIComponent(test)}/${encodeURIComponent(key)}.webp" alt="${esc(alt)}" width="480" height="600" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 }

@@ -2798,3 +2798,32 @@ table.list .r-owner .r-move { display: inline-flex; min-height: 26px; margin-top
   .toc a[aria-current='true'] { background: var(--card); color: var(--brand-deep); box-shadow: var(--shadow-s); }
 }
 @media (max-width: 600px) { .summary-box p { font-size: 1.08rem; } }
+
+/* ── v3: 결과지 표지 유형 그림 (그림을 크게, 바로 아래 유형 이름) ── */
+.cover-hero.cover-hero--art { grid-template-columns: minmax(0, 290px) minmax(0, 1fr); gap: 56px; align-items: center; margin-top: 6px; }
+.cover-art .cover-name { margin: 0; font-size: var(--fs-m); color: var(--ink-2); }
+.cover-art .cover-name strong { color: var(--ink); }
+.cover-art { margin: 0; text-align: center; }
+.cover-art-frame { padding: 8px; border-radius: 26px; background: #fbf7f0; border: 1px solid rgba(60, 40, 20, .08); box-shadow: 0 2px 0 rgba(255, 255, 255, .9) inset, 0 26px 44px -26px rgba(42, 49, 112, .45); }
+.cover-art-frame .type-art { width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 18px; object-fit: cover; }
+.cover-art figcaption { margin-top: 20px; }
+.cover-art-kicker { font-size: var(--fs-s); font-weight: 700; letter-spacing: .02em; color: var(--brand-deep); }
+.cover-art .cover-type { font-size: clamp(2rem, 7vw, 2.6rem); line-height: 1.2; margin-top: 4px; }
+.cover-art .cover-headline { margin-top: 4px; }
+.cover-art .cover-tagline, .cover-art .att-title, .cover-art .cp-tag { margin-left: auto; margin-right: auto; max-width: 20em; word-break: keep-all; }
+.cover-art .att-kicker { justify-content: center; }
+.cover-hero--art .cover-figure--side { justify-self: center; width: 100%; max-width: 320px; }
+@media (max-width: 820px) {
+  .cover-hero.cover-hero--art { grid-template-columns: 1fr; gap: 26px; }
+  .cover-art { width: min(256px, 68vw); margin: 0 auto; }
+  .cover-hero--art .cover-figure--side { max-width: 230px; }
+  .cover-hero--art .cover-figure--side:not(.att-cover-map) { display: none; } /* 성향 유형의 별자리는 '화살표' 장에 다시 나옴 */
+}
+@media (max-width: 600px) {
+  .cover-art .cover-type, .cover-art .cover-headline { font-size: 2rem; }
+  .cover-art figcaption { margin-top: 18px; }
+}
+@media print {
+  .cover-art { break-inside: avoid; }
+  .cover-art-frame { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none; }
+}

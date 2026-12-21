@@ -64,15 +64,17 @@ export function renderReport(el, rec, ctx = {}) {
   const cover = `<header class="sky cover">
     <div class="col">
       <div class="cover-top"><span class="doc">성인 애착 유형 검사 결과지</span><span class="cover-when">${esc(fmtDate(rec.createdAt))}${ctx.rid ? `<br>결과 코드 ${esc(resultCode(ctx.rid))}` : ''}</span></div>
-      <p class="cover-name"><strong>${esc(name)}</strong> 님은</p>
-      <div class="cover-hero cover-hero--stack att-hero">
-        <div>
-          <p class="att-kicker"><i style="background:${STYLE_COLOR[s.style]}"></i>애착 유형</p>
-          <h1 class="cover-headline">${esc(st.name)}</h1>
-          <p class="att-title">${esc(st.title)}</p>
-          ${near.length ? `<p class="att-border">${near.map((k) => esc(STYLE_NAMES[k])).join(', ')}과의 경계에 있어요</p>` : ''}
-        </div>
-        <div class="cover-figure att-cover-map">${attachMap([{ x: s.avo, y: s.anx, main: true }], { size: 300, labels: false, title: `애착 지도: 불안 ${s.anx}, 회피 ${s.avo}, ${st.name}` })}</div>
+      <div class="cover-hero cover-hero--art att-hero">
+        <figure class="cover-art">
+          <div class="cover-art-frame">${typeArt('attachment', s.style, { alt: `${st.name} 그림`, eager: true })}</div>
+          <figcaption>
+            <p class="cover-name att-kicker"><i style="background:${STYLE_COLOR[s.style]}"></i><span><strong>${esc(name)}</strong> 님의 애착 유형</span></p>
+            <h1 class="cover-headline">${esc(st.name)}</h1>
+            <p class="att-title">${esc(st.title)}</p>
+            ${near.length ? `<p class="att-border">${near.map((k) => esc(STYLE_NAMES[k])).join(', ')}과의 경계에 있어요</p>` : ''}
+          </figcaption>
+        </figure>
+        <div class="cover-figure cover-figure--side att-cover-map">${attachMap([{ x: s.avo, y: s.anx, main: true }], { size: 300, labels: false, title: `애착 지도: 불안 ${s.anx}, 회피 ${s.avo}, ${st.name}` })}</div>
       </div>
       <dl class="cover-facts">
         <div><dt>불안</dt><dd>${s.anx}<small>${LEVEL_LABEL[s.levels.anx]}</small></dd></div>
@@ -139,8 +141,7 @@ export function renderReport(el, rec, ctx = {}) {
     'style',
     `${st.name}, ${st.short} 사람`,
     '',
-    `<div class="type-hero">${typeArt('attachment', s.style, { alt: `${st.name} 그림` })}<p class="type-hero-line">${esc(st.title)}</p></div>
-    <div class="domain-read">
+    `    <div class="domain-read">
       <p>${esc(st.summary)}</p>
       <dl class="att-moments">
         <div><dt>가까워질 때</dt><dd>${esc(st.close)}</dd></div>
