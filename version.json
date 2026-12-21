@@ -1,5 +1,5 @@
 {
- "v": "20261220-233410",
+ "v": "20261221-045149",
  "files": [
   "./",
   "admin.html",
@@ -8,6 +8,7 @@
   "assets/js/charts.js",
   "assets/js/config.js",
   "assets/js/drafts.js",
+  "assets/js/emblems.js",
   "assets/js/examinee.js",
   "assets/js/guard.js",
   "assets/js/guide.js",
