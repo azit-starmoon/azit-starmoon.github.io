@@ -2749,3 +2749,52 @@ table.list .r-owner .r-move { display: inline-flex; min-height: 26px; margin-top
   .cover-top { flex-direction: column; align-items: flex-start; gap: 2px; margin-bottom: 18px; }
   .cover-when { text-align: left; font-size: var(--fs-xs); }
 }
+
+/* ── 2026-12 v3: 결과지 정돈 ──
+   장마다 번호(목차와 같은 차례)와 가는 구분선, 큰 장 제목, 읽기 좋은 폭.
+   목차 띠는 첫 화면 탭과 같은 알약 모양. 상담 메모 장은 상담사용임이 보이게 옅은 바탕. */
+.report { counter-reset: rsec; }
+.report > .rsec { counter-increment: rsec; padding: 60px 0 8px; }
+.report > .rsec + .rsec { border-top: 1px solid var(--line); margin-top: 36px; }
+.report > .rsec > .rsec-title::before, .report > .rsec > .domain-head .rsec-title::before {
+  content: counter(rsec, decimal-leading-zero); display: block; margin-bottom: 10px;
+  font-family: var(--font-sans); font-size: var(--fs-s); font-weight: 800; letter-spacing: .12em; color: var(--brand);
+}
+.rsec-title { font-size: clamp(1.6rem, 4.6vw, 2.1rem); font-weight: 700; line-height: 1.28; letter-spacing: -0.02em; margin-bottom: 10px; }
+.rsec-lead { font-size: var(--fs-b); line-height: 1.75; max-width: 60ch; margin-bottom: 26px; }
+.rsub { font-size: var(--fs-l); margin: 40px 0 12px; letter-spacing: -0.01em; }
+.summary-box { padding: 28px; border-radius: 26px; }
+.summary-box p { line-height: 1.85; }
+.summary-box p + p { margin-top: 1em; }
+.domain-read, .counsel-box { border-radius: 26px; }
+/* 목차 띠 */
+.toc { background: rgba(246, 248, 253, .94); }
+.toc-inner { gap: 6px; padding: 10px 20px; }
+.toc a { min-height: 38px; display: inline-flex; align-items: center; padding: 0 14px; border: 1px solid var(--line); background: var(--card); font-weight: 600; transition: background-color .16s var(--ease-out), color .16s var(--ease-out), border-color .16s var(--ease-out); }
+.toc a:hover { background: var(--card); border-color: var(--brand-soft-2); color: var(--ink); }
+.toc a[aria-current='true'] { background: var(--ink); border-color: var(--ink); color: #fff; }
+/* 상담 메모가 든 장: 상담사용임이 보이게 */
+.report > .rsec:has(.counsel-box) { background: linear-gradient(180deg, var(--brand-soft) 0, rgba(236, 238, 253, 0) 220px); border-top-color: transparent; border-radius: 28px 28px 0 0; padding-left: 20px; padding-right: 20px; margin-left: -20px; margin-right: -20px; }
+/* 맺음말 */
+.closing { padding: 48px 28px; border-radius: 28px; }
+@media (max-width: 600px) {
+  .report > .rsec { padding-top: 44px; }
+  .report > .rsec + .rsec { margin-top: 28px; }
+  .summary-box { padding: 22px 20px; }
+  .closing { padding: 36px 22px; }
+}
+@media print {
+  .report > .rsec + .rsec { border-top: 0; margin-top: 0; }
+  .report > .rsec:has(.counsel-box) { background: none; margin: 0; padding-left: 0; padding-right: 0; }
+}
+.pdf-body .report > .rsec + .rsec { border-top: 0; }
+.pdf-body .report > .rsec:has(.counsel-box) { background: none; margin: 0; padding-left: 0; padding-right: 0; }
+/* 넓은 화면: 목차를 본문 왼쪽 세로 목록으로(높이 0으로 따라 내려오게 해서 본문 자리를 차지하지 않는다) */
+@media (min-width: 1200px) {
+  .toc { position: sticky; top: calc(var(--header-h) + 28px); height: 0; background: none; border: 0; backdrop-filter: none; z-index: 5; }
+  .toc-inner { position: absolute; top: 60px; left: calc(50% - var(--col) / 2 - 210px); width: 180px; max-width: none; margin: 0; padding: 0; flex-direction: column; align-items: stretch; gap: 2px; overflow: visible; }
+  .toc a { min-height: 36px; border: 0; background: none; border-radius: 10px; padding: 0 12px; color: var(--ink-3); font-weight: 600; white-space: normal; line-height: 1.35; }
+  .toc a:hover { background: var(--card); color: var(--ink); }
+  .toc a[aria-current='true'] { background: var(--card); color: var(--brand-deep); box-shadow: var(--shadow-s); }
+}
+@media (max-width: 600px) { .summary-box p { font-size: 1.08rem; } }
