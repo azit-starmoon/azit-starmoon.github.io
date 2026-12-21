@@ -187,3 +187,4 @@ details p,details ul{padding-bottom:12px;color:var(--ink2)}
 .preview ul.plain li .type-art--ic{margin-top:-2px}
 
 .credit-link{font-size:.72rem;opacity:.55;margin-top:6px}.credit-link a{color:inherit}
+@media (max-width:640px){.hero{min-height:auto;padding:56px 4px 48px}}

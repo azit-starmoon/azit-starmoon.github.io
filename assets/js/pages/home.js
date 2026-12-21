@@ -1,5 +1,5 @@
 import { mountHeader, mountFooter, esc, toast, modal } from '../ui.js';
-import { constellation, b5Star } from '../charts.js';
+import { emblem, heroMoon } from '../emblems.js';
 import { TESTS, groupIds, BUNDLES } from '../registry.js';
 import { greetingName, currentUser, listDrafts, deleteDraft } from '../backend.js';
 import { findFinished, draftIdOf } from '../drafts.js';
@@ -7,58 +7,7 @@ import { importLinks } from '../links.js';
 import { requireApproved } from '../guard.js';
 import { requireUnlock } from '../lock.js';
 import { fmtBirth } from '../examinee.js';
-import { attachMap } from '../../../tests/attachment/chart.js';
-import { schemaRose } from '../../../tests/schema/chart.js';
-import { sensFlower, stateMap } from '../../../tests/hsp/chart.js';
-import { circleMap } from '../../../tests/interpersonal/chart.js';
-import { thinkMap } from '../../../tests/rumination/chart.js';
-import { strengthWheel } from '../../../tests/strengths/chart.js';
-import { STRENGTH_ORDER } from '../../../tests/strengths/items.js';
-import { valueWheel } from '../../../tests/values/chart.js';
-import { interestHex } from '../../../tests/career/chart.js';
-import { skillHex } from '../../../tests/emotion/chart.js';
-import { copeRose } from '../../../tests/coping/chart.js';
-import { esteemMap } from '../../../tests/esteem/chart.js';
-import { resilRose } from '../../../tests/resilience/chart.js';
-import { tcRose } from '../../../tests/temperament/chart.js';
-import { storyShelf } from '../../../tests/lifestory/chart.js';
-import { selfCircles } from '../../../tests/differentiation/chart.js';
-import { windowChart } from '../../../tests/johari/chart.js';
 
-const GLYPH = {
-  johari: () => windowChart({ open: 14, blind: 9, hidden: 8, unknown: 9 }, { size: 220, labels: false, title: '조하리의 창' }),
-  godattach: () => attachMap([{ x: 26, y: 30, main: true }], { size: 220, axis: false, quadLabels: false, labels: false, mark: 1.7, title: '신앙 애착 지도' }),
-  differentiation: () => selfCircles({ ip: { score: 72 }, er: { score: 52 }, ec: { score: 34 }, fo: { score: 44 } }, { size: 220, labels: false, title: '나와 가까운 사람의 두 원' }),
-  lifestory: () => storyShelf({ ag: { score: 72 }, cm: { score: 84 }, rd: { score: 64 }, mk: { score: 56 } }, { size: 220, labels: false, title: '이야기 책장' }),
-  temperament: () => tcRose({ ns: { score: 70 }, ha: { score: 42 }, rd: { score: 78 }, ps: { score: 60 }, sd: { score: 66 }, co: { score: 74 }, st: { score: 58 } }, { size: 220, labels: false, title: '기질과 성품 꽃잎' }),
-  enneagram: () => constellation({ 1: 60, 2: 50, 3: 55, 4: 75, 5: 45, 6: 60, 7: 50, 8: 45, 9: 65 }, { core: 9, labels: false, size: 200, title: '아홉 유형 별자리' }),
-  bigfive: () => b5Star({ O: 78, C: 56, E: 64, A: 70, N: 40 }, { size: 220, showValues: false, title: '다섯 영역 별 모양' }),
-  schema: () => schemaRose(Object.fromEntries(['ab', 'mi', 'ed', 'de', 'si', 'di', 'vu', 'en', 'fa', 'et', 'sc', 'sb', 'ss', 'as', 'np', 'ei', 'us', 'pu']
-    .map((k, i) => [k, { score: [40, 22, 58, 70, 30, 25, 35, 20, 45, 15, 28, 62, 80, 66, 38, 50, 88, 55][i], level: [0, 2, 6, 7, 11, 12, 13, 16].includes(i) ? 'active' : 'mild' }])), { size: 220, title: '18가지 규칙 지도' }),
-  hsp: () => sensFlower({ d: { score: 72 }, o: { score: 58 }, e: { score: 84 }, s: { score: 66 } }, { size: 220, total: 70, labels: false, title: '네 갈래 민감성 꽃' }),
-  hspnow: () => stateMap(36, 68, { size: 220, state: 'bloom', title: '요즘 상태 지도' }),
-  rumination: () => thinkMap(64, 74, { size: 220, type: 'deep', title: '생각 지도' }),
-  interpersonal: () => circleMap({ pa: 48, bc: 36, de: 42, fg: 58, hi: 70, jk: 66, lm: 62, no: 50 }, { size: 220, labels: false, angle: 306, amp: 15, top: 'jk', title: '대인관계 원형 지도' }),
-  strengths: () => {
-    const sc = [62, 80, 55, 74, 58, 40, 66, 70, 52, 86, 78, 64, 60, 50, 38, 56, 48, 44, 36, 82, 76, 68, 54, 42];
-    const order = [...STRENGTH_ORDER].sort((a, b) => sc[STRENGTH_ORDER.indexOf(b)] - sc[STRENGTH_ORDER.indexOf(a)]);
-    return strengthWheel(Object.fromEntries(STRENGTH_ORDER.map((k, i) => {
-      const rank = order.indexOf(k) + 1;
-      return [k, { score: sc[i], rank, tier: rank <= 5 ? 'sig' : rank > 19 ? 'rest' : 'mid' }];
-    })), { size: 220, labels: false, title: '24강점 바퀴' });
-  },
-  values: () => {
-    const sc = { un: 70, be: 82, tr: 40, co: 52, se: 60, po: 34, ac: 64, he: 72, st: 66, sd: 86 };
-    const order = Object.keys(sc).sort((a, b) => sc[b] - sc[a]);
-    return valueWheel(Object.fromEntries(order.map((k, i) => [k, { score: sc[k], rank: i + 1, tier: i < 3 ? 'core' : i > 6 ? 'low' : 'mid' }])), { size: 220, labels: false, title: '열 가지 가치 원형' });
-  },
-  career: () => interestHex({ r: { score: 38, rank: 5 }, i: { score: 70, rank: 3 }, a: { score: 84, rank: 1 }, s: { score: 76, rank: 2 }, e: { score: 52, rank: 4 }, c: { score: 30, rank: 6 } }, { size: 220, labels: false, title: '여섯 흥미 육각형' }),
-  emotion: () => skillHex({ aw: { score: 74 }, cl: { score: 66 }, ac: { score: 52 }, im: { score: 70 }, go: { score: 80 }, st: { score: 60 } }, { size: 220, total: 67, labels: false, title: '감정을 다루는 힘 육각형' }),
-  coping: () => copeRose({ ps: { score: 72 }, pl: { score: 64 }, hs: { score: 50 }, es: { score: 68 }, pr: { score: 60 }, ac: { score: 55 }, av: { score: 40 }, sb: { score: 30 } }, { size: 220, center: 62, labels: false, title: '여덟 가지 대처 꽃잎' }),
-  esteem: () => esteemMap(70, 32, { size: 220, type: 'secure', labels: false, title: '자존감 지도' }),
-  resilience: () => resilRose({ er: { score: 62 }, ic: { score: 55 }, ca: { score: 70 }, co: { score: 66 }, em: { score: 80 }, cn: { score: 74 }, op: { score: 58 }, gr: { score: 76 }, ls: { score: 64 } }, { size: 220, center: 67, labels: false, title: '아홉 요인 회복탄력성 지도' }),
-  attachment: () => attachMap([{ x: 30, y: 34, main: true }, { x: 22, y: 70 }, { x: 68, y: 40 }, { x: 40, y: 22 }], { size: 220, axis: false, quadLabels: false, labels: false, mark: 1.7, title: '불안과 회피 두 축의 애착 지도' }),
-};
 
 (async () => {
   const st = await requireApproved();
@@ -68,16 +17,13 @@ const GLYPH = {
   mountHeader('home');
 
   document.querySelector('[data-greet]').textContent = name ? `반갑습니다 ${name} 상담사님!` : '반갑습니다 상담사님!';
-  document.querySelector('[data-hero-figure]').innerHTML = constellation(
-    { 1: 62, 2: 48, 3: 55, 4: 70, 5: 44, 6: 58, 7: 50, 8: 46, 9: 82 },
-    { core: 9, animate: true, labels: false, size: 360, title: '아홉 개의 별을 이은 별자리' }
-  );
+  document.querySelector('[data-hero-figure]').innerHTML = heroMoon();
 
   const open = TESTS.filter((t) => t.status === 'open');
   const meta = new Map(open.map((t) => [t.id, t]));
   const groups = groupIds(open.map((t) => t.id));
   const card = (t) => `<article class="tcard" aria-labelledby="ft-${t.id}">
-      <div class="tcard-glyph" aria-hidden="true">${GLYPH[t.id] ? GLYPH[t.id]() : ''}</div>
+      <div class="tcard-glyph" aria-hidden="true">${emblem(t.id, { title: `${esc(t.title)} 그림` })}</div>
       <div class="tcard-body">
         <h4 id="ft-${t.id}">${esc(t.title)}${t.code ? ` <span class="tcard-code">${esc(t.code)}</span>` : ''}</h4>
         <p class="tcard-desc">${esc(t.desc)}</p>
