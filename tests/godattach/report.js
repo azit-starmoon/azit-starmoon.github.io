@@ -2,7 +2,6 @@
 import { esc, fmtDate, resultCode } from '../../assets/js/ui.js';
 import { wireToc } from '../../assets/js/toc.js';
 import { starGlyph } from '../../assets/js/charts.js';
-import { typeArt } from '../../assets/js/typeart.js';
 import { attachMap } from '../attachment/chart.js';
 import { DIMS, FACETS, FACET_ORDER } from './items.js';
 import { SPREAD_LIMIT, ACQ_LIMIT } from './scoring.js';
@@ -44,16 +43,14 @@ export function renderReport(el, rec, ctx = {}) {
   const cover = `<header class="sky cover">
     <div class="col">
       <div class="cover-top"><span class="doc">신앙 애착 검사 결과지</span><span class="cover-when">${esc(fmtDate(rec.createdAt))}${ctx.rid ? `<br>결과 코드 ${esc(resultCode(ctx.rid))}` : ''}</span></div>
-      <div class="cover-hero cover-hero--art">
-        <figure class="cover-art">
-          <div class="cover-art-frame">${typeArt('attachment', s.style, { alt: `${St.name} 그림`, eager: true })}</div>
-          <figcaption>
-            <p class="cover-name"><strong>${esc(name)}</strong> 님의 신앙 애착 · ${esc(St.name)}</p>
-            <h1 class="cover-headline">${esc(St.title)}</h1>
-            <p class="cp-tag">불안 ${s.an}점, 회피 ${s.av}점으로 하나님과의 관계를 읽었어요</p>
-          </figcaption>
-        </figure>
-        <div class="cover-figure cover-figure--side att-cover-map">${attachMap([{ x: s.av, y: s.an, main: true }], { size: 300, labels: false, title: `신앙 애착 지도: 불안 ${s.an}, 회피 ${s.av}, ${St.name}` })}</div>
+      <p class="cover-name"><strong>${esc(name)}</strong> 님은</p>
+      <div class="cover-hero cover-hero--stack">
+        <div>
+          <p class="cp-kicker">신앙 애착 ${esc(St.name)}</p>
+          <h1 class="cover-headline">${esc(St.title)}</h1>
+          <p class="cp-tag">불안 ${s.an}점, 회피 ${s.av}점으로 하나님과의 관계를 읽었어요</p>
+        </div>
+        <div class="cover-figure att-cover-map">${attachMap([{ x: s.av, y: s.an, main: true }], { size: 300, labels: false, title: `신앙 애착 지도: 불안 ${s.an}, 회피 ${s.av}, ${St.name}` })}</div>
       </div>
       <dl class="cover-facts">
         <div><dt>불안</dt><dd>${s.an}<small>${LEVEL_LABEL[s.anLevel]}</small></dd></div>

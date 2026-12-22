@@ -19,7 +19,7 @@ function gate(title, text, extra = '') {
 function draw(def, el, rec, ctx, ask) {
   try {
     def.render(el, rec, ctx);
-    finishReport(el, ctx);
+    finishReport(el, { ...ctx, test: rec.testId });
   } catch (err) {
     console.error(err);
     el.innerHTML = `<div class="wrap"><div class="gate"><h1>결과지를 그리지 못했어요</h1><p>결과는 그대로 저장되어 있어요. 새로고침해도 같으면 ${esc(ask)}에게 알려 주세요.</p></div></div>`;
@@ -27,7 +27,7 @@ function draw(def, el, rec, ctx, ask) {
 }
 
 async function renderShared() {
-  mountHeader('');
+  mountHeader('', { guest: true });
   await ready();
   let share = null;
   try { share = await getShare(token); } catch (e) { share = null; }
@@ -40,8 +40,11 @@ async function renderShared() {
   if (!def) { gate('결과지를 열 수 없어요', '이 검사는 지금 열려 있지 않아요.'); return; }
   document.title = `${p.name || ''} 님의 ${def.title} 결과지 | AZIT : Star&Moon`;
   box.innerHTML = `<div class="shared-note">AZIT : Star&amp;Moon에서 공유한 ${esc(p.name || '')} 님의 결과지예요.</div><div data-body></div>`;
-  draw(def, box.querySelector('[data-body]'), { name: p.name, createdAt: p.createdAt, scores: p.scores }, { shared: true, rid: share.resultId }, '링크를 보낸 분');
+  draw(def, box.querySelector('[data-body]'), { name: p.name, createdAt: p.createdAt, scores: p.scores, testId: p.testId }, { shared: true, rid: share.resultId }, '링크를 보낸 분');
   markCode(box, p.testId);
+  // 받는 분에게 다음 걸음 한 줄: 결과지는 혼자 읽고 끝내기보다 상담에서 함께 나눌 때 깊어진다
+  const report = box.querySelector('.report');
+  if (report) report.insertAdjacentHTML('beforeend', '<p class="shared-next">이 결과지는 상담에서 함께 나눌 때 더 깊어져요. 마음에 남는 문장이나 궁금한 부분이 있다면, 결과지를 보내 준 상담사님께 편하게 이야기해 주세요.</p>');
   mountFooter();
 }
 

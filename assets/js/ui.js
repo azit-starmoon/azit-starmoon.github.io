@@ -178,7 +178,8 @@ export function setRequestBadge(n) {
   if (link) link.setAttribute('href', n ? 'admin.html#people' : 'admin.html');
 }
 
-export function mountHeader(active = '') {
+// guest: 공유 링크로 결과지를 받은 분의 화면. 로그인하지 않았으면 '로그인' 단추를 보여 주지 않는다(받는 분에겐 필요 없는 단추)
+export function mountHeader(active = '', { guest = false } = {}) {
   const header = document.createElement('header');
   header.className = 'site-header';
   header.innerHTML = `<div class="wrap header-inner">
@@ -204,7 +205,7 @@ export function mountHeader(active = '') {
   const memberLinks = header.querySelectorAll('[data-member-link]');
   onUser(async (u) => {
     if (!u) {
-      acc.innerHTML = `<a class="btn btn--ghost" href="login.html">로그인</a>`;
+      acc.innerHTML = guest ? '' : `<a class="btn btn--ghost" href="login.html">로그인</a>`;
       adminLink.hidden = true;
       memberLinks.forEach((a) => (a.hidden = true));
       return;

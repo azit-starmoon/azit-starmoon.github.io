@@ -1,4 +1,5 @@
 // AZIT : Star&Moon — 결과지 목차
+import { markChapters } from './chapters.js';
 // 지금 읽고 있는 부분을 목차에 표시하고, 목차 줄만 옆으로 밀어서 그 항목이 보이게 한다.
 // scrollIntoView는 쓰지 않는다: 화면 위에 붙어 있는(sticky) 목차에 쓰면 화면 전체를 함께 끌어당겨서,
 // 스크롤로 다음 부분에 닿을 때마다 화면이 제자리로 돌아가는 문제가 생긴다.
@@ -90,6 +91,7 @@ export function finishReport(el, ctx) {
   // 위로 카드는 언제나 맨 끝(접어 둔 '점수와 근거'보다도 뒤). 위로의 말로 끝나게.
   const closing = report.querySelector('.closing');
   if (closing) report.appendChild(closing);
+  markChapters(report, ctx.test);
   // 휴대폰에서는 표지의 어려운 낱말 칸(날개·본능 등)을 '한눈에 보기' 아래로 내린다(넓은 화면은 표지 그대로)
   const art = el.querySelector('.cover-hero--art');
   const facts = art && el.querySelector('.cover .cover-facts');
