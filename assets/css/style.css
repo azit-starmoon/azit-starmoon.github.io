@@ -2877,8 +2877,9 @@ table.list .r-owner .r-move { display: inline-flex; min-height: 26px; margin-top
 }
 
 /* ═══ AZIT MBTI 세부유형 검사 (tests/mbti) ═══ */
-.mb-scene { display: block; width: 100%; height: auto; }
 .cover-art .cover-type.mb-type { letter-spacing: .06em; font-size: clamp(2.6rem, 11vw, 3.4rem); line-height: 1.1; }
+/* 태그 한 줄이 두 줄로 넘어갈 때 한 낱말만 떨어지지 않게 */
+.mb-nick + .cover-tagline { text-wrap: balance; }
 .mb-nick { margin: 6px 0 0; font-size: var(--fs-m); font-weight: 700; color: var(--ink); }
 .mb-side { display: grid; gap: 20px; }
 .mb-chips { list-style: none; margin: 0 0 14px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -2926,5 +2927,4 @@ table.list .r-owner .r-move { display: inline-flex; min-height: 26px; margin-top
 }
 .gd-note { margin: 8px 0 0; color: var(--ink-2); font-size: var(--fs-s); line-height: 1.6; }
 .mb-nb { white-space: nowrap; }
-.mb-scene-key { margin: 14px 4px 0; font-size: var(--fs-s); line-height: 1.7; color: var(--ink-2); word-break: keep-all; }
 .mb-report .cp-facts { margin-bottom: 0; }

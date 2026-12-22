@@ -6,7 +6,8 @@ import { starGlyph } from '../../assets/js/charts.js';
 import { ALL_ITEMS, AXES, AXIS_ORDER, LETTER, FACETS, FACET_ORDER, EXTRAS, EXTRA_ORDER } from './items.js';
 import { SPREAD_LIMIT, ACQ_LIMIT } from './scoring.js';
 import { TYPES, LETTER_TEXT, FACET_TEXT, EXTRA_TEXT, MIX, COUNSEL_AXIS, COUNSEL_GENERAL, CLOSING } from './content.js';
-import { typeScene, poleRow, SCENE_KEY } from './chart.js';
+import { poleRow } from './chart.js';
+import { typeArt } from '../../assets/js/typeart.js';
 
 // 유형 끝 글자는 늘 J(제이)나 P(피)라 받침이 없다: '예요', '라도', '로'가 그대로 맞다.
 const sideOf = (def, letter) => (letter === def.hi ? 'hi' : 'lo');
@@ -52,7 +53,7 @@ export function renderReport(el, rec, ctx = {}) {
       <div class="cover-top"><span class="doc">AZIT MBTI 세부유형 검사 결과지</span><span class="cover-when">${esc(fmtDate(rec.createdAt))}${ctx.rid ? `<br>결과 코드 ${esc(resultCode(ctx.rid))}` : ''}</span></div>
       <div class="cover-hero cover-hero--art">
         <figure class="cover-art">
-          <div class="cover-art-frame">${typeScene(s.type, { alt: `${s.type} 풍경: ${[...s.type].map((l) => SCENE_KEY[l]).join(', ')}` })}</div>
+          <div class="cover-art-frame">${typeArt('mbti', s.type, { alt: `${s.type} 그림: ${T.art}`, eager: true })}</div>
           <figcaption>
             <p class="cover-name"><strong>${esc(name)}</strong> 님은</p>
             <h1 class="cover-type mb-type">${esc(s.type)}</h1>
@@ -89,8 +90,7 @@ export function renderReport(el, rec, ctx = {}) {
       <p>${esc(T.text)}</p>
       <dl class="cp-facts"><div><dt>나의 힘</dt><dd>${esc(T.power)}</dd></div><div><dt>살필 점</dt><dd>${esc(T.care)}</dd></div></dl>
       ${nearAxes.length ? `<p class="mb-near"><strong>${esc(nearText)}의 경계에 있어요.</strong> 두 모습이 비슷하게 있어서 상황에 따라 다르게 보이고, 다시 검사하면 글자가 바뀔 수 있어요. ${esc(nearAxes.map((a) => s.type.replace(s.axes[a].letter, other(AXES[a], s.axes[a].letter))).join(', '))} 설명도 함께 읽어 보세요.</p>` : ''}
-    </div>
-    <p class="mb-scene-key">표지 풍경은 네 글자로 그렸어요. ${[...s.type].map((l) => `${esc(SCENE_KEY[l])}(${l})`).join(', ')}이에요.</p>`);
+    </div>`);
 
   // ── 나만의 결 ────────────────────────────────
   const li = (f) => {
