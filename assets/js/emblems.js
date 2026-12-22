@@ -11,7 +11,7 @@ const PAL = {
   growth: { a: '#fff1d2', b: '#fbf6ee', soft: '#fde3a6', acc: '#c98a12' },
 };
 const GROUP = {
-  enneagram: 'self', bigfive: 'self', temperament: 'self', hsp: 'self',
+  enneagram: 'self', mbti: 'self', bigfive: 'self', temperament: 'self', hsp: 'self',
   hspnow: 'mind', esteem: 'mind', emotion: 'mind', coping: 'mind', resilience: 'mind', rumination: 'mind',
   attachment: 'relation', interpersonal: 'relation', johari: 'relation', godattach: 'relation', differentiation: 'relation', schema: 'relation',
   strengths: 'growth', values: 'growth', career: 'growth', lifestory: 'growth',
@@ -39,6 +39,14 @@ const DRAW = {
       <path d="${line([9, 3, 6])}${line([1, 4, 2, 8, 5, 7])}" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round" opacity=".75"/>
       ${dots}${star5(0, -30, 8)}`;
   },
+  // 네 칸 창: 네 글자, 한 칸은 별
+  mbti: (c) => `
+    <rect x="-29" y="-29" width="58" height="58" rx="13" fill="#fff" stroke="${INK}" stroke-width="2.4"/>
+    <path d="M-16 -29H0V0H-29V-16A13 13 0 0 1 -16 -29Z" fill="${c.soft}"/><path d="M0 0H29V16A13 13 0 0 1 16 29H0Z" fill="${c.acc}" fill-opacity=".28"/>
+    <rect x="-29" y="-29" width="58" height="58" rx="13" fill="none" stroke="${INK}" stroke-width="2.4"/>
+    <path d="M0 -29V29M-29 0H29" stroke="${INK}" stroke-width="2.2"/>
+    <circle cx="-14.5" cy="-14.5" r="5" fill="none" stroke="${INK}" stroke-width="2.2"/><path d="M-20 19L-14.5 9L-9 19Z" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M8 15C11 9 14 9 16 14S21 19 23 13" fill="none" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>${star5(14.5, -14.5, 8)}`,
   bigfive: (c) => {
     const petals = [0, 1, 2, 3, 4].map((i) => `<ellipse cx="0" cy="-17" rx="10.5" ry="17" transform="rotate(${i * 72})" fill="${i === 0 ? c.acc : c.soft}" fill-opacity="${i === 0 ? 0.28 : 1}" stroke="${INK}" stroke-width="2.4"/>`).join('');
     return `${petals}<circle r="8.5" fill="${GOLD}" stroke="${INK}" stroke-width="2.2"/>`;

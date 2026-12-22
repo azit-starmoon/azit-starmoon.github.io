@@ -16,6 +16,7 @@ import * as emotion from '../../tests/emotion/items.js';
 import * as coping from '../../tests/coping/items.js';
 import * as resilience from '../../tests/resilience/items.js';
 import * as esteem from '../../tests/esteem/items.js';
+import * as mbti from '../../tests/mbti/items.js';
 import * as temperament from '../../tests/temperament/items.js';
 import * as lifestory from '../../tests/lifestory/items.js';
 import * as differentiation from '../../tests/differentiation/items.js';
@@ -64,6 +65,10 @@ export const SCALE_DEFS = {
     name: (k) => (k === 'worth' ? '자기 가치감' : k.startsWith('self:') ? nm(esteem.SELF, k.slice(5)) : nm(esteem.BASES, k.slice(5))),
     order: ['worth', ...esteem.SELF_ORDER.map((k) => `self:${k}`), ...esteem.BASE_ORDER.map((k) => `base:${k}`)],
   }],
+  mbti: [
+    { id: 'facet', label: '세부 특성', key: (it) => it.facet || it.extra, name: (k) => nm(mbti.FACETS, k) || nm(mbti.EXTRAS, k), order: [...mbti.FACET_ORDER, ...mbti.EXTRA_ORDER] },
+    { id: 'axis', label: '지표', key: (it) => it.axis, name: (k) => nm(mbti.AXES, k), order: mbti.AXIS_ORDER },
+  ],
   temperament: [{ id: 'dim', label: '차원', key: (it) => it.dim, name: (k) => nm(temperament.DIMS, k), order: [...temperament.TEMP_ORDER, ...temperament.CHAR_ORDER] }],
   lifestory: [{ id: 'scale', label: '척도', key: (it) => it.scale || it.theme, name: (k) => nm(lifestory.MEANING, k) || nm(lifestory.THEMES, k), order: [...Object.keys(lifestory.MEANING), ...lifestory.THEME_ORDER] }],
   differentiation: [{ id: 'facet', label: '요인', key: (it) => it.facet, name: (k) => nm(differentiation.FACETS, k), order: differentiation.FACET_ORDER }],

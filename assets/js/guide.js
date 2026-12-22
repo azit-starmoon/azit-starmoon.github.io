@@ -204,6 +204,8 @@ export const GUIDES = {
     tiles: [[ICON.quad(1), '생각의\n네 모양'], [ICON.loop(), '곱씹기와\n돌아보기'], [ICON.moveArrow(), '맴도는 생각을\n옮기는 연습']] },
   esteem: { q: '나는 나를 어떻게 바라보고 있을까요?', scene: 'mirror', when: '스스로가 작게 느껴지거나, 남의 인정에 마음이 흔들릴 때', how: '나를 보는 마음, 대하는 방식, 기대는 곳에 답해요',
     tiles: [[ICON.quad(2), '자존감\n지도'], [ICON.heartHand(), '나를\n대하는 방식'], [ICON.bars4(), '자존감이\n기대는 곳']] },
+  mbti: { q: '같은 MBTI인데, 왜 나는 조금 다를까요?', note: 'MBTI의 네 지표를 바탕으로 AZIT에서 새로 만든 검사예요.', scene: 'mirror', when: '네 글자만으로는 내가 다 설명되지 않는 것 같을 때', how: '평소의 내 모습과 얼마나 비슷한지 답해요',
+    tiles: [[ICON.quad(1), '네 글자\n유형'], [ICON.wheel(20), '세부 특성\n20가지'], [ICON.heartHand(), '마음·결정·표현의\n모습']] },
   temperament: { q: '타고난 나와 자라 온 나는 어떻게 다를까요?', scene: 'mirror', when: '타고난 성향과 살아오며 만든 모습을 나눠 보고 싶을 때', how: '나를 설명하는 문장에 얼마나 맞는지 답해요',
     tiles: [[ICON.seed(), '타고난\n기질 네 가지'], [ICON.tree(), '자라 온\n성품 세 가지'], [ICON.circles2(9), '기질과 성품의\n만남']] },
   lifestory: { q: '내 삶은 어떤 이야기로 쓰이고 있을까요?', scene: 'road', when: '삶의 의미를 다시 찾고 싶거나, 큰 변화를 지나고 있을 때', how: '삶의 의미에 답하고, 내 삶의 장면을 글로 적어요(건너뛸 수 있어요)',
@@ -225,7 +227,7 @@ export function guideHTML(id, { extra = '' } = {}) {
   if (!g || !t) return '';
   const unit = t.linkOnly ? '단어' : '문항';
   return `<div class="gd">
-      <p class="gd-q">${esc(g.q)}</p>
+      <p class="gd-q">${esc(g.q)}</p>${g.note ? `<p class="gd-note">${esc(g.note)}</p>` : ''}
       <div class="gd-st"><div class="gd-pic gd-pic--1">${(SCENE[g.scene] || SCENE.mirror)()}</div>
         <div><p class="gd-step">STEP 1 · 이럴 때</p><p class="gd-big">${esc(g.when)}</p></div></div>
       <div class="gd-st gd-st--2"><div class="gd-pic gd-pic--2">${sheet()}</div>

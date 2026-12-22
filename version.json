@@ -1,5 +1,5 @@
 {
- "v": "20261222-013518",
+ "v": "20261222-043848",
  "files": [
   "./",
   "admin.html",
@@ -131,6 +131,12 @@
   "tests/lifestory/items.js",
   "tests/lifestory/report.js",
   "tests/lifestory/scoring.js",
+  "tests/mbti/chart.js",
+  "tests/mbti/content.js",
+  "tests/mbti/index.js",
+  "tests/mbti/items.js",
+  "tests/mbti/report.js",
+  "tests/mbti/scoring.js",
   "tests/resilience/chart.js",
   "tests/resilience/content.js",
   "tests/resilience/index.js",
