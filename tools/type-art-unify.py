@@ -93,7 +93,7 @@ PLAN = {
     'rumination/deep': ('contain', (0, 0, 2999, 2999), None, 0, 1.0),  # Etsy
     'rumination/circle': ('fillp', (0, 0, 896, 1263), 1.0, 0, 1.0),  # 아래 작은 사람까지
     'rumination/light': ('fill', (0, 0, 767, 1343), .45, 0, 1.0),  # Наталия
-    'interpersonal/pa': ('fill', (0, 0, 1199, 1199), .45, 0, 1.0),  # Loreenart
+    'interpersonal/pa': ('fill', (0, 0, 499, 749), .45, 0, 1.0),  # 손을 잡고 앞서 이끎
     'interpersonal/bc': ('fill', (0, 0, 767, 1343), .45, 0, 1.0),  # Мила
     'interpersonal/de': ('fill', (0, 0, 1079, 1919), .45, 0, 1.0),  # Pinterest Preview dr
     'interpersonal/fg': ('fill', (0, 0, 1199, 2132), .45, 0, 1.0),  # ✨Electra✨
@@ -107,7 +107,7 @@ PLAN = {
     'differentiation/mid': ('fill', (0, 0, 1079, 1120), .5, 0, 1.0),  # 아래 모서리 핀터레스트 단추 자국은 빼고
     'differentiation/low': ('fill', (0, 0, 674, 1199), .45, 0, 1.0),  # Roza
     'strengths/wis': ('contain', (0, 0, 1999, 1999), None, 0, 1.0),  # elly de
-    'strengths/cou': ('fill', (0, 0, 999, 1499), .45, 0, 1.0),  # sands clark
+    'strengths/cou': ('fill', (0, 0, 831, 1247), .5, 0, 1.0),  # 우산 쓰고 앞으로 걸음
     'strengths/hum': ('fill', (0, 0, 1023, 1023), .45, 0, 1.0),  # Zeynep
     'strengths/jus': ('fill', (0, 0, 831, 1215), .45, 0, 1.0),  # Pinterest Preview le
     'strengths/tem': ('fill', (0, 0, 4499, 5399), .45, 0, 1.0),  # Soso Digital Designs
