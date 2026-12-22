@@ -91,6 +91,13 @@ export const TRACKS = [
     metrics: [['O', '개방성'], ['C', '성실성'], ['E', '외향성'], ['A', '친화성'], ['N', '신경성']].map(([k, name]) => m(k, name, 24, (s) => sc(s.domains, k))),
   },
   {
+    id: 'mbti',
+    title: 'MBTI 세부유형',
+    tests: ['mbti'],
+    metrics: [['ei', '외향 쪽'], ['sn', '직관 쪽'], ['tf', '감정 쪽'], ['jp', '판단 쪽']].map(([k, name]) => m(k, name, 20, (s) => sc(s.axes, k))),
+    more: [['at', '섬세한 마음'], ['ao', '신중한 결정'], ['hc', '따뜻한 표현']].map(([k, name]) => m(k, name, 6, (s) => sc(s.extras, k))),
+  },
+  {
     id: 'temperament',
     title: '기질과 성품',
     tests: ['temperament'],

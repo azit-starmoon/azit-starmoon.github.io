@@ -14,6 +14,17 @@ export const TESTS = [
     gets: ['핵심 유형', '날개', '트라이타입', '본능과 하위유형', '성장과 스트레스', '관계와 일'],
   },
   {
+    id: 'mbti',
+    status: 'open',
+    title: 'AZIT MBTI 세부유형 검사',
+    code: 'AZ-MB',
+    desc: '네 글자에 세부 특성 20가지를 더해, 같은 유형 안의 나만의 모습을 살펴요.',
+    items: 98,
+    minutes: 14,
+    parts: 3,
+    gets: ['16유형', '세부 특성 20가지', '32유형(A/T)', '64유형(A/O, H/C)', '관계와 일', '작은 연습', '상담 메모'],
+  },
+  {
     id: 'bigfive',
     status: 'open',
     title: '성격 5요인 검사',
@@ -228,7 +239,7 @@ export const TESTS = [
 // 첫 화면과 결과 목록에서 검사를 묶어 보여 주는 분류. 새 검사는 알맞은 묶음의 tests에 id를 넣는다.
 // 어느 묶음에도 없는 열린 검사는 '그 밖의 검사'로 따로 보인다.
 export const GROUPS = [
-  { id: 'self', name: '성격과 기질', question: '나는 어떤 사람일까', desc: '타고난 기질과 성격의 결을 살펴요.', tests: ['enneagram', 'bigfive', 'temperament', 'hsp'] },
+  { id: 'self', name: '성격과 기질', question: '나는 어떤 사람일까', desc: '타고난 기질과 성격의 결을 살펴요.', tests: ['enneagram', 'mbti', 'bigfive', 'temperament', 'hsp'] },
   { id: 'mind', name: '마음 건강', question: '요즘 내 마음은 괜찮을까', desc: '나를 대하는 마음과 감정, 스트레스를 다루는 힘을 살펴요.', tests: ['hspnow', 'esteem', 'emotion', 'coping', 'resilience', 'rumination'] },
   { id: 'relation', name: '관계와 내면', question: '관계 속 나는 왜 그럴까', desc: '가족과 가까운 사람, 하나님과의 관계에서의 내 모습과 마음 깊이 자리 잡은 규칙을 살펴요.', tests: ['attachment', 'interpersonal', 'johari', 'godattach', 'differentiation', 'schema'] },
   { id: 'growth', name: '강점과 삶의 방향', question: '무엇을 향해 나아갈까', desc: '내가 가진 힘과 중요하게 여기는 것, 마음이 끌리는 일, 그리고 내 삶의 이야기를 살펴요.', tests: ['strengths', 'values', 'career', 'lifestory'] },

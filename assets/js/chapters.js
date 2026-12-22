@@ -21,6 +21,7 @@ export const CHAPTERS = {
   schema: [['마음속 규칙', ['summary']], ['규칙이 움직이는 방식', ['detail', 'coping']], [NEXT, ['growth']]],
   strengths: [['나의 강점', ['summary']], ['강점 쓰는 법', ['use']], [NEXT, ['growth']]],
   temperament: [['기질과 성품', ['summary']], ['둘의 만남', ['meet']], [NEXT, ['practice']]],
+  mbti: [['나의 유형', ['summary']], ['관계와 일에서', ['relwork']], [NEXT, ['practice']], ['세부 특성 자세히', ['facets']]],
   values: [['내가 소중히 여기는 것', ['summary']], ['가치가 부딪힐 때', ['conflict']], [NEXT, ['growth']]],
 };
 // 상담 메모·응답 점검은 상담사 화면에만 있다. 있으면 따로 묶는다.
