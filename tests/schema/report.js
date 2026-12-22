@@ -6,6 +6,7 @@ import { SCHEMAS, DOMAINS } from './items.js';
 import { SPREAD_LIMIT, COPING_KEYS } from './scoring.js';
 import { DOMAIN_COLOR, LEVEL_LABEL, DOMAIN_TEXT, DOMAIN_MID, DOMAIN_LOW, SCHEMA_TEXT, COPING_TEXT, STEPS, CLOSING } from './content.js';
 import { schemaRose } from './chart.js';
+import { typeArt, hasArt } from '../../assets/js/typeart.js';
 
 // 받침에 따라 조사를 고른다 (과/와, 이에요/예요)
 const hasBatchim = (w) => { const c = String(w).trim().slice(-1).charCodeAt(0); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 !== 0; };
@@ -42,10 +43,25 @@ export function renderReport(el, rec, ctx = {}) {
   const lead = active.length
     ? { h: SCHEMA_TEXT[active[0]].need, t: `이 마음이 채워지지 않을 때, ‘${SCHEMA_TEXT[active[0]].rule}’ 같은 목소리가 들릴 수 있어요.`, sub: active.length > 1 ? `${jo(SCHEMAS[active[0]].name, '을', '를')} 포함해 ${active.length}개의 규칙이 마음속에서 작동하고 있어요.` : `${SCHEMAS[active[0]].name} 규칙이 마음속에서 가장 뚜렷하게 작동하고 있어요.` }
     : { h: '두드러진 규칙이 없어요', t: '18가지 규칙이 모두 약하게 나타나요', sub: top.length ? '그중 상대적으로 높게 나온 규칙을 함께 살펴봐요.' : '지금은 크게 작동하는 규칙이 보이지 않아요.' };
+  const artKey = [active.length ? SCHEMAS[active[0]].d : 'none'].find((k) => hasArt('schema', k));
   const cover = `<header class="sky cover">
     <div class="col">
       <div class="cover-top"><span class="doc">심리도식 검사 결과지</span><span class="cover-when">${esc(fmtDate(rec.createdAt))}${ctx.rid ? `<br>결과 코드 ${esc(resultCode(ctx.rid))}` : ''}</span></div>
-      <p class="cover-name"><strong>${esc(name)}</strong> 님의 마음속 규칙</p>
+      ${artKey ? `<div class="cover-hero cover-hero--art sch-hero">
+        <figure class="cover-art">
+          <div class="cover-art-frame">${typeArt('schema', artKey, { alt: `${lead.h} 그림`, eager: true })}</div>
+          <figcaption>
+            <p class="cover-name"><strong>${esc(name)}</strong> 님의 마음속 규칙</p>
+            ${active.length ? `<p class="sch-kicker"><i style="background:${DOMAIN_COLOR[SCHEMAS[active[0]].d]}"></i>지금 가장 크게 바라는 마음</p>` : ''}
+            <h1 class="cover-headline">${esc(lead.h)}</h1>
+            <p class="sch-rule">${esc(lead.t)}</p>
+            <p class="cover-tagline">${esc(lead.sub)}</p>
+          </figcaption>
+        </figure>
+        <div class="cover-figure cover-figure--side cover-figure--keep sch-cover-fig">${schemaRose(S, { size: 300, title: `18가지 규칙 지도. ${top.map((k) => `${SCHEMAS[k].name} ${S[k].score}`).join(', ')}` })}
+          <ul class="sch-legend">${DOMAINS.map((d) => `<li><i style="background:${DOMAIN_COLOR[d.id]}"></i>${esc(d.name)}</li>`).join('')}</ul>
+        </div>
+      </div>` : `      <p class="cover-name"><strong>${esc(name)}</strong> 님의 마음속 규칙</p>
       <div class="cover-hero cover-hero--stack">
         <div>
           ${active.length ? `<p class="sch-kicker"><i style="background:${DOMAIN_COLOR[SCHEMAS[active[0]].d]}"></i>지금 가장 크게 바라는 마음</p>` : ''}
@@ -56,7 +72,7 @@ export function renderReport(el, rec, ctx = {}) {
         <div class="cover-figure sch-cover-fig">${schemaRose(S, { size: 300, title: `18가지 규칙 지도. ${top.map((k) => `${SCHEMAS[k].name} ${S[k].score}`).join(', ')}` })}
           <ul class="sch-legend">${DOMAINS.map((d) => `<li><i style="background:${DOMAIN_COLOR[d.id]}"></i>${esc(d.name)}</li>`).join('')}</ul>
         </div>
-      </div>
+      </div>`}
       <dl class="cover-facts">
         <div><dt>작동하는 규칙</dt><dd>${active.length}개<small>18가지 가운데</small></dd></div>
         <div><dt>가장 무거운 영역</dt><dd>${esc(heavy.name)}<small>작동 ${s.domains[heavy.id].active}개</small></dd></div>

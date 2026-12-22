@@ -2818,7 +2818,7 @@ table.list .r-owner .r-move { display: inline-flex; min-height: 26px; margin-top
   .cover-hero.cover-hero--art { grid-template-columns: 1fr; gap: 26px; }
   .cover-art { width: min(256px, 68vw); margin: 0 auto; }
   .cover-hero--art .cover-figure--side { max-width: 230px; }
-  .cover-hero--art .cover-figure--side:not(.att-cover-map) { display: none; } /* 성향 유형의 별자리는 '화살표' 장에 다시 나옴 */
+  .cover-hero--art .cover-figure--side:not(.att-cover-map):not(.cover-figure--keep) { display: none; } /* 성향 유형의 별자리는 '화살표' 장에 다시 나옴 */
 }
 @media (max-width: 600px) {
   .cover-art .cover-type, .cover-art .cover-headline { font-size: 2rem; }
@@ -2904,3 +2904,22 @@ button, .btn, [role='button'], [role='tab'], .toc a { -webkit-user-select: none;
 .toc a[aria-current='true']:active { background: var(--ink); }
 .avatar-btn:active { transform: scale(.94); }
 @media (prefers-reduced-motion: reduce) { .btn:active, .avatar-btn:active { transform: none; } }
+
+/* v6: 신앙 애착·심리도식·직업 흥미 표지 그림 (그림 → 이름 → 차트) */
+.cover-art .sch-kicker { justify-content: center; margin-top: 10px; }
+.cover-art .sch-rule, .cover-art .cover-tagline { margin-left: auto; margin-right: auto; max-width: 21em; }
+.cover-art .sch-rule { font-size: var(--fs-m); }
+.cover-art .cr-code { justify-content: center; margin-top: 14px; }
+.cover-art .cr-kicker { margin: 0; }
+.cover-art .cp-tag { margin-top: 8px; font-size: var(--fs-s); color: var(--ink-2); }
+.sch-hero .cover-figure--side .sch-legend { justify-content: center; }
+@media (max-width: 600px) {
+  .cover-hero--art .cover-figure--keep { max-width: 280px; }
+  .cover-art .sch-rule { font-size: var(--fs-s); }
+}
+.cover-art .cover-headline { text-wrap: balance; word-break: keep-all; }
+.cover-art .cover-name .nw { white-space: nowrap; }
+.sch-hero .cover-art .cover-tagline { font-size: var(--fs-s); color: var(--ink-2); }
+@media (max-width: 600px) {
+  .sch-hero .cover-art .cover-headline { font-size: 1.75rem; }
+}

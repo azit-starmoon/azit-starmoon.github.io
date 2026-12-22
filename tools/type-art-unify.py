@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """유형 그림 13장 다듬기 (3차): 흐림 없이, 그림마다 맞는 방식으로 액자에 앉힌다.
+ fillp   : 바탕이 하얀 그림을 꽉 채울 때 → fill + 바탕을 크림 종이색으로
  fill    : 장면이 꽉 찬 그림 → 4:5로 알맞게 잘라 액자를 가득 채움 (인물·소품은 안 자름)
  height  : 세로로 긴 그림 → 위아래를 액자 끝까지, 좌우는 종이 (종이색을 맞춰 네모 자국 없앰)
  contain : 배경이 빈 그림 → 종이색만 맞추고 인물을 온전히 크게
@@ -26,6 +27,15 @@ PLAN = {
     'attachment/avoidant': ('height', (37, 26, 441, 577), None, 0, 1.0),
     'attachment/fearful':  ('fill', (30, 62, 393, 522), .5, 0, 1.0),
     'attachment/secure':   ('fill', (59, 26, 420, 573), .55, 0, .86),
+    # v6 (12-22): 신앙 애착·심리도식·직업 흥미 시안 — 핀터레스트 원본 크기 그대로의 좌표
+    'godattach/secure':   ('fillp', (0, 140, 1023, 1419), .5, 0, 1.0),     # 무릎 꿇은 기도와 위의 십자 빛
+    'godattach/anxious':  ('fill', (110, 0, 911, 1002), .5, 0, 1.0),      # 위를 올려다보며 두 손 모음
+    'godattach/avoidant': ('fill', (0, 0, 1535, 2303), .55, 0, 1.0),      # 혼자 걷는 먼 길
+    'godattach/fearful':  ('fillp', (0, 0, 1195, 1733), .4, 0, 1.0),       # 빛 드는 창가에서 망설임
+    'schema/d1':          ('fillp', (0, 560, 799, 1499), .5, 0, 1.0),     # 안겨 쉬는 두 사람
+    'schema/d5':          ('fill', (0, 400, 1919, 2799), .5, 0, 1.0),     # 꽃밭에 누워 쉼
+    'career/s':           ('contain', (0, 0, 735, 980), None, 0, 1.0),     # 아이와 꽃을 함께 키움
+    'career/i':           ('fill', (0, 128, 1023, 1407), .5, 0, 1.0),     # 현미경 앞의 궁금함
 }
 MARGIN = 0.06
 # 커튼 옆 하얀 틈(원본 종이가 비친 곳)을 둘레 벽·커튼 색으로 메우는 그림 (v4)
@@ -82,12 +92,14 @@ def process(key):
     a = np.asarray(Image.open(os.path.join(SRC, key + '.webp')).convert('RGB'), float)[y0:y1 + 1, x0:x1 + 1]
     a = grade(a, lift, sat)
     h, w = a.shape[:2]
-    if mode == 'fill':
+    if mode in ('fill', 'fillp'):
         if w / h > W / H:   # 가로가 남으면 좌우 가운데서 자름
             nw = round(h * W / H); ox = (w - nw) // 2; a = a[:, ox:ox + nw]
         else:               # 세로가 남으면 pos 비율로 위아래 자름
             nh = round(w * H / W); oy = round((h - nh) * pos); a = a[oy:oy + nh]
         a = resize(a, W, H)
+        if mode == 'fillp':  # 하얀 바탕 그림: 꽉 채우되 바탕을 같은 크림 종이로
+            return PAPER_IMG * np.clip(a / paper_of(a) * 255, 0, 255) / 255
         return fill_gaps(a) if key in FILL_GAPS else a
     # 종이색 맞추기: 그림 속 종이를 흰색으로 → 같은 종이 위에 곱하기
     p = paper_of(a)
@@ -112,8 +124,10 @@ def process(key):
         canvas[oy:oy + nh, ox:ox + nw] = img
     return PAPER_IMG * canvas / 255
 
+ONLY = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else None
 done = []
 for key in PLAN:
+    if ONLY and not any(key.startswith(o) for o in ONLY): continue
     out = Image.fromarray(np.clip(process(key), 0, 255).astype(np.uint8))
     dst = os.path.join(OUT, key + '.webp'); os.makedirs(os.path.dirname(dst), exist_ok=True)
     out.save(dst, 'WEBP', quality=90, method=6); done.append(out)

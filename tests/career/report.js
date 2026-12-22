@@ -6,6 +6,7 @@ import { TYPES, TYPE_ORDER } from './items.js';
 import { SPREAD_LIMIT, ACQ_LIMIT } from './scoring.js';
 import { TYPE_COLOR, TYPE_TEXT, PAIR_TEXT, pairKey, CONSISTENCY_TEXT, DIFF_TEXT, ELEV_TEXT, STEPS, COUNSEL_GENERAL, CLOSING } from './content.js';
 import { interestHex } from './chart.js';
+import { typeArt, hasArt } from '../../assets/js/typeart.js';
 
 const hasBatchim = (w) => { const c = String(w).trim().slice(-1).charCodeAt(0); return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 !== 0; };
 const jo = (w, withB, without) => `${w}${hasBatchim(w) ? withB : without}`;
@@ -41,7 +42,17 @@ export function renderReport(el, rec, ctx = {}) {
   const cover = `<header class="sky cover">
     <div class="col">
       <div class="cover-top"><span class="doc">직업 흥미 유형 검사 결과지</span><span class="cover-when">${esc(fmtDate(rec.createdAt))}${ctx.rid ? `<br>결과 코드 ${esc(resultCode(ctx.rid))}` : ''}</span></div>
-      <p class="cover-name"><strong>${esc(name)}</strong> 님은</p>
+      ${hasArt('career', top) ? `<div class="cover-hero cover-hero--art cr-hero">
+        <figure class="cover-art">
+          <div class="cover-art-frame">${typeArt('career', top, { alt: `${TYPE_TEXT[top].title} 그림`, eager: true })}</div>
+          <figcaption>
+            <p class="cover-name cr-kicker"><strong>${esc(name)}</strong> 님이 가장 끌리는 흥미는 <span class="nw">${esc(jo(nm(top), '이에요', '예요'))}</span></p>
+            <h1 class="cover-headline">${esc(TYPE_TEXT[top].title)}</h1>
+            <p class="cr-code" aria-label="흥미 코드 ${esc(s.codeText)}">${code.map((t) => `<span style="--tc:${TYPE_COLOR[t]}"><b>${esc(lt(t))}</b><small>${esc(nm(t))}</small></span>`).join('')}</p>
+          </figcaption>
+        </figure>
+        <div class="cover-figure cover-figure--side cover-figure--keep cr-cover-fig">${interestHex(T, { size: 250, title: `여섯 흥미 육각형: ${order.map((t) => `${T[t].rank}위 ${nm(t)} ${T[t].score}점`).join(', ')}` })}</div>
+      </div>` : `      <p class="cover-name"><strong>${esc(name)}</strong> 님은</p>
       <div class="cover-hero cover-hero--stack">
         <div>
           <p class="cr-kicker">가장 끌리는 흥미는 ${esc(jo(nm(top), '이에요', '예요'))}</p>
@@ -50,7 +61,7 @@ export function renderReport(el, rec, ctx = {}) {
           <p class="cr-code" aria-label="흥미 코드 ${esc(s.codeText)}">${code.map((t) => `<span style="--tc:${TYPE_COLOR[t]}"><b>${esc(lt(t))}</b><small>${esc(nm(t))}</small></span>`).join('')}</p>
         </div>
         <div class="cover-figure cr-cover-fig">${interestHex(T, { size: 250, title: `여섯 흥미 육각형: ${order.map((t) => `${T[t].rank}위 ${nm(t)} ${T[t].score}점`).join(', ')}` })}</div>
-      </div>
+      </div>`}
       <dl class="cover-facts">
         <div><dt>흥미 코드</dt><dd>${esc(s.codeText)}<small>${esc(code.map((t) => TYPES[t].short).join('·'))}</small></dd></div>
         <div><dt>일관도</dt><dd>${esc(CONSISTENCY_TEXT[s.consistency].label)}<small>첫째·둘째 흥미</small></dd></div>
