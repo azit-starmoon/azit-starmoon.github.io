@@ -56,7 +56,7 @@ PLAN = {
     'bigfive/N-high': ('fill', (0, 0, 1439, 1919), .45, 0, 1.0),  # Maesbachu
     'bigfive/N-low': ('fill', (0, 0, 1023, 1535), .45, 0, 1.0),  # Doran Gao | SketchPl
     'bigfive/even': ('contain', (0, 0, 1121, 1401), None, 0, 1.0),  # Perks Of Being A Wil
-    'temperament/HLH': ('contain', (0, 0, 1151, 2047), None, 0, 1.0),  # RatandaArt
+    'temperament/HLH': ('contain', (0, 0, 1023, 1535), None, 0, 1.0),  # 두 팔 벌려 환하게 웃음
     'temperament/HLL': ('fillp', (0, 0, 561, 697), .45, 0, 1.0),  # רוחמה לוי
     'temperament/HHH': ('fill', (0, 0, 1535, 2751), .45, 0, 1.0),  # Faolan Findi
     'temperament/HHL': ('fill', (0, 0, 1121, 1401), .45, 0, 1.0),  # fatemeh ghasemi

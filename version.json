@@ -1,10 +1,11 @@
 {
- "v": "20261222-043848",
+ "v": "20261222-054637",
  "files": [
   "./",
   "admin.html",
   "assets/css/style.css",
   "assets/js/backend.js",
+  "assets/js/chapters.js",
   "assets/js/charts.js",
   "assets/js/config.js",
   "assets/js/drafts.js",
