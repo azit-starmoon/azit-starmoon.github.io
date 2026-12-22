@@ -2804,8 +2804,8 @@ table.list .r-owner .r-move { display: inline-flex; min-height: 26px; margin-top
 .cover-art .cover-name { margin: 0; font-size: var(--fs-m); color: var(--ink-2); }
 .cover-art .cover-name strong { color: var(--ink); }
 .cover-art { margin: 0; text-align: center; }
-.cover-art-frame { padding: 8px; border-radius: 26px; background: #fbf7f0; border: 1px solid rgba(60, 40, 20, .08); box-shadow: 0 2px 0 rgba(255, 255, 255, .9) inset, 0 26px 44px -26px rgba(42, 49, 112, .45); }
-.cover-art-frame .type-art { width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 18px; object-fit: cover; }
+.cover-art-frame { padding: 0; border-radius: 22px; overflow: hidden; background: #faf6ee; box-shadow: 0 0 0 1px rgba(60, 40, 20, .07), 0 28px 46px -28px rgba(42, 49, 112, .5); }
+.cover-art-frame .type-art { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; border-radius: 0; object-fit: cover; }
 .cover-art figcaption { margin-top: 20px; }
 .cover-art-kicker { font-size: var(--fs-s); font-weight: 700; letter-spacing: .02em; color: var(--brand-deep); }
 .cover-art .cover-type { font-size: clamp(2rem, 7vw, 2.6rem); line-height: 1.2; margin-top: 4px; }
