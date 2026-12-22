@@ -1,6 +1,7 @@
 // AZIT : Star&Moon — 곱씹기와 돌아보기 검사 결과지
 // 표지 → 요약 → 생각 지도 → 두 가지 생각 → 성장 방향 → 상담 메모 → 응답 점검.
 import { esc, fmtDate, resultCode } from '../../assets/js/ui.js';
+import { typeArt } from '../../assets/js/typeart.js';
 import { wireToc } from '../../assets/js/toc.js';
 import { starGlyph } from '../../assets/js/charts.js';
 import { SCALES, SCALE_ORDER } from './items.js';
@@ -45,14 +46,16 @@ export function renderReport(el, rec, ctx = {}) {
   const cover = `<header class="sky cover">
     <div class="col">
       <div class="cover-top"><span class="doc">곱씹기와 돌아보기 결과지</span><span class="cover-when">${esc(fmtDate(rec.createdAt))}${ctx.rid ? `<br>결과 코드 ${esc(resultCode(ctx.rid))}` : ''}</span></div>
-      <p class="cover-name"><strong>${esc(name)}</strong> 님은</p>
-      <div class="cover-hero cover-hero--stack">
-        <div>
-          <p class="hsp-kicker">곱씹기 ${br}, 돌아보기 ${rf}</p>
-          <h1 class="cover-headline">${esc(T.title)}</h1>
-          <p class="hsp-tag">생각의 모양은 <strong>${esc(jo(T.name, '이에요', '예요'))}</strong></p>
-        </div>
-        <div class="cover-figure hsp-cover-fig">${map(250)}</div>
+      <div class="cover-hero cover-hero--art rumination-art-hero">
+        <figure class="cover-art">
+          <div class="cover-art-frame">${typeArt('rumination', type, { alt: `${T.title} 그림`, eager: true })}</div>
+          <figcaption>
+            <p class="cover-name hsp-kicker"><strong>${esc(name)}</strong> 님은 <span class="nw">곱씹기 ${br}, 돌아보기 ${rf}</span></p>
+            <h1 class="cover-headline">${esc(T.title)}</h1>
+            <p class="hsp-tag">생각의 모양은 <strong>${esc(jo(T.name, '이에요', '예요'))}</strong></p>
+          </figcaption>
+        </figure>
+        <div class="cover-figure cover-figure--side hsp-cover-fig">${map(250)}</div>
       </div>
       <dl class="cover-facts">
         <div><dt>곱씹기</dt><dd>${br}<small>${LEVEL_LABEL[lv.br]}</small></dd></div>

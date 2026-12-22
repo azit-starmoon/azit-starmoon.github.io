@@ -1,5 +1,6 @@
 // AZIT : Star&Moon — 자아존중감 검사 결과지
 import { esc, fmtDate, resultCode } from '../../assets/js/ui.js';
+import { typeArt } from '../../assets/js/typeart.js';
 import { wireToc } from '../../assets/js/toc.js';
 import { starGlyph } from '../../assets/js/charts.js';
 import { SELF, SELF_ORDER, BASES, BASE_ORDER } from './items.js';
@@ -44,14 +45,16 @@ export function renderReport(el, rec, ctx = {}) {
   const cover = `<header class="sky cover">
     <div class="col">
       <div class="cover-top"><span class="doc">자아존중감 검사 결과지</span><span class="cover-when">${esc(fmtDate(rec.createdAt))}${ctx.rid ? `<br>결과 코드 ${esc(resultCode(ctx.rid))}` : ''}</span></div>
-      <p class="cover-name"><strong>${esc(name)}</strong> 님은</p>
-      <div class="cover-hero cover-hero--stack">
-        <div>
-          <p class="es-kicker">자기 가치감 ${s.worth}점, ${LEVEL_LABEL[s.level]}</p>
-          <h1 class="cover-headline">${esc(T.name)}</h1>
-          <p class="es-tag">${esc(T.title)}</p>
-        </div>
-        <div class="cover-figure es-cover-fig">${esteemMap(s.worth, s.lean, { size: 270, type: s.type, title: `자존감 지도: 자기 가치감 ${s.worth}, 조건에 기대는 정도 ${s.lean}, ${T.name}` })}</div>
+      <div class="cover-hero cover-hero--art esteem-art-hero">
+        <figure class="cover-art">
+          <div class="cover-art-frame">${typeArt('esteem', s.type, { alt: `${T.name} 그림`, eager: true })}</div>
+          <figcaption>
+            <p class="cover-name es-kicker"><strong>${esc(name)}</strong> 님은 <span class="nw">자기 가치감 ${s.worth}점, ${LEVEL_LABEL[s.level]}</span></p>
+            <h1 class="cover-headline">${esc(T.name)}</h1>
+            <p class="es-tag">${esc(T.title)}</p>
+          </figcaption>
+        </figure>
+        <div class="cover-figure cover-figure--side es-cover-fig">${esteemMap(s.worth, s.lean, { size: 270, type: s.type, title: `자존감 지도: 자기 가치감 ${s.worth}, 조건에 기대는 정도 ${s.lean}, ${T.name}` })}</div>
       </div>
       <dl class="cover-facts">
         <div><dt>자기 가치감</dt><dd>${s.worth}<small>${LEVEL_LABEL[s.level]}</small></dd></div>

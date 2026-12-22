@@ -1,5 +1,6 @@
 // AZIT : Star&Moon — 스트레스 대처 방식 검사 결과지
 import { esc, fmtDate, resultCode } from '../../assets/js/ui.js';
+import { typeArt } from '../../assets/js/typeart.js';
 import { wireToc } from '../../assets/js/toc.js';
 import { starGlyph } from '../../assets/js/charts.js';
 import { STRATEGIES, STRATEGY_ORDER, GROUPS, GROUP_ORDER, SITUATIONS } from './items.js';
@@ -38,14 +39,16 @@ export function renderReport(el, rec, ctx = {}) {
   const cover = `<header class="sky cover">
     <div class="col">
       <div class="cover-top"><span class="doc">스트레스 대처 방식 검사 결과지</span><span class="cover-when">${esc(fmtDate(rec.createdAt))}${ctx.rid ? `<br>결과 코드 ${esc(resultCode(ctx.rid))}` : ''}</span></div>
-      <p class="cover-name"><strong>${esc(name)}</strong> 님은</p>
-      <div class="cover-hero cover-hero--stack">
-        <div>
-          <p class="cp-kicker">다가가는 대처 ${s.approach}점, 물러서는 대처 ${G.away}점</p>
-          <h1 class="cover-headline">${esc(style.name)}</h1>
-          <p class="cp-tag">가장 자주 쓰는 대처는 <strong>${esc(jo(STRATEGIES[top].name, '이에요', '예요'))}</strong></p>
-        </div>
-        <div class="cover-figure cp-cover-fig">${copeRose(ST, { size: 240, center: s.approach, title: `여덟 가지 대처: ${STRATEGY_ORDER.map((k) => `${STRATEGIES[k].name} ${ST[k].score}`).join(', ')}` })}</div>
+      <div class="cover-hero cover-hero--art coping-art-hero">
+        <figure class="cover-art">
+          <div class="cover-art-frame">${typeArt('coping', s.style, { alt: `${style.name} 그림`, eager: true })}</div>
+          <figcaption>
+            <p class="cover-name cp-kicker"><strong>${esc(name)}</strong> 님은 <span class="nw">다가가는 대처 ${s.approach}점,</span> <span class="nw">물러서는 대처 ${G.away}점</span></p>
+            <h1 class="cover-headline">${esc(style.name)}</h1>
+            <p class="cp-tag">가장 자주 쓰는 대처는 <strong>${esc(jo(STRATEGIES[top].name, '이에요', '예요'))}</strong></p>
+          </figcaption>
+        </figure>
+        <div class="cover-figure cover-figure--side cover-figure--keep cp-cover-fig">${copeRose(ST, { size: 240, center: s.approach, title: `여덟 가지 대처: ${STRATEGY_ORDER.map((k) => `${STRATEGIES[k].name} ${ST[k].score}`).join(', ')}` })}</div>
       </div>
       <dl class="cover-facts">
         <div><dt>문제 다루기</dt><dd>${G.problem}<small>문제를 다루는 대처</small></dd></div>

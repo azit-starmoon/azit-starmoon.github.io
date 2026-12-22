@@ -29,13 +29,98 @@ PLAN = {
     'attachment/secure':   ('fill', (59, 26, 420, 573), .55, 0, .86),
     # v6 (12-22): 신앙 애착·심리도식·직업 흥미 시안 — 핀터레스트 원본 크기 그대로의 좌표
     'godattach/secure':   ('fillp', (0, 140, 1023, 1419), .5, 0, 1.0),     # 무릎 꿇은 기도와 위의 십자 빛
-    'godattach/anxious':  ('fill', (110, 0, 911, 1002), .5, 0, 1.0),      # 위를 올려다보며 두 손 모음
     'godattach/avoidant': ('fill', (0, 0, 1535, 2303), .55, 0, 1.0),      # 혼자 걷는 먼 길
     'godattach/fearful':  ('fillp', (0, 0, 1195, 1733), .4, 0, 1.0),       # 빛 드는 창가에서 망설임
     'schema/d1':          ('fillp', (0, 560, 799, 1499), .5, 0, 1.0),     # 안겨 쉬는 두 사람
     'schema/d5':          ('fill', (0, 400, 1919, 2799), .5, 0, 1.0),     # 꽃밭에 누워 쉼
     'career/s':           ('contain', (0, 0, 735, 980), None, 0, 1.0),     # 아이와 꽃을 함께 키움
     'career/i':           ('fill', (0, 128, 1023, 1407), .5, 0, 1.0),     # 현미경 앞의 궁금함
+    # v6 (12-22) 나머지 결과 85장 — 여러 작가, 전달력 먼저. 좌표는 원본 크기
+    'godattach/anxious': ('fill', (0, 0, 1119, 1119), .45, 0, 1.0),  # Etsy
+    'schema/d2': ('fill', (0, 0, 1023, 1535), .45, 0, 1.0),  # MANIFESTO STUDIO : M
+    'schema/d3': ('contain', (0, 0, 889, 1299), None, 0, 1.0),  # Wanda DeHaan
+    'schema/d4': ('contain', (0, 0, 1023, 1023), None, 0, 1.0),  # Susan Schuchard
+    'schema/none': ('fill', (0, 0, 735, 1103), .45, 0, 1.0),  # Kathy
+    'career/r': ('contain', (0, 0, 999, 1499), None, 0, 1.0),  # Ideias Diy Criativas
+    'career/a': ('fill', (0, 0, 1088, 1443), .45, 0, 1.0),  # nyasha
+    'career/e': ('fill', (100, 0, 1099, 1249), .5, 0, 1.0),  # 연단에서 말하는 사람 (아래 청중 머리는 조금만)
+    'career/c': ('fill', (0, 0, 999, 1499), .45, 0, 1.0),  # Digitala Inkomstakad
+    'bigfive/O-high': ('contain', (0, 0, 735, 990), None, 0, 1.0),  # lisa lopez
+    'bigfive/O-low': ('contain', (0, 0, 999, 1499), None, 0, 1.0),  # Shop with Isha
+    'bigfive/C-high': ('contain', (0, 0, 1279, 1919), None, 0, 1.0),  # Aesthetic Soul
+    'bigfive/C-low': ('contain', (0, 0, 999, 999), None, 0, 1.0),  # The Digital Design D
+    'bigfive/E-high': ('fill', (0, 0, 1151, 2047), .45, 0, 1.0),  # RatandaArt
+    'bigfive/E-low': ('fill', (0, 0, 719, 758), .45, 0, 1.0),  # TC Sena Sabcıoğlu
+    'bigfive/A-high': ('contain', (0, 0, 1079, 1720), None, 0, 1.0),  # Diana Mulgrew
+    'bigfive/A-low': ('contain', (0, 0, 652, 891), None, 0, 1.0),  # Елена
+    'bigfive/N-high': ('fill', (0, 0, 1439, 1919), .45, 0, 1.0),  # Maesbachu
+    'bigfive/N-low': ('fill', (0, 0, 1023, 1535), .45, 0, 1.0),  # Doran Gao | SketchPl
+    'bigfive/even': ('contain', (0, 0, 1121, 1401), None, 0, 1.0),  # Perks Of Being A Wil
+    'temperament/HLH': ('contain', (0, 0, 1151, 2047), None, 0, 1.0),  # RatandaArt
+    'temperament/HLL': ('fillp', (0, 0, 561, 697), .45, 0, 1.0),  # רוחמה לוי
+    'temperament/HHH': ('fill', (0, 0, 1535, 2751), .45, 0, 1.0),  # Faolan Findi
+    'temperament/HHL': ('fill', (0, 0, 1121, 1401), .45, 0, 1.0),  # fatemeh ghasemi
+    'temperament/LLH': ('fill', (0, 0, 766, 983), .45, 0, 1.0),  # Anabel Mendoza
+    'temperament/LLL': ('fill', (0, 0, 1023, 1535), .45, 0, 1.0),  # clean anthelmintic
+    'temperament/LHH': ('contain', (0, 0, 1279, 1919), None, 0, 1.0),  # Pinterest Preview th
+    'temperament/LHL': ('fill', (0, 0, 1079, 1349), .45, 0, 1.0),  # The Brands Souk
+    'hsp/vhigh': ('contain', (0, 0, 1023, 1535), None, 0, 1.0),  # San's
+    'hsp/high': ('contain', (0, 0, 1023, 1023), None, 0, 1.0),  # emir
+    'hsp/mid': ('contain', (0, 0, 1023, 1023), None, 0, 1.0),  # Etsy
+    'hsp/low': ('contain', (0, 0, 1023, 1535), None, 0, 1.0),  # Dingabty
+    'hspnow/overload': ('fill', (0, 0, 1023, 1535), .45, 0, 1.0),  # Sa Sa
+    'hspnow/holding': ('fillp', (0, 0, 1413, 1999), .45, 0, 1.0),  # Airah Jane
+    'hspnow/bloom': ('fillp', (0, 0, 1075, 1461), .5, 0, 1.0),  # serendipity_
+    'hspnow/dry': ('contain', (0, 0, 1079, 1919), None, 0, 1.0),  # Marina
+    'esteem/secure': ('fill', (0, 0, 940, 1671), .45, 0, 1.0),  # Marina Tolmacheva | 
+    'esteem/contingent': ('contain', (0, 0, 999, 1499), None, 0, 1.0),  # Shop with Isha
+    'esteem/shaken': ('fill', (40, 40, 1039, 1848), .4, 0, 1.0),  # 둥근 모서리 안쪽만
+    'esteem/quiet': ('fill', (0, 0, 1023, 1023), .45, 0, 1.0),  # Pinterest Preview am
+    'emotion/vhigh': ('fill', (0, 0, 599, 599), .45, 0, 1.0),  # lorna sadorra
+    'emotion/high': ('contain', (0, 0, 1587, 1587), None, 0, 1.0),  # Katherine Ala
+    'emotion/mid': ('fill', (0, 0, 1079, 1079), .45, 0, 1.0),  # Pinterest Preview st
+    'emotion/low': ('fill', (0, 0, 1023, 1535), .45, 0, 1.0),  # Jasmine Soso
+    'coping/balanced': ('contain', (0, 0, 999, 1466), None, 0, 1.0),  # Zara Mitchell
+    'coping/solver': ('fill', (0, 0, 1023, 1535), .45, 0, 1.0),  # NMB Creative Publish
+    'coping/carer': ('fill', (0, 0, 1535, 2751), .45, 0, 1.0),  # Vanity Routine
+    'coping/retreat': ('fill', (0, 0, 509, 876), .85, 0, 1.0),  # 나무 아래 누운 사람이 보이게 아래쪽
+    'coping/gathering': ('fill', (0, 0, 1023, 1535), .45, 0, 1.0),  # Zelvora
+    'resilience/self': ('fill', (0, 0, 1023, 1535), .45, 0, 1.0),  # Марина✦нейрофото✦ней
+    'resilience/rel': ('fillp', (0, 0, 1079, 1411), .45, 0, 1.0),  # Loreenart
+    'resilience/pos': ('fill', (0, 0, 1079, 1349), .45, 0, 1.0),  # Elena
+    'resilience/even': ('fill', (0, 0, 1253, 1253), .45, 0, 1.0),  # Aleksandra Czubak
+    'rumination/reflect': ('fill', (0, 0, 639, 639), .45, 0, 1.0),  # CORAL BEADS
+    'rumination/deep': ('contain', (0, 0, 2999, 2999), None, 0, 1.0),  # Etsy
+    'rumination/circle': ('fillp', (0, 0, 896, 1263), 1.0, 0, 1.0),  # 아래 작은 사람까지
+    'rumination/light': ('fill', (0, 0, 767, 1343), .45, 0, 1.0),  # Наталия
+    'interpersonal/pa': ('fill', (0, 0, 1199, 1199), .45, 0, 1.0),  # Loreenart
+    'interpersonal/bc': ('fill', (0, 0, 767, 1343), .45, 0, 1.0),  # Мила
+    'interpersonal/de': ('fill', (0, 0, 1079, 1919), .45, 0, 1.0),  # Pinterest Preview dr
+    'interpersonal/fg': ('fill', (0, 0, 1199, 2132), .45, 0, 1.0),  # ✨Electra✨
+    'interpersonal/hi': ('fill', (0, 0, 1124, 1527), .45, 0, 1.0),  # Kerry Homen Willings
+    'interpersonal/jk': ('contain', (0, 0, 999, 1499), None, 0, 1.0),  # Shop with Isha
+    'interpersonal/lm': ('contain', (0, 0, 1023, 1023), None, 0, 1.0),  # Eva Lingert ⁀➴♥ desi
+    'interpersonal/no': ('contain', (0, 0, 1079, 1261), None, 0, 1.0),  # Ren Porter
+    'interpersonal/even': ('contain', (0, 0, 1198, 1311), None, 0, 1.0),  # Gisele
+    'differentiation/vhigh': ('fillp', (30, 520, 1049, 1794), .5, 0, 1.0),  # 그려진 종이 테두리 안쪽, 사람들 사이
+    'differentiation/high': ('fill', (0, 0, 1079, 1079), .45, 0, 1.0),  # ArtNovaUK
+    'differentiation/mid': ('fill', (0, 0, 1079, 1120), .5, 0, 1.0),  # 아래 모서리 핀터레스트 단추 자국은 빼고
+    'differentiation/low': ('fill', (0, 0, 674, 1199), .45, 0, 1.0),  # Roza
+    'strengths/wis': ('contain', (0, 0, 1999, 1999), None, 0, 1.0),  # elly de
+    'strengths/cou': ('fill', (0, 0, 999, 1499), .45, 0, 1.0),  # sands clark
+    'strengths/hum': ('fill', (0, 0, 1023, 1023), .45, 0, 1.0),  # Zeynep
+    'strengths/jus': ('fill', (0, 0, 831, 1215), .45, 0, 1.0),  # Pinterest Preview le
+    'strengths/tem': ('fill', (0, 0, 4499, 5399), .45, 0, 1.0),  # Soso Digital Designs
+    'strengths/tra': ('fill', (0, 0, 809, 1439), .45, 0, 1.0),  # Ajay Dubey
+    'values/trans': ('fill', (0, 0, 749, 917), .45, 0, 1.0),  # Nala011
+    'values/cons': ('contain', (0, 0, 2999, 2999), None, 0, 1.0),  # Etsy
+    'values/enh': ('fill', (0, 0, 767, 1359), .45, 0, 1.0),  # Sondra Montoya
+    'values/open': ('fill', (0, 0, 2047, 2047), .45, 0, 1.0),  # Monica Gervásio
+    'johari/main': ('contain', (0, 0, 1151, 2047), None, 0, 1.0),  # RatandaArt
+    'lifestory/settled': ('contain', (0, 0, 2999, 2999), None, 0, 1.0),  # Carol Short
+    'lifestory/deepening': ('fillp', (0, 0, 719, 973), .5, 0, 1.0),  # V Kaf
+    'lifestory/seeking': ('fill', (0, 0, 1023, 1279), .45, 0, 1.0),  # Jenn Fast | Midlife 
+    'lifestory/pausing': ('contain', (0, 0, 1529, 2719), None, 0, 1.0),  # Luma Sketch
 }
 MARGIN = 0.06
 # 커튼 옆 하얀 틈(원본 종이가 비친 곳)을 둘레 벽·커튼 색으로 메우는 그림 (v4)
@@ -133,6 +218,6 @@ for key in PLAN:
     out.save(dst, 'WEBP', quality=90, method=6); done.append(out)
 if '--sheet' in sys.argv:
     cols, tw, th = 7, 240, 300
-    sh = Image.new('RGB', (cols * (tw + 8), 2 * (th + 8)), (233, 236, 245))
+    sh = Image.new('RGB', (cols * (tw + 8), -(-len(done) // cols) * (th + 8)), (233, 236, 245))
     for i, im in enumerate(done): sh.paste(im.resize((tw, th), Image.LANCZOS), ((i % cols) * (tw + 8), (i // cols) * (th + 8)))
     sh.save(sys.argv[sys.argv.index('--sheet') + 1])

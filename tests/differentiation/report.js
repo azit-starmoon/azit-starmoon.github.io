@@ -1,5 +1,6 @@
 // AZIT : Star&Moon — 자아분화 검사 결과지
 import { esc, fmtDate, resultCode } from '../../assets/js/ui.js';
+import { typeArt } from '../../assets/js/typeart.js';
 import { wireToc } from '../../assets/js/toc.js';
 import { starGlyph } from '../../assets/js/charts.js';
 import { ITEMS, FACETS, FACET_ORDER, LIKERT_SCALE } from './items.js';
@@ -43,14 +44,16 @@ export function renderReport(el, rec, ctx = {}) {
   const cover = `<header class="sky cover">
     <div class="col">
       <div class="cover-top"><span class="doc">자아분화 검사 결과지</span><span class="cover-when">${esc(fmtDate(rec.createdAt))}${ctx.rid ? `<br>결과 코드 ${esc(resultCode(ctx.rid))}` : ''}</span></div>
-      <p class="cover-name"><strong>${esc(name)}</strong> 님은</p>
-      <div class="cover-hero cover-hero--stack">
-        <div>
-          <p class="cp-kicker">자아분화 ${s.total}점, ${esc(TOTAL_LABEL[s.level])}</p>
-          <h1 class="cover-headline">${esc(O.title)}</h1>
-          <p class="cp-tag">관계 방식은 <strong>${esc(S.name)}</strong>에 가까워요</p>
-        </div>
-        <div class="cover-figure dc-cover-fig">${selfCircles(F, { size: 300 })}<p class="dc-cap">${esc(caption)}</p></div>
+      <div class="cover-hero cover-hero--art differentiation-art-hero">
+        <figure class="cover-art">
+          <div class="cover-art-frame">${typeArt('differentiation', s.level, { alt: `${O.title} 그림`, eager: true })}</div>
+          <figcaption>
+            <p class="cover-name cp-kicker"><strong>${esc(name)}</strong> 님의 자아분화는 <span class="nw">${s.total}점, ${esc(TOTAL_LABEL[s.level])}</span></p>
+            <h1 class="cover-headline">${esc(O.title)}</h1>
+            <p class="cp-tag">관계 방식은 <strong>${esc(S.name)}</strong>에 가까워요</p>
+          </figcaption>
+        </figure>
+        <div class="cover-figure cover-figure--side cover-figure--keep dc-cover-fig">${selfCircles(F, { size: 300 })}<p class="dc-cap">${esc(caption)}</p></div>
       </div>
       <dl class="cover-facts">
         <div><dt>분화 지수</dt><dd>${s.total}<small>${esc(TOTAL_LABEL[s.level])}</small></dd></div>

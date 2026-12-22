@@ -7,11 +7,7 @@ export function typeArt(test, key, { alt = '', cls = '', eager = false } = {}) {
 }
 
 // 새 그림을 차례로 넣는 동안, 그림이 있는 유형만 그림 표지로 보여 준다(없는 유형은 예전 표지 그대로).
-const READY = {
-  godattach: ['secure', 'anxious', 'avoidant', 'fearful'],
-  schema: ['d1', 'd5'],
-  career: ['s', 'i'],
-};
+const READY = {}; // 모든 검사·유형에 그림이 들어감(12-22). 새 검사를 그림 없이 열 때만 여기에 준비된 유형을 적는다.
 export function hasArt(test, key) {
   const r = READY[test];
   return !r || r.includes(key);

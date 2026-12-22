@@ -2,6 +2,7 @@
 // 표지 → 요약 → 네 개의 창 → 생각이 다른 단어 → 영역별로 보기 → 단어별 자세히 → 성장 방향 → 상담 메모 → 응답 점검.
 // 지인 한 사람씩의 답은 어디에도 없다. 단어마다 몇 명이 어느 칸을 골랐는지만 보여 준다.
 import { esc, fmtDate, resultCode } from '../../assets/js/ui.js';
+import { typeArt } from '../../assets/js/typeart.js';
 import { wireToc } from '../../assets/js/toc.js';
 import { starGlyph } from '../../assets/js/charts.js';
 import { WORD, WORDS, AREAS, AREA_ORDER, SHORT_LEVELS } from './items.js';
@@ -42,14 +43,16 @@ export function renderReport(el, rec, ctx = {}) {
   const cover = `<header class="sky cover">
     <div class="col">
       <div class="cover-top"><span class="doc">조하리의 창 결과지</span><span class="cover-when">${esc(fmtDate(rec.createdAt))}${ctx.rid ? `<br>결과 코드 ${esc(resultCode(ctx.rid))}` : ''}</span></div>
-      <p class="cover-name"><strong>${esc(name)}</strong> 님을</p>
-      <div class="cover-hero cover-hero--stack">
-        <div>
-          <p class="hsp-kicker">나와 지인 ${n}명이 함께 본 모습</p>
-          <h1 class="cover-headline">내가 보는 나, 곁의 사람이 보는 나</h1>
-          <p class="hsp-tag">40개 단어를 네 개의 창으로 나눴어요</p>
-        </div>
-        <div class="cover-figure jw-cover-fig">${windowChart(counts, { size: 280 })}</div>
+      <div class="cover-hero cover-hero--art johari-art-hero">
+        <figure class="cover-art">
+          <div class="cover-art-frame">${typeArt('johari', 'main', { alt: `${'내가 보는 나, 곁의 사람이 보는 나'} 그림`, eager: true })}</div>
+          <figcaption>
+            <p class="cover-name hsp-kicker"><strong>${esc(name)}</strong> 님과 지인 ${n}명이 함께 본 모습</p>
+            <h1 class="cover-headline">내가 보는 나, 곁의 사람이 보는 나</h1>
+            <p class="hsp-tag">40개 단어를 네 개의 창으로 나눴어요</p>
+          </figcaption>
+        </figure>
+        <div class="cover-figure cover-figure--side jw-cover-fig">${windowChart(counts, { size: 280 })}</div>
       </div>
       <dl class="cover-facts">
         <div><dt>답한 지인</dt><dd>${n}명<small>이름 없이 답함</small></dd></div>

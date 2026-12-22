@@ -1,5 +1,6 @@
 // AZIT : Star&Moon — 성격 강점 검사 결과지
 import { esc, fmtDate, resultCode } from '../../assets/js/ui.js';
+import { typeArt } from '../../assets/js/typeart.js';
 import { wireToc } from '../../assets/js/toc.js';
 import { starGlyph } from '../../assets/js/charts.js';
 import { STRENGTHS, VIRTUES, VIRTUE_ORDER } from './items.js';
@@ -39,15 +40,17 @@ export function renderReport(el, rec, ctx = {}) {
   const cover = `<header class="sky cover">
     <div class="col">
       <div class="cover-top"><span class="doc">성격 강점 검사 결과지</span><span class="cover-when">${esc(fmtDate(rec.createdAt))}${ctx.rid ? `<br>결과 코드 ${esc(resultCode(ctx.rid))}` : ''}</span></div>
-      <p class="cover-name"><strong>${esc(name)}</strong> 님은</p>
-      <div class="cover-hero cover-hero--stack">
-        <div>
-          <p class="sg-kicker">첫째 강점 ${esc(N(top))}</p>
-          <h1 class="cover-headline">${esc(T.title)}</h1>
-          <p class="sg-tag">대표 강점 다섯 가지</p>
-          <ol class="sg-mini">${sig.map((k) => `<li>${dot(STRENGTHS[k].virtue)}<span>${esc(N(k))}</span></li>`).join('')}</ol>
-        </div>
-        <div class="cover-figure sg-cover-fig">${strengthWheel(S, { size: 270, title: `24강점 바퀴: 대표 강점 ${sig.map((k, i) => `${i + 1}위 ${N(k)} ${S[k].score}점`).join(', ')}` })}</div>
+      <div class="cover-hero cover-hero--art strengths-art-hero">
+        <figure class="cover-art">
+          <div class="cover-art-frame">${typeArt('strengths', STRENGTHS[top].virtue, { alt: `${T.title} 그림`, eager: true })}</div>
+          <figcaption>
+            <p class="cover-name sg-kicker"><strong>${esc(name)}</strong> 님의 첫째 강점은 <span class="nw">${esc(N(top))}</span></p>
+            <h1 class="cover-headline">${esc(T.title)}</h1>
+            <p class="sg-tag">대표 강점 다섯 가지</p>
+            <ol class="sg-mini">${sig.map((k) => `<li>${dot(STRENGTHS[k].virtue)}<span>${esc(N(k))}</span></li>`).join('')}</ol>
+          </figcaption>
+        </figure>
+        <div class="cover-figure cover-figure--side cover-figure--keep sg-cover-fig">${strengthWheel(S, { size: 270, title: `24강점 바퀴: 대표 강점 ${sig.map((k, i) => `${i + 1}위 ${N(k)} ${S[k].score}점`).join(', ')}` })}</div>
       </div>
       <dl class="cover-facts">
         <div><dt>첫째 강점</dt><dd>${esc(N(top))}<small>${S[top].score}점</small></dd></div>

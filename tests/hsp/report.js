@@ -1,5 +1,6 @@
 // AZIT : Star&Moon — 감각처리 민감성 검사 결과지
 import { esc, fmtDate, resultCode } from '../../assets/js/ui.js';
+import { typeArt } from '../../assets/js/typeart.js';
 import { wireToc } from '../../assets/js/toc.js';
 import { starGlyph } from '../../assets/js/charts.js';
 import { FACETS, FACET_ORDER } from './items.js';
@@ -41,14 +42,16 @@ export function renderReport(el, rec, ctx = {}) {
   const cover = `<header class="sky cover">
     <div class="col">
       <div class="cover-top"><span class="doc">감각처리 민감성 검사 결과지</span><span class="cover-when">${esc(fmtDate(rec.createdAt))}${ctx.rid ? `<br>결과 코드 ${esc(resultCode(ctx.rid))}` : ''}</span></div>
-      <p class="cover-name"><strong>${esc(name)}</strong> 님은</p>
-      <div class="cover-hero cover-hero--stack">
-        <div>
-          <p class="hsp-kicker">민감성 ${s.total}점, ${LEVEL_LABEL[s.level]}</p>
-          <h1 class="cover-headline">${esc(O.title)}</h1>
-          <p class="hsp-tag">가장 두드러진 갈래는 <strong>${esc(jo(FACETS[top].name, '이에요', '예요'))}</strong></p>
-        </div>
-        <div class="cover-figure hsp-cover-fig">${sensFlower(F, { size: 250, total: s.total, title: `네 갈래 민감성 꽃: ${FACET_ORDER.map((f) => `${FACETS[f].name} ${F[f].score}`).join(', ')}` })}</div>
+      <div class="cover-hero cover-hero--art hsp-art-hero">
+        <figure class="cover-art">
+          <div class="cover-art-frame">${typeArt('hsp', s.level, { alt: `${O.title} 그림`, eager: true })}</div>
+          <figcaption>
+            <p class="cover-name hsp-kicker"><strong>${esc(name)}</strong> 님은 <span class="nw">민감성 ${s.total}점, ${LEVEL_LABEL[s.level]}</span></p>
+            <h1 class="cover-headline">${esc(O.title)}</h1>
+            <p class="hsp-tag">가장 두드러진 갈래는 <strong>${esc(jo(FACETS[top].name, '이에요', '예요'))}</strong></p>
+          </figcaption>
+        </figure>
+        <div class="cover-figure cover-figure--side cover-figure--keep hsp-cover-fig">${sensFlower(F, { size: 250, total: s.total, title: `네 갈래 민감성 꽃: ${FACET_ORDER.map((f) => `${FACETS[f].name} ${F[f].score}`).join(', ')}` })}</div>
       </div>
       <dl class="cover-facts">
         <div><dt>민감성</dt><dd>${s.total}<small>${LEVEL_LABEL[s.level]}</small></dd></div>

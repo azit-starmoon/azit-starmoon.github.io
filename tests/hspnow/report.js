@@ -2,6 +2,7 @@
 // 짧은 체크라 결과지도 짧게: 요약 → 요즘 상태 지도 → 문장별로 → 해 볼 것 → 상담 메모 → 응답 점검.
 // 짚어 줄 문장 목록(strong, empty, full)은 비어 있으면 저장소에서 빠지므로 (s.x || [])로 읽는다.
 import { esc, fmtDate, resultCode } from '../../assets/js/ui.js';
+import { typeArt } from '../../assets/js/typeart.js';
 import { wireToc } from '../../assets/js/toc.js';
 import { starGlyph } from '../../assets/js/charts.js';
 import { STATE_ITEMS } from '../hsp/items.js';
@@ -47,14 +48,16 @@ export function renderReport(el, rec, ctx = {}) {
   const cover = `<header class="sky cover">
     <div class="col">
       <div class="cover-top"><span class="doc">요즘의 나 체크 결과지</span><span class="cover-when">${esc(fmtDate(rec.createdAt))}${ctx.rid ? `<br>결과 코드 ${esc(resultCode(ctx.rid))}` : ''}</span></div>
-      <p class="cover-name"><strong>${esc(name)}</strong> 님은</p>
-      <div class="cover-hero cover-hero--stack">
-        <div>
-          <p class="hsp-kicker">요즘 ${esc(st.name)}</p>
-          <h1 class="cover-headline">${esc(st.title)}</h1>
-          <p class="hsp-tag">최근 2주의 부담 신호 <strong>${load}</strong>, 회복 자원 <strong>${rest}</strong></p>
-        </div>
-        <div class="cover-figure hsp-cover-fig">${stateMap(load, rest, { size: 250, state: key, title: `요즘 상태 지도: 부담 신호 ${load}, 회복 자원 ${rest}, ${st.name}` })}</div>
+      <div class="cover-hero cover-hero--art hspnow-art-hero">
+        <figure class="cover-art">
+          <div class="cover-art-frame">${typeArt('hspnow', key, { alt: `${st.title} 그림`, eager: true })}</div>
+          <figcaption>
+            <p class="cover-name hsp-kicker"><strong>${esc(name)}</strong> 님은 요즘 <span class="nw">${esc(st.name)}</span></p>
+            <h1 class="cover-headline">${esc(st.title)}</h1>
+            <p class="hsp-tag">최근 2주의 부담 신호 <strong>${load}</strong>, 회복 자원 <strong>${rest}</strong></p>
+          </figcaption>
+        </figure>
+        <div class="cover-figure cover-figure--side cover-figure--keep hsp-cover-fig">${stateMap(load, rest, { size: 250, state: key, title: `요즘 상태 지도: 부담 신호 ${load}, 회복 자원 ${rest}, ${st.name}` })}</div>
       </div>
       <dl class="cover-facts">
         <div><dt>요즘 상태</dt><dd>${esc(st.name)}<small>최근 2주</small></dd></div>

@@ -1,6 +1,7 @@
 // AZIT : Star&Moon — 대인관계 패턴 검사 결과지
 // 표지 → 요약 → 원형 지도 → 두드러진 방향 → 두 축 → 성장 방향 → 상담 메모 → 응답 점검.
 import { esc, fmtDate, resultCode } from '../../assets/js/ui.js';
+import { typeArt } from '../../assets/js/typeart.js';
 import { wireToc } from '../../assets/js/toc.js';
 import { starGlyph } from '../../assets/js/charts.js';
 import { OCTANTS, OCTANT_ORDER } from './items.js';
@@ -61,14 +62,17 @@ export function renderReport(el, rec, ctx = {}) {
   const cover = `<header class="sky cover">
     <div class="col">
       <div class="cover-top"><span class="doc">대인관계 패턴 검사 결과지</span><span class="cover-when">${esc(fmtDate(rec.createdAt))}${ctx.rid ? `<br>결과 코드 ${esc(resultCode(ctx.rid))}` : ''}</span></div>
-      <p class="cover-name"><strong>${esc(name)}</strong> 님은</p>
-      <div class="cover-hero cover-hero--stack">
-        <div>
-          <p class="hsp-kicker">${kicker}</p>
-          <h1 class="cover-headline">${esc(head)}</h1>
-          <p class="hsp-tag">관계의 어려움 <strong>${num(s.elev)}</strong>점, ${LEVEL_LABEL[level]}</p>
-        </div>
-        <div class="cover-figure ip-cover-fig">${fig(270)}</div>
+      <div class="cover-hero cover-hero--art interpersonal-art-hero">
+        <figure class="cover-art">
+          <div class="cover-art-frame">${typeArt('interpersonal', (even ? 'even' : style), { alt: `${head} 그림`, eager: true })}</div>
+          <figcaption>
+            <p class="cover-name"><strong>${esc(name)}</strong> 님은</p>
+            <h1 class="cover-headline">${esc(head)}</h1>
+            <p class="hsp-tag">관계의 어려움 <strong>${num(s.elev)}</strong>점, ${LEVEL_LABEL[level]}</p>
+            <p class="ip-lean">${kicker}</p>
+          </figcaption>
+        </figure>
+        <div class="cover-figure cover-figure--side cover-figure--keep ip-cover-fig">${fig(270)}</div>
       </div>
       <dl class="cover-facts">
         <div><dt>관계의 어려움</dt><dd>${num(s.elev)}<small>${LEVEL_LABEL[level]}</small></dd></div>

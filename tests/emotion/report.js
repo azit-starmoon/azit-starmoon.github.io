@@ -1,5 +1,6 @@
 // AZIT : Star&Moon — 정서 조절 역량 검사 결과지
 import { esc, fmtDate, resultCode } from '../../assets/js/ui.js';
+import { typeArt } from '../../assets/js/typeart.js';
 import { wireToc } from '../../assets/js/toc.js';
 import { starGlyph } from '../../assets/js/charts.js';
 import { SKILLS, SKILL_ORDER, STRATEGIES } from './items.js';
@@ -41,14 +42,16 @@ export function renderReport(el, rec, ctx = {}) {
   const cover = `<header class="sky cover">
     <div class="col">
       <div class="cover-top"><span class="doc">정서 조절 역량 검사 결과지</span><span class="cover-when">${esc(fmtDate(rec.createdAt))}${ctx.rid ? `<br>결과 코드 ${esc(resultCode(ctx.rid))}` : ''}</span></div>
-      <p class="cover-name"><strong>${esc(name)}</strong> 님은</p>
-      <div class="cover-hero cover-hero--stack">
-        <div>
-          <p class="emo-kicker">감정을 다루는 힘 ${s.total}점, ${LEVEL_LABEL[s.level]}</p>
-          <h1 class="cover-headline">${esc(O.title)}</h1>
-          <p class="emo-tag">${tag}</p>
-        </div>
-        <div class="cover-figure emo-cover-fig">${skillHex(K, { size: 240, total: s.total, title: `감정을 다루는 여섯 갈래: ${SKILL_ORDER.map((k) => `${SKILLS[k].name} ${K[k].score}`).join(', ')}` })}</div>
+      <div class="cover-hero cover-hero--art emotion-art-hero">
+        <figure class="cover-art">
+          <div class="cover-art-frame">${typeArt('emotion', s.level, { alt: `${O.title} 그림`, eager: true })}</div>
+          <figcaption>
+            <p class="cover-name emo-kicker"><strong>${esc(name)}</strong> 님의 감정을 다루는 힘은 <span class="nw">${s.total}점, ${LEVEL_LABEL[s.level]}</span></p>
+            <h1 class="cover-headline">${esc(O.title)}</h1>
+            <p class="emo-tag">${tag}</p>
+          </figcaption>
+        </figure>
+        <div class="cover-figure cover-figure--side cover-figure--keep emo-cover-fig">${skillHex(K, { size: 240, total: s.total, title: `감정을 다루는 여섯 갈래: ${SKILL_ORDER.map((k) => `${SKILLS[k].name} ${K[k].score}`).join(', ')}` })}</div>
       </div>
       <dl class="cover-facts">
         <div><dt>다루는 힘</dt><dd>${s.total}<small>${LEVEL_LABEL[s.level]}</small></dd></div>

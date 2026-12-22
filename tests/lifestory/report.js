@@ -1,6 +1,7 @@
 // AZIT : Star&Moon — 생애 이야기 검사 결과지
 // 글로 적은 이야기는 응답(rec.answers)에서 읽는다. 공유 링크로 열면 응답이 없으므로 이야기 부분은 빠진다.
 import { esc, fmtDate, resultCode } from '../../assets/js/ui.js';
+import { typeArt } from '../../assets/js/typeart.js';
 import { wireToc } from '../../assets/js/toc.js';
 import { starGlyph } from '../../assets/js/charts.js';
 import { MEANING, STORY_ITEMS, THEMES, THEME_ORDER } from './items.js';
@@ -43,14 +44,16 @@ export function renderReport(el, rec, ctx = {}) {
   const cover = `<header class="sky cover">
     <div class="col">
       <div class="cover-top"><span class="doc">생애 이야기 검사 결과지</span><span class="cover-when">${esc(fmtDate(rec.createdAt))}${ctx.rid ? `<br>결과 코드 ${esc(resultCode(ctx.rid))}` : ''}</span></div>
-      <p class="cover-name"><strong>${esc(name)}</strong> 님의 이야기는</p>
-      <div class="cover-hero cover-hero--stack">
-        <div>
-          <p class="cp-kicker">삶의 의미</p>
-          <h1 class="cover-headline">${esc(St.name)}</h1>
-          <p class="cp-tag">${esc(St.title)}</p>
-        </div>
-        <div class="cover-figure ls-cover-fig">${storyShelf(T, { size: 300, title: `이야기의 결: ${THEME_ORDER.map((k) => `${nameOf(k)} ${T[k].score}`).join(', ')}` })}<p class="ls-fig-cap">이야기 책장: 스스로 돌아본 이야기의 결</p></div>
+      <div class="cover-hero cover-hero--art lifestory-art-hero">
+        <figure class="cover-art">
+          <div class="cover-art-frame">${typeArt('lifestory', s.state, { alt: `${St.name} 그림`, eager: true })}</div>
+          <figcaption>
+            <p class="cover-name cp-kicker"><strong>${esc(name)}</strong> 님의 이야기는</p>
+            <h1 class="cover-headline">${esc(St.name)}</h1>
+            <p class="cp-tag">${esc(St.title)}</p>
+          </figcaption>
+        </figure>
+        <div class="cover-figure cover-figure--side cover-figure--keep ls-cover-fig">${storyShelf(T, { size: 300, title: `이야기의 결: ${THEME_ORDER.map((k) => `${nameOf(k)} ${T[k].score}`).join(', ')}` })}<p class="ls-fig-cap">이야기 책장: 스스로 돌아본 이야기의 결</p></div>
       </div>
       <dl class="cover-facts">
         <div><dt>${esc(MEANING.pr.name)}</dt><dd>${s.pr}<small>${LEVEL_LABEL[s.prLevel]}</small></dd></div>

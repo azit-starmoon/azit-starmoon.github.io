@@ -1,5 +1,6 @@
 // AZIT : Star&Moon — 가치 지향 검사 결과지
 import { esc, fmtDate, resultCode } from '../../assets/js/ui.js';
+import { typeArt } from '../../assets/js/typeart.js';
 import { wireToc } from '../../assets/js/toc.js';
 import { starGlyph } from '../../assets/js/charts.js';
 import { VALUES, GROUPS, GROUP_ORDER } from './items.js';
@@ -42,15 +43,17 @@ export function renderReport(el, rec, ctx = {}) {
   const cover = `<header class="sky cover">
     <div class="col">
       <div class="cover-top"><span class="doc">가치 지향 검사 결과지</span><span class="cover-when">${esc(fmtDate(rec.createdAt))}${ctx.rid ? `<br>결과 코드 ${esc(resultCode(ctx.rid))}` : ''}</span></div>
-      <p class="cover-name"><strong>${esc(name)}</strong> 님은</p>
-      <div class="cover-hero cover-hero--stack">
-        <div>
-          <p class="vl-kicker">가장 앞에 두는 가치는 ${esc(jo(nm(top), '이에요', '예요'))}</p>
-          <h1 class="cover-headline">${esc(GROUP_TEXT[tg].title)}</h1>
-          <p class="vl-tag">핵심 가치 세 가지</p>
-          <ol class="vl-mini">${core.map((k) => `<li>${dot(colorOf(k))}${esc(nm(k))}</li>`).join('')}</ol>
-        </div>
-        <div class="cover-figure vl-cover-fig">${valueWheel(V, { size: 260, title: `열 가지 가치 원형: ${order.map((k) => `${V[k].rank}위 ${nm(k)} ${V[k].score}점`).join(', ')}` })}</div>
+      <div class="cover-hero cover-hero--art values-art-hero">
+        <figure class="cover-art">
+          <div class="cover-art-frame">${typeArt('values', tg, { alt: `${GROUP_TEXT[tg].title} 그림`, eager: true })}</div>
+          <figcaption>
+            <p class="cover-name vl-kicker"><strong>${esc(name)}</strong> 님이 가장 앞에 두는 가치는 <span class="nw">${esc(jo(nm(top), '이에요', '예요'))}</span></p>
+            <h1 class="cover-headline">${esc(GROUP_TEXT[tg].title)}</h1>
+            <p class="vl-tag">핵심 가치 세 가지</p>
+            <ol class="vl-mini">${core.map((k) => `<li>${dot(colorOf(k))}${esc(nm(k))}</li>`).join('')}</ol>
+          </figcaption>
+        </figure>
+        <div class="cover-figure cover-figure--side cover-figure--keep vl-cover-fig">${valueWheel(V, { size: 260, title: `열 가지 가치 원형: ${order.map((k) => `${V[k].rank}위 ${nm(k)} ${V[k].score}점`).join(', ')}` })}</div>
       </div>
       <dl class="cover-facts">
         <div><dt>첫째 가치</dt><dd>${esc(nm(top))}<small>${signed(V[top].c)}</small></dd></div>

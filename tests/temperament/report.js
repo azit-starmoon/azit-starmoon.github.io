@@ -1,5 +1,6 @@
 // AZIT : Star&Moon — 기질과 성품 검사 결과지
 import { esc, fmtDate, resultCode } from '../../assets/js/ui.js';
+import { typeArt } from '../../assets/js/typeart.js';
 import { wireToc } from '../../assets/js/toc.js';
 import { starGlyph } from '../../assets/js/charts.js';
 import { DIMS, TEMP_ORDER, CHAR_ORDER, DIM_ORDER, GROUPS } from './items.js';
@@ -69,14 +70,16 @@ export function renderReport(el, rec, ctx = {}) {
   const cover = `<header class="sky cover">
     <div class="col">
       <div class="cover-top"><span class="doc">기질과 성품 검사 결과지</span><span class="cover-when">${esc(fmtDate(rec.createdAt))}${ctx.rid ? `<br>결과 코드 ${esc(resultCode(ctx.rid))}` : ''}</span></div>
-      <p class="cover-name"><strong>${esc(name)}</strong> 님은</p>
-      <div class="cover-hero cover-hero--stack">
-        <div>
-          <p class="cp-kicker">타고난 기질</p>
-          <h1 class="cover-headline">${esc(T.name)}</h1>
-          <p class="cp-tag">${esc(jo(T.title, '이고', '고'))}, 자라 온 성품은 <strong>${esc(S.adj)}</strong> 쪽에 가까워요</p>
-        </div>
-        <div class="cover-figure cp-cover-fig">${tcRose(d, { size: 230, title: `기질과 성품: ${DIM_ORDER.map((k) => `${DIMS[k].name} ${d[k].score}`).join(', ')}` })}${legend}</div>
+      <div class="cover-hero cover-hero--art temperament-art-hero">
+        <figure class="cover-art">
+          <div class="cover-art-frame">${typeArt('temperament', s.ttype, { alt: `${T.name} 그림`, eager: true })}</div>
+          <figcaption>
+            <p class="cover-name cp-kicker"><strong>${esc(name)}</strong> 님의 타고난 기질은</p>
+            <h1 class="cover-headline">${esc(T.name)}</h1>
+            <p class="cp-tag">${esc(jo(T.title, '이고', '고'))}, 자라 온 성품은 <strong>${esc(S.adj)}</strong> 쪽에 가까워요</p>
+          </figcaption>
+        </figure>
+        <div class="cover-figure cover-figure--side cover-figure--keep cp-cover-fig">${tcRose(d, { size: 230, title: `기질과 성품: ${DIM_ORDER.map((k) => `${DIMS[k].name} ${d[k].score}`).join(', ')}` })}${legend}</div>
       </div>
       <dl class="cover-facts">
         <div><dt>두드러진 기질</dt><dd>${esc(DIMS[t0].name)}<small>${esc(TEMP_LABEL[t0dir])}, ${d[t0].score}점</small></dd></div>

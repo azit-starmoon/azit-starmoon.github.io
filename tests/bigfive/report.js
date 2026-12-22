@@ -1,5 +1,6 @@
 // AZIT : Star&Moon — 성격 5요인 검사 결과지
 import { esc, fmtDate, resultCode } from '../../assets/js/ui.js';
+import { typeArt } from '../../assets/js/typeart.js';
 import { wireToc } from '../../assets/js/toc.js';
 import { b5Star, quadrant, starGlyph } from '../../assets/js/charts.js';
 import { DOMAINS, FACET_TEXT, STYLES, LEVEL_LABEL } from './content.js';
@@ -38,13 +39,16 @@ export function renderReport(el, rec, ctx = {}) {
   const cover = `<header class="sky cover">
     <div class="col">
       <div class="cover-top"><span class="doc">성격 5요인 검사 결과지</span><span class="cover-when">${esc(fmtDate(rec.createdAt))}${ctx.rid ? `<br>결과 코드 ${esc(resultCode(ctx.rid))}` : ''}</span></div>
-      <p class="cover-name"><strong>${esc(name)}</strong> 님은</p>
-      <div class="cover-hero cover-hero--stack">
-        <div>
-          <h1 class="cover-headline">${esc(headline)}</h1>
-          <p class="cover-tagline">${D[d1].level === 'mid' ? '다섯 영역이 모두 중간 범위에 있어, 상황에 따라 다양한 모습을 고르게 꺼내 써요.' : `${esc(DOMAINS[d1].levels[D[d1].level].title)}의 모습이 가장 뚜렷해요.`}</p>
-        </div>
-        <div class="cover-figure">${b5Star(scores, { animate: true, size: 320 })}</div>
+      <div class="cover-hero cover-hero--art bigfive-art-hero">
+        <figure class="cover-art">
+          <div class="cover-art-frame">${typeArt('bigfive', (D[d1].level === 'mid' ? 'even' : `${d1}-${D[d1].level}`), { alt: `${headline} 그림`, eager: true })}</div>
+          <figcaption>
+            <p class="cover-name"><strong>${esc(name)}</strong> 님은</p>
+            <h1 class="cover-headline">${esc(headline)}</h1>
+            <p class="cover-tagline">${D[d1].level === 'mid' ? '다섯 영역이 모두 중간 범위에 있어, 상황에 따라 다양한 모습을 고르게 꺼내 써요.' : `${esc(DOMAINS[d1].levels[D[d1].level].title)}의 모습이 가장 뚜렷해요.`}</p>
+          </figcaption>
+        </figure>
+        <div class="cover-figure cover-figure--side cover-figure--keep">${b5Star(scores, { animate: true, size: 320 })}</div>
       </div>
       <dl class="b5-chips">${DOMAIN_ORDER.map((d) => `<div class="b5-chip"><dt class="nm"><i style="background:${DOMAINS[d].color}"></i>${esc(DOMAINS[d].name)}</dt><dd class="sc" style="margin:0">${D[d].score}</dd><dd class="lv" style="margin:0">${LEVEL_LABEL[D[d].level]}</dd></div>`).join('')}</dl>
     </div>

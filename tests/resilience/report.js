@@ -1,5 +1,6 @@
 // AZIT : Star&Moon — 회복탄력성 검사 결과지
 import { esc, fmtDate, resultCode } from '../../assets/js/ui.js';
+import { typeArt } from '../../assets/js/typeart.js';
 import { wireToc } from '../../assets/js/toc.js';
 import { starGlyph } from '../../assets/js/charts.js';
 import { FACTORS, FACTOR_ORDER, DOMAINS, DOMAIN_ORDER } from './items.js';
@@ -40,14 +41,16 @@ export function renderReport(el, rec, ctx = {}) {
   const cover = `<header class="sky cover">
     <div class="col">
       <div class="cover-top"><span class="doc">회복탄력성 검사 결과지</span><span class="cover-when">${esc(fmtDate(rec.createdAt))}${ctx.rid ? `<br>결과 코드 ${esc(resultCode(ctx.rid))}` : ''}</span></div>
-      <p class="cover-name"><strong>${esc(name)}</strong> 님은</p>
-      <div class="cover-hero cover-hero--stack">
-        <div>
-          <p class="cp-kicker">회복탄력성 ${s.total}점 · ${esc(LEVEL_LABEL[s.level])}</p>
-          <h1 class="cover-headline">${esc(overall.title)}</h1>
-          <p class="cp-tag">${F[top3[0]].score >= 62 ? '가장 든든한 힘은' : '지금 가장 많이 기대는 힘은'} <strong>${esc(jo(FACTORS[top3[0]].name, '이에요', '예요'))}</strong></p>
-        </div>
-        <div class="cover-figure cp-cover-fig">${resilRose(F, { size: 240, center: s.total, title: `아홉 요인: ${FACTOR_ORDER.map((k) => `${FACTORS[k].name} ${F[k].score}`).join(', ')}` })}</div>
+      <div class="cover-hero cover-hero--art resilience-art-hero">
+        <figure class="cover-art">
+          <div class="cover-art-frame">${typeArt('resilience', s.anchor, { alt: `${anchor.title} 그림`, eager: true })}</div>
+          <figcaption>
+            <p class="cover-name cp-kicker"><strong>${esc(name)}</strong> 님의 회복탄력성은 <span class="nw">${s.total}점 · ${esc(LEVEL_LABEL[s.level])}</span></p>
+            <h1 class="cover-headline">${esc(overall.title)}</h1>
+            <p class="cp-tag">${esc(anchor.title)}</p>
+          </figcaption>
+        </figure>
+        <div class="cover-figure cover-figure--side cover-figure--keep cp-cover-fig">${resilRose(F, { size: 240, center: s.total, title: `아홉 요인: ${FACTOR_ORDER.map((k) => `${FACTORS[k].name} ${F[k].score}`).join(', ')}` })}</div>
       </div>
       <dl class="cover-facts">
         ${DOMAIN_ORDER.map((d) => `<div><dt>${esc(DOMAINS[d].name)}</dt><dd>${D[d]}<small>${esc(DOMAINS[d].lead)}</small></dd></div>`).join('')}
