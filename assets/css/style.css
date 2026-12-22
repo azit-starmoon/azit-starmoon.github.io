@@ -2927,3 +2927,4 @@ table.list .r-owner .r-move { display: inline-flex; min-height: 26px; margin-top
 .gd-note { margin: 8px 0 0; color: var(--ink-2); font-size: var(--fs-s); line-height: 1.6; }
 .mb-nb { white-space: nowrap; }
 .mb-scene-key { margin: 14px 4px 0; font-size: var(--fs-s); line-height: 1.7; color: var(--ink-2); word-break: keep-all; }
+.mb-report .cp-facts { margin-bottom: 0; }
