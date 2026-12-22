@@ -103,6 +103,7 @@ const NEAR = {
   hsp: { cat: 'state', cuts: [['load', 50], ['rest', 50]] },
   hspnow: { cat: 'state', cuts: [['load', 50], ['rest', 50]] },
   rumination: { cat: 'type', cuts: [['br', 50], ['rf', 50]] },
+  mbti: { cat: 'type', cuts: [['axes.ei.score', 50], ['axes.sn.score', 50], ['axes.tf.score', 50], ['axes.jp.score', 50]] },
   temperament: { cat: 'ttype', cuts: [['dims.ns.score', 50], ['dims.ha.score', 50], ['dims.rd.score', 50]] },
 };
 
@@ -123,6 +124,7 @@ const CATS = {
   coping: ['style'],
   resilience: ['level', 'anchor'],
   esteem: ['type'],
+  mbti: ['type', 'extras.at.letter', 'extras.ao.letter', 'extras.hc.letter'],
   temperament: ['ttype', 'shape'],
   lifestory: ['state'],
   differentiation: ['style', 'level'],
