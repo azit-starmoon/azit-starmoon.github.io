@@ -3,6 +3,7 @@ import { ready, getResult, getMember, getShare, createShare, revokeShare, delete
 import { requireApproved } from '../guard.js';
 import { requireUnlock, watchLock } from '../lock.js';
 import { loadTest, codeOf } from '../registry.js';
+import { finishReport } from '../toc.js';
 
 const box = document.querySelector('[data-report]');
 const q = new URLSearchParams(location.search);
@@ -18,6 +19,7 @@ function gate(title, text, extra = '') {
 function draw(def, el, rec, ctx, ask) {
   try {
     def.render(el, rec, ctx);
+    finishReport(el, ctx);
   } catch (err) {
     console.error(err);
     el.innerHTML = `<div class="wrap"><div class="gate"><h1>결과지를 그리지 못했어요</h1><p>결과는 그대로 저장되어 있어요. 새로고침해도 같으면 ${esc(ask)}에게 알려 주세요.</p></div></div>`;

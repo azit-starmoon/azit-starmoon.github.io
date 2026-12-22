@@ -20,7 +20,7 @@ PLAN = {
     'enneagram/5': ('height',  (90, 22, 389, 577), 'left', 0, 1.0),  # 책이 왼쪽 끝에서 잘린 원본 → 왼쪽에 붙임
     'enneagram/6': ('fill',    (46, 30, 428, 569), .5, .35, 1.0),   # 오른쪽 종이 그림자 안쪽
     'enneagram/7': ('contain', (24, 22, 398, 577), None, 0, 1.0),
-    'enneagram/8': ('height',  (84, 22, 394, 577), 'right', .3, 1.0),  # 오토바이가 오른쪽 끝에서 잘린 원본 → 오른쪽에 붙임
+    'enneagram/8': ('height',  (84, 22, 394, 577), ('right', 1.15, .45), .3, 1.0),  # 오토바이가 원본 오른쪽 끝에서 잘림 → 오른쪽에 붙이고 1.15배(v4: 왼쪽 빈 종이 30%→25%)
     'enneagram/9': ('fill',    (88, 39, 391, 551), .55, 0, 1.0),
     'attachment/anxious':  ('fill', (84, 112, 400, 498), .45, .35, 1.0),  # 붓 자국 가장자리 안쪽만
     'attachment/avoidant': ('height', (37, 26, 441, 577), None, 0, 1.0),
@@ -28,6 +28,29 @@ PLAN = {
     'attachment/secure':   ('fill', (59, 26, 420, 573), .55, 0, .86),
 }
 MARGIN = 0.06
+# 커튼 옆 하얀 틈(원본 종이가 비친 곳)을 둘레 벽·커튼 색으로 메우는 그림 (v4)
+FILL_GAPS = {'attachment/anxious'}
+
+def fill_gaps(a):
+    import cv2  # pip install opencv-python-headless
+    L = a @ [.299, .587, .114]
+    n, lab, st, _ = cv2.connectedComponentsWithStats((L > 222).astype(np.uint8))
+    h, w = a.shape[:2]
+    rng = np.random.default_rng(3)
+    out = a.copy()
+    for i in range(1, n):
+        x, y, bw, bh, area = st[i]
+        edge = x == 0 or y == 0 or x + bw >= w or y + bh >= h
+        if area < 1500 and not (edge and area > 100):
+            continue  # 촛불·접시 같은 작은 밝은 곳은 그대로
+        k = cv2.dilate((lab == i).astype(np.uint8), np.ones((5, 5), np.uint8))
+        ring = cv2.dilate(k, np.ones((25, 25), np.uint8)) - cv2.dilate(k, np.ones((7, 7), np.uint8))
+        rp = a[ring > 0]; Lr = rp @ [.299, .587, .114]
+        base = np.median(rp[Lr > np.percentile(Lr, 55)], 0)
+        tex = cv2.GaussianBlur(cv2.resize(rng.normal(0, 1, (h // 6, w // 2)), (w, h), interpolation=cv2.INTER_CUBIC), (0, 0), 2)
+        soft = cv2.GaussianBlur(k.astype(float), (0, 0), 2.2)[..., None]
+        out = out * (1 - soft) + base[None, None, :] * (1 + .035 * tex[..., None]) * soft
+    return out
 
 def texture():
     rng = np.random.default_rng(7)
@@ -64,14 +87,18 @@ def process(key):
             nw = round(h * W / H); ox = (w - nw) // 2; a = a[:, ox:ox + nw]
         else:               # 세로가 남으면 pos 비율로 위아래 자름
             nh = round(w * H / W); oy = round((h - nh) * pos); a = a[oy:oy + nh]
-        return resize(a, W, H)
+        a = resize(a, W, H)
+        return fill_gaps(a) if key in FILL_GAPS else a
     # 종이색 맞추기: 그림 속 종이를 흰색으로 → 같은 종이 위에 곱하기
     p = paper_of(a)
     a = np.clip(a / p * 255, 0, 255)
     canvas = np.full((H, W, 3), 255.0)
     if mode == 'height':
-        s = H / h; nw, nh = round(w * s), H
+        zoom, vpos = 1.0, .5
+        if isinstance(pos, tuple): pos, zoom, vpos = pos
+        s = H * zoom / h; nw, nh = round(w * s), round(h * s)
         img = resize(a, nw, nh)
+        oy = round((nh - H) * vpos); img = img[oy:oy + H]
         ox = 0 if pos == 'left' else (W - nw) if pos == 'right' else (W - nw) // 2
         canvas[:, ox:ox + nw] = img[:, :W - ox] if nw > W else img
     else:  # contain: 인물 영역을 찾아 여백 6%로 크게

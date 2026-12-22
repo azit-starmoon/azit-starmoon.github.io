@@ -5,7 +5,7 @@
   --card: #ffffff;
   --ink: #1f2544;
   --ink-2: #555c7b;
-  --ink-3: #868ca7;
+  --ink-3: #666c8c; /* v4: 흰 바탕 5.1:1 · 연한 바탕 4.5:1 이상 */
   --line: #e2e6f1;
   --line-2: #eef1f8;
   --tint: #f1f3fb;
@@ -2826,4 +2826,52 @@ table.list .r-owner .r-move { display: inline-flex; min-height: 26px; margin-top
 @media print {
   .cover-art { break-inside: avoid; }
   .cover-art-frame { -webkit-print-color-adjust: exact; print-color-adjust: exact; box-shadow: none; }
+}
+
+/* ═══ v4: 결과지 읽기 순서·글씨·누르는 자리 (12-22 점검 1~8번) ═══ */
+/* 4. 성향 유형: '점수와 근거'는 내 이야기 뒤 부록으로 접어 둔다 */
+.evidence { margin-top: 56px; border-top: 1px solid var(--line); padding-top: 28px; }
+.evidence-head { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: center; }
+.evidence-title { margin: 0; font-size: var(--fs-l); }
+.evidence-lead { grid-column: 1; margin: 0; color: var(--ink-2); font-size: var(--fs-s); }
+.evidence-toggle { grid-column: 2; grid-row: 1 / span 2; min-height: 44px; }
+.evidence[data-collapsed] .evidence-body { display: none; }
+.evidence-body > .rsec:first-child { margin-top: 28px; }
+@media (max-width: 600px) {
+  .evidence-head { grid-template-columns: 1fr; }
+  .evidence-toggle { grid-column: 1; grid-row: auto; width: 100%; margin-top: 12px; }
+}
+@media print { .evidence[data-collapsed] .evidence-body { display: block; } .evidence-toggle { display: none; } }
+.pdf-body .evidence[data-collapsed] .evidence-body { display: block; }
+.pdf-body .evidence-toggle { display: none; }
+
+/* 3. 심리도식: 바라는 마음이 제목, 마음속 목소리는 작게 */
+.cover .sch-rule { font-family: var(--font-sans); font-size: var(--fs-b); line-height: 1.6; color: var(--ink-2); margin: 10px 0 6px; }
+
+/* 5. 휴대폰 표지는 그림·이름·한 줄만. 낱말 칸은 '한눈에 보기' 아래로 */
+.cover-facts--after { display: none; }
+@media (max-width: 600px) {
+  .cover-facts--cover { display: none; }
+  .cover-facts--after { display: grid; margin-top: 20px; }
+}
+
+/* 6. 작은 글씨 키우기(최소 13px, 그림 속 눈금 12px) */
+.duel-dim .dl, .duel-dim .ds { font-size: 13px; }
+.q-lab { font-size: 11px; }
+.am-ax, .am-tick, .hs-ax, .hf-total-lab { font-size: 12px; }
+
+/* 7. 누르는 자리 44px */
+.report-actions .btn, .shared-note .btn, .evidence .btn, .account .btn { min-height: 44px; }
+.avatar-btn { width: 44px; height: 44px; }
+@media (max-width: 1199px) { .toc a { min-height: 44px; } }
+@media (max-width: 600px) {
+  .toc { transition: opacity .2s var(--ease-out), transform .2s var(--ease-out); }
+  .toc.toc--away { opacity: 0; transform: translateY(-8px); pointer-events: none; }
+}
+@media (prefers-reduced-motion: reduce) { .toc { transition: none; } }
+/* 2. 공유 화면에서 '응답' 칸이 빠져 세 칸만 남을 때: 빈자리·외톨이 칸 없게 */
+.cover-facts:has(> div:nth-child(3):last-child) { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 600px) {
+  .cover-facts:has(> div:nth-child(3):last-child) { grid-template-columns: repeat(2, 1fr); }
+  .cover-facts > div:nth-child(3):last-child { grid-column: 1 / -1; }
 }

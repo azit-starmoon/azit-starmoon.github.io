@@ -40,7 +40,7 @@ export function renderReport(el, rec, ctx = {}) {
 
   // ── 표지 ─────────────────────────────────────
   const lead = active.length
-    ? { h: SCHEMAS[active[0]].name, t: `‘${SCHEMA_TEXT[active[0]].rule}’`, sub: active.length > 1 ? `이 규칙을 포함해 ${active.length}개의 규칙이 마음속에서 작동하고 있어요.` : '이 규칙이 마음속에서 가장 뚜렷하게 작동하고 있어요.' }
+    ? { h: SCHEMA_TEXT[active[0]].need, t: `이 마음이 채워지지 않을 때, ‘${SCHEMA_TEXT[active[0]].rule}’ 같은 목소리가 들릴 수 있어요.`, sub: active.length > 1 ? `${jo(SCHEMAS[active[0]].name, '을', '를')} 포함해 ${active.length}개의 규칙이 마음속에서 작동하고 있어요.` : `${SCHEMAS[active[0]].name} 규칙이 마음속에서 가장 뚜렷하게 작동하고 있어요.` }
     : { h: '두드러진 규칙이 없어요', t: '18가지 규칙이 모두 약하게 나타나요', sub: top.length ? '그중 상대적으로 높게 나온 규칙을 함께 살펴봐요.' : '지금은 크게 작동하는 규칙이 보이지 않아요.' };
   const cover = `<header class="sky cover">
     <div class="col">
@@ -48,7 +48,7 @@ export function renderReport(el, rec, ctx = {}) {
       <p class="cover-name"><strong>${esc(name)}</strong> 님의 마음속 규칙</p>
       <div class="cover-hero cover-hero--stack">
         <div>
-          ${active.length ? `<p class="sch-kicker"><i style="background:${DOMAIN_COLOR[SCHEMAS[active[0]].d]}"></i>가장 강하게 작동하는 규칙</p>` : ''}
+          ${active.length ? `<p class="sch-kicker"><i style="background:${DOMAIN_COLOR[SCHEMAS[active[0]].d]}"></i>지금 가장 크게 바라는 마음</p>` : ''}
           <h1 class="cover-headline">${esc(lead.h)}</h1>
           <p class="sch-rule">${esc(lead.t)}</p>
           <p class="cover-tagline">${esc(lead.sub)}</p>
@@ -61,7 +61,7 @@ export function renderReport(el, rec, ctx = {}) {
         <div><dt>작동하는 규칙</dt><dd>${active.length}개<small>18가지 가운데</small></dd></div>
         <div><dt>가장 무거운 영역</dt><dd>${esc(heavy.name)}<small>작동 ${s.domains[heavy.id].active}개</small></dd></div>
         <div><dt>주된 대처</dt><dd>${esc(COPING_TEXT[primary].name)}<small>${s.copingTie ? `${esc(jo(COPING_TEXT[second].name, '과', '와'))} 비슷해요` : esc(COPING_TEXT[primary].short)}</small></dd></div>
-        <div><dt>가장 높은 점수</dt><dd>${S[s.ordered[0]].score}<small>${esc(SCHEMAS[s.ordered[0]].name)}</small></dd></div>
+        <div><dt>가장 강한 규칙</dt><dd>${esc(SCHEMAS[s.ordered[0]].name)}<small>18가지 가운데 가장 높아요</small></dd></div>
       </dl>
     </div>
   </header>`;

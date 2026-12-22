@@ -10,6 +10,7 @@
 //     - 안드로이드: '모두 받기'로 차례로 내려받고, 공유 창도 함께 쓸 수 있다.
 //     어느 쪽이든 창에 파일 목록이 남아서, 안 받아진 파일은 하나씩 눌러 받을 수 있다.
 // 볼 수 있는 결과만 그리고(결과지와 같은 권한), 못 연 건은 창에 알린다. 결과지 내용은 기기 밖으로 보내지 않는다.
+import { finishReport } from './toc.js';
 import { esc } from './ui.js';
 import { getResult } from './backend.js';
 import { TESTS, groupIds, loadTest, codeOf } from './registry.js';
@@ -105,6 +106,7 @@ async function makeOne(frame, h2c, it, scale, isCancelled) {
   root.innerHTML = '<div class="pdf-sheet" data-sheet></div>';
   const sheet = root.firstElementChild;
   it.def.render(sheet, it.rec, { shared: false, rid: it.rid });
+  finishReport(sheet, { shared: false });
   const code = codeOf(it.rec.testId);
   const dc = sheet.querySelector('.cover-top .doc');
   if (code && dc && !dc.querySelector('.doc-code')) dc.insertAdjacentHTML('afterbegin', `<span class="doc-code">${esc(code)}</span>`);

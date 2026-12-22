@@ -79,20 +79,20 @@ export function renderReport(el, rec, ctx = {}) {
   // ── 목차 ─────────────────────────────────────
   const tocItems = [
     ['summary', '요약'],
-    ['scores', '유형 점수'],
-    ['motive', '동기 비교'],
-    ...(s.confidence !== 'high' && second ? [['compare', '함께 읽을 유형']] : []),
     ['core', `${core}번 이야기`],
     ['wing', '날개'],
     ['arrows', '성장과 스트레스'],
     ['love', '관계'],
     ['work', '일'],
+    ['growth', '성장 제안'],
+    ['scores', '유형 점수'],
+    ['motive', '동기 비교'],
+    ...(s.confidence !== 'high' && second ? [['compare', '함께 읽을 유형']] : []),
     ['tritype', '트라이타입'],
     ['centers', '세 중심'],
     ['instinct', '본능'],
     ['groups', '행동 방식'],
     ['style', '응답 경향'],
-    ['growth', '성장 제안'],
   ];
   const toc = `<nav class="toc no-print" aria-label="결과지 목차"><div class="toc-inner">${tocItems
     .map(([id, label]) => `<a href="#r-${id}">${esc(label)}</a>`)
@@ -101,14 +101,13 @@ export function renderReport(el, rec, ctx = {}) {
   // ── 요약 ─────────────────────────────────────
   let confLine = conf.note;
   if (s.confidence === 'mid' && second) confLine = `핵심 유형이 비교적 뚜렷하지만, ${tName(second)}의 특징도 함께 나타나요.`;
-  if (s.confidence === 'low' && second) confLine = `${core}번과 ${second}번이 팽팽하게 나타났어요. 아래 ‘함께 읽을 유형’에서 두 유형의 동기를 나란히 비교해 보세요.`;
+  if (s.confidence === 'low' && second) confLine = `${core}번과 ${second}번이 팽팽하게 나타났어요. 아래 ‘점수와 근거’의 ‘함께 읽을 유형’에서 두 유형의 동기를 나란히 비교해 보세요.`;
   const summary = section(
     'summary',
     '한눈에 보기',
     '',
     `<div class="summary-box prose">
       <p>${esc(name)} 님의 핵심 유형은 <strong>${esc(tName(core))}</strong>${hasJong(T.name) ? '이에요' : '예요'}. ${esc(T.tagline)}이에요.</p>
-      <p>마음 가장 깊은 곳에서는 ‘${esc(T.desire)}’을 바라고, ‘${esc(T.fear)}’을 두려워해요.</p>
       <p>날개는 ${s.wing}번(${esc(W ? W.name : '')})이고, 트라이타입은 ${esc(tri.join('-'))}예요. 본능은 ${esc(INSTINCTS[dom].name)} 본능이 가장 앞서서, 같은 ${core}번 중에서도 ‘${esc(sub ? sub.name : '')}’의 모습에 가까워요.</p>
       <p>${esc(confLine)}</p>
     </div>`
@@ -371,7 +370,12 @@ export function renderReport(el, rec, ctx = {}) {
     <div class="closing sky">${starGlyph()}<p>${esc(T.message)}</p><small>${esc(name)} 님의 한국형 성향 유형 검사 결과지</small></div>`
   );
 
-  el.innerHTML = `${cover}${toc}<div class="report col">${summary}${scores}${motive}${compare}${coreSec}${wing}${arrows}${love}${work}${tritype}${centersSec}${instSec}${groups}${style}${growth}</div>`;
+  // 내 이야기를 먼저 읽고, 점수와 근거는 아래에 접어 둔다 (목차로 누르거나 '펼쳐 보기'로 열림)
+  const evidence = `<section class="evidence" data-evidence data-collapsed>
+    <div class="evidence-head"><h2 class="evidence-title">점수와 근거</h2><p class="evidence-lead">${core}번으로 읽은 까닭을 점수와 응답으로 자세히 보여 드려요.</p><button type="button" class="btn btn--ghost evidence-toggle" data-evidence-toggle aria-expanded="false">펼쳐 보기</button></div>
+    <div class="evidence-body">${scores}${motive}${compare}${tritype}${centersSec}${instSec}${groups}${style}</div>
+  </section>`;
+  el.innerHTML = `${cover}${toc}<div class="report col">${summary}${coreSec}${wing}${arrows}${love}${work}${growth}${evidence}</div>`;
   wireToc(el);
 }
 
