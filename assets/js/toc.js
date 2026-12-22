@@ -78,18 +78,18 @@ export function wireEvidence(el) {
   }));
 }
 
-// 모든 결과지 공통 마무리: 위로 카드는 언제나 맨 끝, 공유 화면(받는 분)에는 상담사용 응답 점검을 빼고 보여 준다
+// 모든 결과지 공통 마무리: 위로 카드는 언제나 맨 끝, 공유 화면(받는 분)에는 상담사용 응답 점검을 빼고 보여 준다 (PDF는 표지 '응답' 칸만 뺌)
 export function finishReport(el, ctx) {
   const report = el.querySelector('.report');
   if (!report) return;
-  if (ctx.shared) {
-    el.querySelectorAll('#r-check, .toc a[href="#r-check"]').forEach((n) => n.remove());
+  if (ctx.shared) el.querySelectorAll('#r-check, .toc a[href="#r-check"]').forEach((n) => n.remove());
+  // 표지 '응답 확인 필요' 칸은 상담사 화면에만. 받는 분이 보는 공유 화면과 PDF에서는 뺀다.
+  if (ctx.shared || ctx.pdf) {
     el.querySelectorAll('.cover-facts > div').forEach((d) => { if ((d.querySelector('dt') || {}).textContent === '응답') d.remove(); });
   }
-  // 위로 카드는 이야기의 맨 끝. 접어 둔 '점수와 근거'(부록)가 있으면 그 바로 앞에 둔다.
+  // 위로 카드는 언제나 맨 끝(접어 둔 '점수와 근거'보다도 뒤). 위로의 말로 끝나게.
   const closing = report.querySelector('.closing');
-  const appendix = report.querySelector(':scope > [data-evidence]');
-  if (closing) report.insertBefore(closing, appendix || null);
+  if (closing) report.appendChild(closing);
   // 휴대폰에서는 표지의 어려운 낱말 칸(날개·본능 등)을 '한눈에 보기' 아래로 내린다(넓은 화면은 표지 그대로)
   const art = el.querySelector('.cover-hero--art');
   const facts = art && el.querySelector('.cover .cover-facts');

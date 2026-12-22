@@ -106,7 +106,7 @@ async function makeOne(frame, h2c, it, scale, isCancelled) {
   root.innerHTML = '<div class="pdf-sheet" data-sheet></div>';
   const sheet = root.firstElementChild;
   it.def.render(sheet, it.rec, { shared: false, rid: it.rid });
-  finishReport(sheet, { shared: false });
+  finishReport(sheet, { shared: false, pdf: true });
   const code = codeOf(it.rec.testId);
   const dc = sheet.querySelector('.cover-top .doc');
   if (code && dc && !dc.querySelector('.doc-code')) dc.insertAdjacentHTML('afterbegin', `<span class="doc-code">${esc(code)}</span>`);
