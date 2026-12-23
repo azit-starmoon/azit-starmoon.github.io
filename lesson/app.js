@@ -6,6 +6,7 @@ import { Refs, BOOKS } from './refs.js';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 // 새 교안을 적을 때 보여 주는 제안. 직접 적은 주제와 상황이 늘 앞에 온다.
+const CLOTH = ['#6e2a22', '#23493a', '#27395a', '#7a5320', '#4a2b3f', '#3c4a2a', '#59311d', '#2c4a52']; // 책 천 색
 const TOPICS = ['하나님', '예수님', '성령', '말씀', '기도', '믿음', '사랑', '구원', '예배', '전도', '교회'];
 const SITUATIONS = ['새신자', '낙심될 때', '아플 때', '관계가 힘들 때', '시험을 만날 때', '가정', '진로', '슬픔을 겪을 때'];
 
@@ -191,6 +192,12 @@ function drawHome() {
   const narrowed = q || pick.topics || pick.situations;
   $('count').textContent = !ready && !lessons.length ? '교안을 불러오고 있어요' : !lessons.length ? '첫 교안을 기다리고 있어요'
     : ref && !ref.bad ? `${ref.label}이 들어간 교안 ${list.length}개` : narrowed ? `찾은 교안 ${list.length}개` : `모든 교안 ${list.length}개`;
+  // 책장은 아래 목록과 같은 교안을 책등으로 보여 준다. 읽어 주는 기기와 키보드는 목록을 쓴다
+  const shelfTopics = tally('topics').map((x) => x[0]);
+  $('books').innerHTML = list.map((l) => {
+    const k = shelfTopics.indexOf(l.topics?.[0]), len = parts(l).study.length, h = [...l.title].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 997, 7);
+    return `<a class="book" tabindex="-1" href="#l-${esc(l.id)}" title="${esc(l.title)}" style="--c:${CLOTH[(k + CLOTH.length) % CLOTH.length]};--w:${Math.min(62, 40 + Math.round(len / 500))}px;--h:${178 + (h % 6) * 7}px"><span>${esc(l.title.replace(/\s*\(.*\)$/, ''))}</span></a>`;
+  }).join('');
   $('list').innerHTML = list.map((l) => {
     const n = notesOf(l.id).length;
     return `<a class="card" href="#l-${esc(l.id)}">${tags(l)}<h3>${esc(l.title)}</h3>${l.summary ? `<p>${esc(l.summary)}</p>` : ''}<p class="meta">근거성구 ${refsOf(l).length}개${n ? `, 팁과 예시 ${n}개` : ''}</p></a>`;
