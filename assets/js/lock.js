@@ -25,6 +25,7 @@ const COPY = {
   },
 };
 const LEN = 4;
+const LESSON_LEN = 6; // 교안 코드만 여섯 자리. 앞 네 자리가 맞으면 칸이 둘 늘어난다
 const MAX_FAILS = 5;
 const COOLDOWN = 30e3;
 
@@ -133,10 +134,13 @@ function showLock(kind, opts) {
   const count = root.querySelector('[data-count]');
   const keys = [...root.querySelectorAll('.keypad button')];
   let code = '';
+  let len = LEN;
   let busy = false;
   let timer = null;
 
   const paint = () => {
+    if (code.length < LEN) len = LEN;
+    if (dots.children.length !== len) dots.innerHTML = '<i></i>'.repeat(len);
     [...dots.children].forEach((d, i) => d.classList.toggle('on', i < code.length));
     count.textContent = code.length ? `${code.length}자리 입력` : '';
   };
@@ -163,6 +167,19 @@ function showLock(kind, opts) {
 
   async function submit() {
     busy = true;
+    if (kind === 'test' && !isDemo && LOCKS.lesson) {
+      try {
+        if (code.length === LEN && (await digest('lesson-head', code)) === LOCKS.lessonHead) {
+          len = LESSON_LEN; busy = false; paint();
+          return;
+        }
+        if (code.length === LESSON_LEN && (await digest('lesson', code)) === LOCKS.lesson) {
+          try { sessionStorage.setItem('azit:lesson', '1'); } catch (e) { /* 저장 못 하면 교안 방이 첫 화면으로 돌려보낸다 */ }
+          location.href = new URL('lesson/', location.href).href;
+          return;
+        }
+      } catch (e) { /* 아래에서 처리 */ }
+    }
     let ok = false;
     try {
       ok = isDemo ? code === DEMO_CODE : (await digest(kind, code)) === LOCKS[kind];
@@ -212,11 +229,11 @@ function showLock(kind, opts) {
   function press(k) {
     if (busy || cooldownLeft()) return;
     if (k === 'del') { code = code.slice(0, -1); paint(); return; }
-    if (code.length >= LEN) return;
+    if (code.length >= len) return;
     if (msg.textContent && !cooldownLeft()) msg.textContent = '';
     code += k;
     paint();
-    if (code.length === LEN) submit();
+    if (code.length === len) submit();
   }
 
   const onKey = (e) => {
