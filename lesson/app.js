@@ -31,7 +31,7 @@ const rich1 = (s, ctx) => inline(s, ctx)
   .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 const row = (l) => l.trim().replace(/^\||\|$/g, '').split('|').map((x) => x.trim());
 // 글 모양. 줄 맨 앞의 표시로 정한다. 빈 줄은 문단 나눔
-//   # 제목   ## 작은 제목   - 목록   > 요 3:16 성구 본문   -> 이름: 설명 순서 그림   | 가 | 나 | 표   ? 질문  = 답
+//   # 제목   ## 작은 제목   - 목록   > 요 3:16 접어 둔 성구 본문   -> 이름: 설명 순서 그림   | 가 | 나 | 표   ? 질문  = 답
 // 제목 끝의 (새로 씀)은 정리하며 새로 쓴 부분이라는 표시가 된다.
 function rich(s) {
   const lines = String(s ?? '').replace(/\r/g, '').split('\n'), ctx = {};
@@ -58,7 +58,13 @@ function rich(s) {
       flush();
       const a = run(i + 1, /^=\s+(.+)/); i += a.length;
       out += a.length ? `<details class="qa"><summary>${rich1(m[1], ctx)}</summary><p>${a.map((x) => rich1(x[1], ctx)).join('<br>')}</p></details>` : `<p>${rich1(m[1], ctx)}</p>`;
-    } else if ((m = /^>\s*(.+)/.exec(l)) && (r = Refs.exact(m[1])) && !r.bad) { flush(); out += `<blockquote data-v="${esc(r.label)}">${refBtn({ ...r, text: r.label })}<p></p></blockquote>`; }
+    } else if ((r = run(i, /^>\s*(.+)/)).length) {
+      flush(); i += r.length - 1;
+      // 이어진 성구는 한 묶음으로 접어 둔다. 주소로 읽지 못한 줄은 적힌 그대로 보인다
+      const vs = r.map((x) => [x[1], Refs.exact(x[1])]), good = vs.filter(([, v]) => v && !v.bad);
+      if (good.length) out += `<details class="verse"><summary><span>성구 보기 <small>${good.map(([t]) => esc(t)).join(', ')}</small></span></summary>${good.map(([, v]) => `<div data-v="${esc(v.label)}"><b>${esc(v.label)}</b><p></p></div>`).join('')}</details>`;
+      para.push(...vs.filter(([, v]) => !v || v.bad).map(([t]) => t));
+    }
     else para.push(l);
   }
   flush();
@@ -68,7 +74,7 @@ function rich(s) {
 function fillVerses(el) {
   el.querySelectorAll('[data-v]').forEach(async (q) => {
     const r = Refs.exact(q.dataset.v), p = q.querySelector('p');
-    try { const vs = versesOf(await book(r.b), r); p.innerHTML = vs.map((x) => `${vs.length > 1 ? `<sup>${x[1]}</sup>` : ''}${esc(x[2])}`).join(' '); } catch { p.textContent = '본문을 불러오지 못했어요. 주소를 눌러 다시 볼 수 있어요.'; }
+    try { const vs = versesOf(await book(r.b), r); p.innerHTML = vs.map((x) => `${vs.length > 1 ? `<sup>${x[1]}</sup>` : ''}${esc(x[2])}`).join(' '); } catch { p.textContent = '본문을 불러오지 못했어요. 인터넷 연결을 확인하고 페이지를 새로 열어 주세요.'; }
   });
 }
 // 공부하기 쉽게 정리한 교안은 아래쪽에 원문을 함께 둔다
@@ -245,7 +251,7 @@ function drawLesson() {
   $('lesson').innerHTML = `${tags(l)}<h1>${esc(l.title)}</h1>${l.summary ? `<p class="sum">${esc(l.summary)}</p>` : ''}
     <div class="row"><a class="btn ghost small" href="#edit-${esc(l.id)}">고치기</a><button type="button" class="btn ghost small danger" id="del">지우기</button></div>
     <div class="text">${rich(study)}</div>
-    ${rs.length ? `<section class="refs"><h2>근거성구 모아 보기</h2><div>${rs.map((r) => refBtn({ ...r, text: r.label })).join('')}</div></section>` : ''}
+    ${rs.length ? `<details class="refs"><summary>근거성구 ${rs.length}개 모아 보기</summary><div>${rs.map((r) => refBtn({ ...r, text: r.label })).join('')}</div></details>` : ''}
     ${origin ? `<details class="origin"${open ? ' open' : ''}><summary>원문 보기</summary><div class="text">${rich(origin)}</div></details>` : ''}`;
   const hs = [...$('lesson').querySelectorAll('.text h2')].filter((h) => !h.closest('.origin'));
   if (origin && hs.length > 3) {
