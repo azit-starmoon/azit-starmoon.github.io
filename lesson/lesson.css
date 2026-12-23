@@ -13,7 +13,7 @@ h1{font-size:clamp(32px,5vw,46px);line-height:1.15;letter-spacing:-.02em}h2{font
 #top{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}
 #top nav{display:flex;align-items:center;gap:14px}#top nav a:first-child{display:inline-flex;align-items:center;min-height:44px;color:var(--ink2);font-size:15px}
 #top .wrap{display:flex;justify-content:space-between;align-items:center;height:64px}
-#home{display:flex;align-items:center;gap:9px;min-height:44px;font:600 19px var(--serif);text-decoration:none}#home svg{width:24px;fill:#f2b544}
+#logo{display:flex;align-items:center;gap:9px;min-height:44px;font:600 19px var(--serif);text-decoration:none}#logo svg{width:24px;fill:#f2b544}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 20px;border:1px solid transparent;border-radius:99px;background:var(--brand);color:var(--onbrand);font-weight:600;font-size:16px;text-decoration:none;cursor:pointer}
 .btn:disabled{opacity:.5;cursor:default}
 .ghost{background:var(--card);color:var(--ink);border-color:var(--line)}
@@ -72,7 +72,7 @@ fieldset{border:0;margin:26px 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:8
 @media(max-width:899px){#panel{left:0;top:auto;width:auto;max-height:62vh;max-height:62dvh;border:1px solid var(--line);border-radius:24px 24px 0 0;box-shadow:0 -20px 50px -20px #1f2544aa}body.open{padding-bottom:64vh}body.open #toast{top:calc(76px + env(safe-area-inset-top,0px));bottom:auto}}
 @media(max-width:640px){#top nav{gap:10px}#top .btn{padding:0 14px}.hero{grid-template-columns:1fr;gap:8px;padding-block:26px 20px}.pic{order:-1;width:min(230px,62%);margin:auto}.fil{grid-template-columns:1fr}.fil b{line-height:1.9}}
 #toast{position:fixed;z-index:9;left:50%;bottom:24px;translate:-50% 0;display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);padding:10px 20px;border-radius:18px;background:var(--ink);color:var(--bg)}#toast button{color:inherit;font-weight:600}
-#top a{white-space:nowrap}@media(max-width:400px){#home{font-size:16px;gap:5px}#home svg{width:20px}#top nav{gap:8px}#top .btn{font-size:15px;padding:0 12px}}@media(max-width:350px){#home svg{display:none}#top .wrap{padding-inline:14px}}
+#top a{white-space:nowrap}@media(max-width:400px){#logo{font-size:16px;gap:5px}#logo svg{width:20px}#top nav{gap:8px}#top .btn{font-size:15px;padding:0 12px}}@media(max-width:350px){#logo svg{display:none}#top .wrap{padding-inline:14px}}
 /* 손가락으로 쓸 때: 눌림 표시, 회색 번쩍임 없애기, 아래쪽 홈 막대 피하기 */
 @media(hover:hover) and (pointer:fine){.btn:hover{background:var(--deep)}.ghost:hover{background:var(--tint)}.card:hover{border-color:var(--brand)}}
 html{-webkit-tap-highlight-color:transparent}
