@@ -21,7 +21,7 @@
 <header id="top">
   <div class="wrap">
     <a id="home" href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.2 5.6L20 9.3l-4.5 3.8L17 19l-5-3.2L7 19l1.5-5.9L4 9.3l5.8-.7z"/></svg>성경교육 교안</a>
-    <nav><a href="../">아지트로</a><a class="btn" href="#new">새 교안</a></nav>
+    <nav><a href="../">아지트로</a><a href="#bible">성경</a><a class="btn" href="#new">새 교안</a></nav>
   </div>
 </header>
 <p id="alert" class="wrap" role="status" hidden></p>
@@ -59,6 +59,26 @@
       <div id="filters"></div>
       <div class="lhead"><h2 id="count" aria-live="polite"></h2><input type="file" id="file" accept=".json,application/json" hidden><button type="button" class="btn ghost small" id="pickfile">파일에서 가져오기</button></div>
       <div id="list"></div>
+    </div>
+  </section>
+
+  <section id="v-bible" class="wrap col" hidden>
+    <h1>성경</h1>
+    <form id="bform" role="search">
+      <label for="bq">낱말로 구절을 찾거나 성구 주소를 넣어 보세요.</label>
+      <div class="bfind"><input id="bq" type="search" placeholder="예: 겨자씨 믿음, 요 3:16" autocomplete="off" enterkeyhint="search"><button class="btn">찾기</button></div>
+    </form>
+    <div id="b-chapter">
+      <div class="bpick"><label class="sr" for="b-book">책</label><select id="b-book"></select><label class="sr" for="b-chap">장</label><select id="b-chap"></select></div>
+      <h2 id="b-title"></h2>
+      <div id="b-text"></div>
+      <nav class="bnav" aria-label="앞뒤 장"><a class="btn ghost" id="b-prev"></a><a class="btn ghost" id="b-next"></a></nav>
+    </div>
+    <div id="b-search" hidden>
+      <h2 id="b-count" aria-live="polite"></h2>
+      <div class="bpick"><label class="sr" for="b-where">찾을 범위</label><select id="b-where"></select><a class="btn ghost small" id="b-back" href="#bible">읽던 곳으로</a></div>
+      <ol id="b-hits"></ol>
+      <button type="button" class="btn ghost" id="b-more">더 보기</button>
     </div>
   </section>
 
