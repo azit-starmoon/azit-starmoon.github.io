@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>성경교육 교안</title>
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#4a2d1c">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <script>
   // 검사 코드 창에서 교안 코드로 들어온 경우에만 연다. 아니면 첫 화면으로 돌려보낸다.
@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap">
 <link rel="stylesheet" href="lesson.css">
 </head>
 <body>
@@ -28,7 +28,7 @@
 
 <main>
   <section id="v-home">
-    <div class="sky">
+    <div class="wall">
       <div class="wrap hero">
         <div>
           <h1>어떤 말씀을 나눌까요?</h1>
@@ -36,25 +36,26 @@
           <input id="q" type="search" placeholder="예: 위로, 새신자, 요 3:16" autocomplete="off" enterkeyhint="search">
           <div id="qverse" aria-live="polite"></div>
         </div>
-        <svg class="pic" viewBox="0 0 420 330" aria-hidden="true">
+        <svg class="pic" viewBox="0 0 420 300" aria-hidden="true">
           <defs>
-            <linearGradient id="moon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3a0"/><stop offset="1" stop-color="#f2b544"/></linearGradient>
-            <linearGradient id="pgl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe3fb"/></linearGradient>
-            <linearGradient id="pgr" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d3d9f8"/></linearGradient>
-            <mask id="cut"><rect width="420" height="330" fill="#fff"/><circle cx="330" cy="58" r="44" fill="#000"/></mask>
+            <linearGradient id="shade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fae83"/><stop offset=".45" stop-color="#2c7a55"/><stop offset="1" stop-color="#1b5a3e"/></linearGradient>
+            <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a6424"/><stop offset=".4" stop-color="#f0d38a"/><stop offset="1" stop-color="#8f6a2b"/></linearGradient>
+            <linearGradient id="beam" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".62"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></linearGradient>
+            <linearGradient id="pgl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff6df"/><stop offset="1" stop-color="#e2cf9f"/></linearGradient>
+            <linearGradient id="pgr" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#f4e6c2"/><stop offset="1" stop-color="#d8c18c"/></linearGradient>
           </defs>
-          <circle cx="304" cy="74" r="48" fill="url(#moon)" mask="url(#cut)"/>
-          <path class="con" d="M210 214L176 168L122 150L88 92L152 58L214 84L176 168"/>
-          <g class="dots"><circle cx="176" cy="168" r="5"/><circle cx="122" cy="150" r="6"/><circle cx="88" cy="92" r="5"/><circle cx="214" cy="84" r="5"/></g>
-          <path fill="#f2b544" d="M152 40l4.5 13.5L170 58l-13.5 4.5L152 76l-4.5-13.5L134 58l13.5-4.5zM366 150l2.500 7.500L376 160l-7.500 2.500L366 170l-2.500-7.500L356 160l7.500-2.500z"/>
-          <path fill="#2b3796" d="M26 236Q118 216 210 250Q302 216 394 236V312Q302 294 210 324Q118 294 26 312Z"/>
-          <path fill="url(#pgl)" d="M38 222Q130 196 210 240V312Q130 276 38 298Z"/>
-          <path fill="url(#pgr)" d="M382 222Q290 196 210 240V312Q290 276 382 298Z"/>
-          <path fill="none" stroke="#a9b2ea" stroke-width="3" stroke-linecap="round" d="M62 238Q126 222 186 250M62 254Q126 238 186 266M62 270Q110 258 150 268M234 250Q294 222 358 238M234 266Q294 238 358 254M234 282Q280 262 320 264"/>
-          <path fill="#4b5bdb" d="M330 209l16 3v44l-8-7-8 4z"/>
+          <path fill="url(#beam)" d="M176 106H374L418 300H96Z"/>
+          <path fill="url(#metal)" d="M270 100h10v176h-10z"/><path fill="url(#metal)" d="M226 300q0-24 49-26q49 2 49 26z"/><circle cx="275" cy="38" r="7" fill="url(#metal)"/>
+          <path fill="url(#shade)" d="M206 46H344Q372 52 380 104H170Q178 52 206 46Z"/><path fill="none" stroke="#d6f0dd" stroke-opacity=".5" stroke-width="4" stroke-linecap="round" d="M208 60Q194 68 190 88"/><path fill="url(#metal)" d="M166 102h218v7H166z"/>
+          <path fill="none" stroke="#d2ae62" stroke-width="2.5" d="M322 109v40"/><circle cx="322" cy="153" r="4.500" fill="#e9c979"/>
+          <path fill="#5b1f18" d="M22 262Q88 246 124 270Q160 246 226 262V298H22Z"/>
+          <path fill="url(#pgl)" d="M30 252Q92 236 124 264V296Q92 274 30 288Z"/><path fill="url(#pgr)" d="M218 252Q156 236 124 264V296Q156 274 218 288Z"/>
+          <path fill="none" stroke="#a98d58" stroke-width="2" stroke-linecap="round" d="M44 260Q84 252 112 270M44 269Q84 261 112 279M204 260Q164 252 136 270M204 269Q164 261 136 279"/>
+          <path fill="#a53327" d="M176 249l11 1v44l-5.500-6-5.500 5z"/>
         </svg>
       </div>
     </div>
+    <div class="shelf" id="shelf" aria-hidden="true"><div id="books" class="wrap"></div></div>
     <div class="wrap">
       <div id="filters"></div>
       <div class="lhead"><h2 id="count" aria-live="polite"></h2><input type="file" id="file" accept=".json,application/json" hidden><button type="button" class="btn ghost small" id="pickfile">파일에서 가져오기</button></div>
