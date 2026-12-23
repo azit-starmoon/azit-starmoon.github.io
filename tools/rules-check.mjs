@@ -212,6 +212,11 @@ const nshare = (by, extra = {}) => ({ createdBy: by, createdAt: NOW, expiresAt: 
 TREE.nightResults = { [NR]: nres('mem') };
 TREE.nightShares = { [NS]: nshare('mem'), [NSX]: nshare('mem', { createdAt: NOW - 9 * 864e5, expiresAt: NOW - 2 * 864e5 }) };
 
+// 교안 방(lesson/): 교안과 덧붙인 글은 담당자만 읽고 쓴다
+const lesson = (extra = {}) => ({ title: '교안', topics: ['사랑'], situations: ['새신자'], summary: '', body: '요 3:16', refs: '', createdAt: NOW, updatedAt: NOW, ...extra });
+const lnote = (extra = {}) => ({ lesson: 'l1', kind: '팁', text: '덧붙임', createdAt: NOW, ...extra });
+TREE.lessons = { items: { l1: lesson() }, notes: { n1: lnote() } };
+
 // [설명, 누구, 읽기/쓰기, 자리, (쓸 값), 기대]
 const CASES = [
   ['담당자: 모든 결과 보기', 'owner', 'read', 'results', true],
@@ -394,6 +399,20 @@ const CASES = [
   ['숨은 방: 담당자가 공유 멈추기', 'owner', 'write', `nightShares/${NS}`, null, true],
   ['숨은 방: 공유 고쳐 쓰기', 'member', 'write', `nightShares/${NS}/expiresAt`, NOW + 60 * 864e5, false],
   ['숨은 방: 로그인 안 함이 공유 만들기', 'anon', 'write', `nightShares/${NSN}`, nshare('mem'), false],
+  ['교안: 담당자가 모두 보기', 'owner', 'read', 'lessons', true],
+  ['교안: 담당자가 새 교안 저장', 'owner', 'write', 'lessons/items/l2', lesson(), true],
+  ['교안: 담당자가 교안 고치기', 'owner', 'write', 'lessons/items/l1', lesson({ title: '고침' }), true],
+  ['교안: 담당자가 교안 지우기', 'owner', 'write', 'lessons/items/l1', null, true],
+  ['교안: 담당자가 팁 덧붙이기', 'owner', 'write', 'lessons/notes/n2', lnote(), true],
+  ['교안: 제목 없는 교안', 'owner', 'write', 'lessons/items/l2', lesson({ title: '' }), false],
+  ['교안: 모르는 갈래로 덧붙이기', 'owner', 'write', 'lessons/notes/n2', lnote({ kind: '기타' }), false],
+  ['교안: 담당자가 한꺼번에 비우기', 'owner', 'write', 'lessons', null, false],
+  ['교안: 확인 안 된 담당자 주소로 보기', 'fake', 'read', 'lessons', false],
+  ['교안: 관리자가 보기', 'admin', 'read', 'lessons', false],
+  ['교안: 상담사가 보기', 'member', 'read', 'lessons/items/l1', false],
+  ['교안: 상담사가 저장', 'member', 'write', 'lessons/items/l2', lesson(), false],
+  ['교안: 로그인 안 함이 보기', 'anon', 'read', 'lessons', false],
+  ['교안: 로그인 안 함이 덧붙이기', 'anon', 'write', 'lessons/notes/n2', lnote(), false],
 ];
 
 const split = (p) => p.split('/').filter(Boolean);

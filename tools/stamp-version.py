@@ -11,8 +11,8 @@ import json
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-# night/(숨은 방)는 목록에 올리지 않는다: 드러나지 않게, 그리고 data.js를 직접 바꿔 올려도 예전 캐시가 남지 않게.
-SKIP = {'.git', 'firebase', 'tools', 'node_modules', 'night', 'workers'}
+# night/(숨은 방)와 lesson/(교안 방)은 목록에 올리지 않는다: 드러나지 않게, 그리고 data.js를 직접 바꿔 올려도 예전 캐시가 남지 않게.
+SKIP = {'.git', 'firebase', 'tools', 'node_modules', 'night', 'lesson', 'workers'}
 KEEP = ('.html', '.js', '.css', '.webmanifest')
 
 files = sorted(

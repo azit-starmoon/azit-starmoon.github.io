@@ -915,3 +915,18 @@ export async function nightShareStop(token) {
   requireUser();
   await dbRemove(`nightShares/${token}`);
 }
+
+// ── 교안 방(lesson/) ─────────────────────────────
+// lessons/items/{id} 교안, lessons/notes/{id} 교안에 덧붙인 팁·예시·메모. 담당자만 읽고 쓴다
+let lessonDemo = null;
+export async function lessonWatch(cb, onError) {
+  await ready();
+  if (MODE === 'demo') { lessonDemo = () => cb(demoGet('lessons')); lessonDemo(); return; }
+  fb.D.onValue(fb.D.ref(fb.db, 'lessons'), (s) => cb(s.val()), onError);
+}
+// changes: { 'items/아이디': 값 또는 null(지우기) }. 모두 되거나 모두 안 된다
+export async function lessonWrite(changes) {
+  requireUser();
+  await dbUpdate(Object.fromEntries(Object.entries(changes).map(([k, v]) => [`lessons/${k}`, v])));
+  if (lessonDemo) lessonDemo();
+}

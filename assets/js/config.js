@@ -31,4 +31,8 @@ export const LOCKS = {
   result: '2e47771646bdd028ce2e07a14ca12109fbf366873fcf2e8133be925a22f1a996',
   // 검사 코드 창에서 이 번호를 누르면 검사 목록 대신 숨은 방(night/)이 열린다. 'azit-starmoon:hidden:<번호>'의 SHA-256.
   hidden: 'b8ef5de5957a0d6b934032032eb625b247411f7e02dcd9ecd0f59cd2127ac12e',
+  // 검사 코드 창에서 여섯 자리 교안 코드를 누르면 교안 방(lesson/)이 열린다. 'azit-starmoon:lesson:<여섯 자리>'의 SHA-256.
+  lesson: 'e79aa3c1b71af8806fe3c4b968dc41a51bba689b2a0beba703ba995ffea41aee',
+  // 앞 네 자리('azit-starmoon:lesson-head:<네 자리>')가 맞을 때만 두 자리를 더 받는다. 다른 네 자리 번호는 예전처럼 바로 확인한다.
+  lessonHead: '8fa82c49c35be00e1166746d2639f6912980f86e9a71be0bb02760c2ba12d611',
 };
