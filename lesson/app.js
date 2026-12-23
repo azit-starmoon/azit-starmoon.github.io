@@ -6,7 +6,6 @@ import { Refs, BOOKS } from './refs.js';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 // 새 교안을 적을 때 보여 주는 제안. 직접 적은 주제와 상황이 늘 앞에 온다.
-const CLOTH = ['#6e2a22', '#23493a', '#27395a', '#7a5320', '#4a2b3f', '#3c4a2a', '#59311d', '#2c4a52']; // 책 천 색
 const TOPICS = ['하나님', '예수님', '성령', '말씀', '기도', '믿음', '사랑', '구원', '예배', '전도', '교회'];
 const SITUATIONS = ['새신자', '낙심될 때', '아플 때', '관계가 힘들 때', '시험을 만날 때', '가정', '진로', '슬픔을 겪을 때'];
 
@@ -192,15 +191,9 @@ function drawHome() {
   const narrowed = q || pick.topics || pick.situations;
   $('count').textContent = !ready && !lessons.length ? '교안을 불러오고 있어요' : !lessons.length ? '첫 교안을 기다리고 있어요'
     : ref && !ref.bad ? `${ref.label}이 들어간 교안 ${list.length}개` : narrowed ? `찾은 교안 ${list.length}개` : `모든 교안 ${list.length}개`;
-  // 책장은 아래 목록과 같은 교안을 책등으로 보여 준다. 읽어 주는 기기와 키보드는 목록을 쓴다
-  const shelfTopics = tally('topics').map((x) => x[0]);
-  $('books').innerHTML = list.map((l) => {
-    const k = shelfTopics.indexOf(l.topics?.[0]), len = parts(l).study.length, h = [...l.title].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 997, 7);
-    return `<a class="book" tabindex="-1" href="#l-${esc(l.id)}" title="${esc(l.title)}" style="--c:${CLOTH[(k + CLOTH.length) % CLOTH.length]};--w:${Math.min(62, 40 + Math.round(len / 500))}px;--h:${178 + (h % 6) * 7}px"><span>${esc(l.title.replace(/\s*\(.*\)$/, ''))}</span></a>`;
-  }).join('');
   $('list').innerHTML = list.map((l) => {
     const n = notesOf(l.id).length;
-    return `<a class="card" href="#l-${esc(l.id)}">${tags(l)}<h3>${esc(l.title)}</h3>${l.summary ? `<p>${esc(l.summary)}</p>` : ''}<p class="meta">근거성구 ${refsOf(l).length}개${n ? `, 팁과 예시 ${n}개` : ''}</p></a>`;
+    return `<a class="card" href="#l-${esc(l.id)}"><h3><span>${esc(l.title)}</span></h3><p class="meta">근거성구 ${refsOf(l).length}개${n ? `, 팁과 예시 ${n}개` : ''}</p>${l.summary ? `<p>${esc(l.summary)}</p>` : ''}${tags(l)}</a>`;
   }).join('') || (!ready ? '' : lessons.length
     ? '<div class="empty"><h3>맞는 교안이 아직 없어요</h3><p>다른 낱말로 찾아보거나 고른 주제와 상황을 풀어 보세요.</p><button type="button" class="btn ghost" id="clear">전체 보기</button></div>'
     : '<div class="empty"><h3>교안을 붙여넣으면 여기에 모여요</h3><p>글 속에 적힌 성구 주소는 저절로 찾아서 눌러 볼 수 있게 바꿔 드려요. 주제와 상황을 함께 적으면 그 이름으로 골라 볼 수 있어요.</p><div class="row"><a class="btn" href="#new">첫 교안 넣기</a></div></div>');
@@ -255,12 +248,20 @@ function drawLesson() {
   $('notesec').hidden = !l;
   if (!l) { $('lesson').innerHTML = ready ? '<h1>교안을 찾지 못했어요</h1><p>지워졌거나 주소가 바뀐 교안이에요.</p><a class="btn" href="#home">교안 목록 보기</a>' : '<p>교안을 불러오고 있어요.</p>'; return; }
   const rs = refsOf(l), { study, origin } = parts(l), open = $('lesson').querySelector('.origin')?.open;
-  $('lesson').innerHTML = `${tags(l)}<h1>${esc(l.title)}</h1>${l.summary ? `<p class="sum">${esc(l.summary)}</p>` : ''}
+  const line = (k, v) => (v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '');
+  $('lesson').innerHTML = `<h1>${esc(l.title)}</h1>
+    <dl class="form">${line('핵심', esc(l.summary))}${line('주제', esc((l.topics || []).join(', ')))}${line('상황', esc((l.situations || []).join(', ')))}</dl>
     <div class="row"><a class="btn ghost small" href="#edit-${esc(l.id)}">고치기</a><button type="button" class="btn ghost small danger" id="del">지우기</button></div>
     <div class="text">${rich(study)}</div>
     ${rs.length ? `<details class="refs"><summary>근거성구 ${rs.length}개 모아 보기</summary><div>${rs.map((r) => refBtn({ ...r, text: r.label })).join('')}</div></details>` : ''}
     ${origin ? `<details class="origin"${open ? ' open' : ''}><summary>원문 보기</summary><div class="text">${rich(origin)}</div></details>` : ''}`;
-  const hs = [...$('lesson').querySelectorAll('.text h2')].filter((h) => !h.closest('.origin'));
+  const text = $('lesson').querySelector('.text'), hs = [...text.querySelectorAll('h2')];
+  // 강의 노트처럼 왼쪽 칸에 단원 제목, 오른쪽 칸에 내용을 둔다 (좁은 화면에서는 위아래로)
+  for (const h of hs) {
+    const sec = document.createElement('section'), side = document.createElement('div');
+    h.before(sec); while (sec.nextSibling && sec.nextSibling.nodeName !== 'H2' || sec.nextSibling === h) side.append(sec.nextSibling);
+    sec.append(h, side);
+  }
   if (origin && hs.length > 3) {
     const nav = document.createElement('details');
     nav.className = 'toc'; nav.innerHTML = `<summary>차례</summary><ol>${hs.map((h, i) => `<li><button type="button" class="link" data-to="${i}">${esc(h.firstChild.textContent)}</button></li>`).join('')}</ol>`;
