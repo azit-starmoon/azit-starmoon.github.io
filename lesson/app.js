@@ -165,7 +165,7 @@ function drawHome() {
 }
 async function drawQuick() {
   const q = $('q').value.trim(), r = q && Refs.exact(q), box = $('qverse');
-  if (!r) { box.innerHTML = ''; return; }
+  if (!r) { box.innerHTML = q ? `<a href="#s-${encodeURIComponent(q)}">성경에서 '${esc(q)}' 찾기</a>` : ''; return; }
   if (r.bad) { box.textContent = `${BOOKS[r.b][0]}에 없는 장이나 절이에요.`; return; }
   let html;
   try {
@@ -310,10 +310,93 @@ $('form').onsubmit = async (e) => {
   b.disabled = false;
 };
 
+/* ── 성경 읽기와 찾기 ── */
+// 주소: #bible 읽던 곳, #b-책-장[-절[-절]] 읽기(책은 1부터), #s-찾을말 찾기
+const OLD = 39, PAGE = 100;   // 구약 권수, 한 번에 보여 줄 결과 수
+const chapUnit = (b) => (b === 18 ? '편' : '장');
+let lastRead = [0, 1];
+try {
+  const x = JSON.parse(localStorage.getItem('azit:lesson:bible'));
+  if (Refs.last(x[0], x[1])) lastRead = x;
+} catch { /* 처음 읽거나 이 기기에 못 남긴다 */ }
+const opts = (from, to) => BOOKS.slice(from, to).map((x, i) => `<option value="${from + i}">${x[0]}</option>`).join('');
+$('b-book').innerHTML = `<optgroup label="구약">${opts(0, OLD)}</optgroup><optgroup label="신약">${opts(OLD, 66)}</optgroup>`;
+const toChapter = (b, c) => { location.hash = `b-${b + 1}-${c}`; };
+$('b-book').onchange = () => toChapter(+$('b-book').value, 1);
+$('b-chap').onchange = () => toChapter(+$('b-book').value, +$('b-chap').value);
+$('bform').onsubmit = (e) => {
+  e.preventDefault();
+  const q = $('bq').value.trim(), r = q && Refs.exact(q);
+  if (!q) { $('bq').focus(); return; }
+  if (!r) { location.hash = `s-${encodeURIComponent(q)}`; $('bq').blur(); return; }
+  if (r.bad) { toast(`${BOOKS[r.b][0]}에 없는 장이나 절이에요.`); return; }
+  const [c, v, c2, v2] = r.segs[0], end = c2 > c ? Refs.last(r.b, c) : v2, all = v === 1 && end === Refs.last(r.b, c);
+  location.hash = `b-${r.b + 1}-${c}${all ? '' : `-${v}-${end}`}`; $('bq').blur();
+};
+async function drawChapter(at) {
+  let [, b, c, v, v2] = /^b-(\d+)-(\d+)(?:-(\d+)(?:-(\d+))?)?$/.exec(at)?.map(Number) || [0, lastRead[0] + 1, lastRead[1]];
+  b -= 1;
+  if (!BOOKS[b] || !Refs.last(b, c)) [b, c, v] = [...lastRead, 0];
+  const name = BOOKS[b][0], n = BOOKS[b][3].length, u = chapUnit(b);
+  lastRead = [b, c];
+  try { localStorage.setItem('azit:lesson:bible', JSON.stringify(lastRead)); } catch { /* 이 기기에 못 남긴다 */ }
+  $('b-chapter').hidden = false; $('b-search').hidden = true;
+  $('b-book').value = b;
+  $('b-chap').innerHTML = Array.from({ length: n }, (_, i) => `<option value="${i + 1}">${i + 1}${u}</option>`).join('');
+  $('b-chap').value = c;
+  $('b-title').textContent = `${name} ${c}${u}`;
+  const link = (el, x, y) => { el.hidden = !BOOKS[x]; if (BOOKS[x]) { el.href = `#b-${x + 1}-${y}`; el.textContent = `${x === b ? '' : `${BOOKS[x][0]} `}${y}${chapUnit(x)}`; } };
+  if (c > 1) link($('b-prev'), b, c - 1); else link($('b-prev'), b - 1, BOOKS[b - 1]?.[3].length);
+  if (c < n) link($('b-next'), b, c + 1); else link($('b-next'), b + 1, 1);
+  $('b-text').innerHTML = '<p>본문을 불러오고 있어요.</p>';
+  let rows;
+  try { rows = await book(b); } catch { if (route === at) $('b-text').innerHTML = '<p>성경 본문을 불러오지 못했어요. 인터넷 연결을 확인하고 페이지를 새로 열어 주세요.</p>'; return; }
+  if (route !== at) return;
+  $('b-text').innerHTML = rows.filter((x) => x[0] === c).map((x) => (x[1]
+    ? `<p${v && x[1] >= v && x[1] <= (v2 || v) ? ' class="hit"' : ''}>${refBtn({ label: `${name} ${c}:${x[1]}`, text: x[1] })} ${esc(x[2])}</p>` : `<em>${esc(x[2])}</em>`)).join('');
+  $('b-text').querySelector('.hit')?.scrollIntoView({ block: 'center' });
+}
+
+let hitSet = { q: '', hits: [] }, showing = PAGE;
+const searchTop = {};         // 구절을 읽고 돌아왔을 때 보던 자리
+async function drawSearch(at) {
+  let q = at.slice(2);
+  try { q = decodeURIComponent(q); } catch { /* 주소가 깨졌으면 적힌 그대로 찾는다 */ }
+  $('b-chapter').hidden = true; $('b-search').hidden = false; $('bq').value = q;
+  if (hitSet.q !== q) {
+    $('b-count').textContent = '성경에서 찾고 있어요'; $('b-hits').innerHTML = ''; $('b-more').hidden = true; $('b-where').hidden = true;
+    let all;
+    try { all = await Promise.all(BOOKS.map((_, i) => book(i))); } catch { if (route === at) $('b-count').textContent = '성경 본문을 다 불러오지 못했어요. 인터넷 연결을 확인하고 다시 찾아 주세요.'; return; }
+    if (route !== at) return;
+    const words = q.split(/\s+/).filter(Boolean);
+    hitSet = { q, words, hits: words.length ? all.flatMap((rows, b) => rows.filter((x) => x[1] && words.every((w) => x[2].includes(w))).map((x) => [b, ...x])) : [] };
+    showing = PAGE;
+    const by = new Map(); hitSet.hits.forEach(([b]) => by.set(b, (by.get(b) || 0) + 1));
+    const sum = (f) => hitSet.hits.filter(([b]) => f(b)).length;
+    $('b-where').innerHTML = `<option value="all">성경 전체 (${hitSet.hits.length})</option><option value="old">구약 (${sum((b) => b < OLD)})</option><option value="new">신약 (${sum((b) => b >= OLD)})</option>${[...by].map(([b, k]) => `<option value="${b}">${BOOKS[b][0]} (${k})</option>`).join('')}`;
+  }
+  drawHits();
+  scrollTo(0, searchTop[at] || 0);
+}
+function drawHits() {
+  const { q, words, hits } = hitSet, w = $('b-where').value;
+  const list = hits.filter(([b]) => (w === 'all' ? true : w === 'old' ? b < OLD : w === 'new' ? b >= OLD : b === +w));
+  const re = words.length && new RegExp([...words].sort((a, b) => b.length - a.length).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
+  const mark = (s) => { let out = '', i = 0; for (const m of s.matchAll(re)) { out += `${esc(s.slice(i, m.index))}<mark>${esc(m[0])}</mark>`; i = m.index + m[0].length; } return out + esc(s.slice(i)); };
+  $('b-where').hidden = !hits.length;
+  $('b-count').textContent = hits.length ? `'${q}' 구절 ${list.length.toLocaleString('ko-KR')}개` : `'${q}' 구절을 찾지 못했어요`;
+  $('b-hits').innerHTML = list.slice(0, showing).map(([b, c, v, t]) => `<li><a href="#b-${b + 1}-${c}-${v}"><b>${BOOKS[b][0]} ${c}:${v}</b>${mark(t)}</a></li>`).join('')
+    || '<li class="none">개역한글 본문에 적힌 말로 찾아요. 낱말을 줄이거나 옛 말투로 바꿔 보세요. 예: 하셨느니라, 가라사대</li>';
+  $('b-more').hidden = list.length <= showing;
+}
+$('b-where').onchange = () => { showing = PAGE; drawHits(); };
+$('b-more').onclick = () => { const n = showing; showing += PAGE; drawHits(); $('b-hits').children[n]?.querySelector('a').focus(); };
+$('b-hits').onclick = (e) => { if (e.target.closest('a')) searchTop[route] = scrollY; };
+
 /* ── 화면 바꾸기 ── */
 function draw() {
-  const view = /^l-/.test(route) ? 'read' : route === 'new' || /^edit-/.test(route) ? 'edit' : 'home';
-  for (const v of ['home', 'read', 'edit']) $(`v-${v}`).hidden = v !== view;
+  const view = /^(bible$|b-|s-)/.test(route) ? 'bible' : /^l-/.test(route) ? 'read' : route === 'new' || /^edit-/.test(route) ? 'edit' : 'home';
+  for (const v of ['home', 'read', 'edit', 'bible']) $(`v-${v}`).hidden = v !== view;
   if (view === 'home') drawHome();
   if (view === 'read') { drawLesson(); drawNotes(); }
   if (view === 'edit' && editing !== route) openForm();
@@ -325,6 +408,7 @@ function go() {
   route = r; draw();
   if (/^l-/.test(r)) $('notetext').value = drafts[`note-${r.slice(2)}`] || '';
   scrollTo(0, 0);
+  if (/^s-/.test(r)) drawSearch(r); else if (/^b(ible$|-)/.test(r)) drawChapter(r);
 }
 addEventListener('hashchange', go);
 
