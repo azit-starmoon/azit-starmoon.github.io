@@ -26,27 +26,56 @@ function inline(s, ctx) {
   }
   return out + esc(s.slice(i));
 }
-// 빈 줄로 문단을 나누고, # 은 소제목, - 는 목록
+const rich1 = (s, ctx) => inline(s, ctx)
+  .replace(/\((<button[^>]*>[^<]*<\/button>)\)/g, '<span class="nw">($1)</span>') // 여는 괄호만 줄 끝에 남지 않게
+  .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+const row = (l) => l.trim().replace(/^\||\|$/g, '').split('|').map((x) => x.trim());
+// 글 모양. 줄 맨 앞의 표시로 정한다. 빈 줄은 문단 나눔
+//   # 제목   ## 작은 제목   - 목록   > 요 3:16 성구 본문   -> 이름: 설명 순서 그림   | 가 | 나 | 표   ? 질문  = 답
+// 제목 끝의 (새로 씀)은 정리하며 새로 쓴 부분이라는 표시가 된다.
 function rich(s) {
-  let out = '', para = [], items = [];
-  const ctx = {};
-  const flush = () => {
-    if (para.length) out += `<p>${inline(para.join('\n'), ctx)}</p>`;
-    if (items.length) out += `<ul>${items.map((x) => `<li>${inline(x, ctx)}</li>`).join('')}</ul>`;
-    para = []; items = [];
-  };
-  for (const l of String(s ?? '').replace(/\r/g, '').split('\n')) {
-    let m;
+  const lines = String(s ?? '').replace(/\r/g, '').split('\n'), ctx = {};
+  let out = '', para = [], m;
+  const flush = () => { if (para.length) out += `<p>${rich1(para.join('\n'), ctx)}</p>`; para = []; };
+  // i 줄부터 같은 모양이 이어지는 줄을 모은다
+  const run = (i, re) => { const r = []; for (let x; i < lines.length && (x = re.exec(lines[i])); i++) r.push(x); return r; };
+  for (let i = 0; i < lines.length; i++) {
+    const l = lines[i];
+    let r;
     if (!l.trim()) flush();
-    else if ((m = /^\s*(#{1,3})\s*(.+)/.exec(l))) { flush(); const h = m[1].length === 1 ? 'h2' : 'h3'; out += `<${h}>${inline(m[2], ctx)}</${h}>`; }
-    else if ((m = /^\s*[-•]\s+(.+)/.exec(l))) { if (para.length) flush(); items.push(m[1]); }
-    else { if (items.length) flush(); para.push(l); }
+    else if ((m = /^\s*(#{1,3})\s*(.+)/.exec(l))) {
+      flush();
+      const h = m[1].length === 1 ? 'h2' : 'h3', added = /\s*\(새로 씀\)\s*$/;
+      out += `<${h}>${rich1(m[2].replace(added, ''), ctx)}${added.test(m[2]) ? ' <small class="added">새로 쓴 부분</small>' : ''}</${h}>`;
+    } else if ((r = run(i, /^\s*[-•]\s+(.+)/)).length) { flush(); out += `<ul>${r.map((x) => `<li>${rich1(x[1], ctx)}</li>`).join('')}</ul>`; i += r.length - 1; }
+    else if ((r = run(i, /^->\s*([^:]+):\s*(.+)/)).length) { flush(); out += `<ol class="steps">${r.map((x) => `<li><b>${rich1(x[1], ctx)}</b><span>${rich1(x[2], ctx)}</span></li>`).join('')}</ol>`; i += r.length - 1; }
+    else if ((r = run(i, /^\|.+\|\s*$/)).length > 1) {
+      flush();
+      const [head, ...body] = r.map((x) => row(x[0]));
+      out += `<table><thead><tr>${head.map((c) => `<th scope="col">${rich1(c, ctx)}</th>`).join('')}</tr></thead><tbody>${body.map((cs) => `<tr>${cs.map((c, k) => (k ? `<td data-h="${esc(head[k])}">${rich1(c, ctx)}</td>` : `<th scope="row">${rich1(c, ctx)}</th>`)).join('')}</tr>`).join('')}</tbody></table>`;
+      i += r.length - 1;
+    } else if ((m = /^\?\s+(.+)/.exec(l))) {
+      flush();
+      const a = run(i + 1, /^=\s+(.+)/); i += a.length;
+      out += a.length ? `<details class="qa"><summary>${rich1(m[1], ctx)}</summary><p>${a.map((x) => rich1(x[1], ctx)).join('<br>')}</p></details>` : `<p>${rich1(m[1], ctx)}</p>`;
+    } else if ((m = /^>\s*(.+)/.exec(l)) && (r = Refs.exact(m[1])) && !r.bad) { flush(); out += `<blockquote data-v="${esc(r.label)}">${refBtn({ ...r, text: r.label })}<p></p></blockquote>`; }
+    else para.push(l);
   }
   flush();
   return out;
 }
+// 성구 본문은 늘 본문 파일에서 가져와 채운다
+function fillVerses(el) {
+  el.querySelectorAll('[data-v]').forEach(async (q) => {
+    const r = Refs.exact(q.dataset.v), p = q.querySelector('p');
+    try { const vs = versesOf(await book(r.b), r); p.innerHTML = vs.map((x) => `${vs.length > 1 ? `<sup>${x[1]}</sup>` : ''}${esc(x[2])}`).join(' '); } catch { p.textContent = '본문을 불러오지 못했어요. 주소를 눌러 다시 볼 수 있어요.'; }
+  });
+}
+// 공부하기 쉽게 정리한 교안은 아래쪽에 원문을 함께 둔다
+const ORIGIN = /^=== 원문 ===$/m;
+const parts = (l) => { const [study, ...o] = (l.body || '').split(ORIGIN); return { study, origin: o.join('').trim() }; };
 const uniq = (rs) => [...new Map(rs.filter((r) => !r.bad).map((r) => [r.label, r])).values()];
-const refsOf = (l) => uniq([...Refs.find(l.refs || ''), ...Refs.find(l.body || '')]);
+const refsOf = (l, text = parts(l).study) => uniq([...Refs.find(l.refs || ''), ...Refs.find(text)]);
 
 /* ── 성구 창 ── */
 const books = {};
@@ -149,7 +178,7 @@ function drawHome() {
     for (const k in pick) if (pick[k] && !(l[k] || []).includes(pick[k])) return false;
     if (!q) return true;
     const ns = notesOf(l.id);
-    if (ref && !ref.bad) return [...refsOf(l), ...ns.flatMap((n) => Refs.find(n.text).filter((r) => !r.bad))].some((r) => Refs.overlap(r, ref));
+    if (ref && !ref.bad) return [...refsOf(l, l.body || ''), ...ns.flatMap((n) => Refs.find(n.text).filter((r) => !r.bad))].some((r) => Refs.overlap(r, ref));
     const hay = [l.title, l.summary, l.body, l.refs, ...(l.topics || []), ...(l.situations || []), ...ns.map((n) => n.text)].join('\n').toLowerCase();
     return words.every((w) => hay.includes(w));
   });
@@ -184,7 +213,7 @@ $('filters').onclick = (e) => {
 $('list').onclick = (e) => { if (e.target.id === 'clear') { $('q').value = ''; pick.topics = pick.situations = ''; drawQuick(); drawHome(); } };
 
 /* ── 파일에서 가져오기 ── */
-// 파일: { "lessons": [{ id, title, topics, situations, summary, body, refs }] }. 이미 있는 교안은 고친 내용이 지워지지 않게 건너뛴다.
+// 파일: { "lessons": [{ id, title, topics, situations, summary, body, refs }] }. 이미 있는 교안은 방에서 고친 적이 없을 때만(만든 때 = 고친 때) 새 내용으로 바꾸고, 고친 교안은 그대로 둔다.
 $('pickfile').onclick = () => $('file').click();
 $('file').onchange = async (e) => {
   const f = e.target.files[0]; e.target.value = '';
@@ -197,10 +226,12 @@ $('file').onchange = async (e) => {
     if (!all.length || all.some((l) => !/^[\w-]{1,40}$/.test(l.id) || !l.title || Object.values(l).includes(null))) throw new Error('shape');
   } catch (x) { console.error(x); toast('교안 모음 파일이 아니거나 내용이 맞지 않아요. 가져온 교안은 없어요.'); return; }
   if (!ready) { await save({}); return; } // 목록을 받기 전에는 겹치는 교안을 가릴 수 없다
-  const fresh = all.filter((l) => !lessons.some((x) => x.id === l.id)), skip = all.length - fresh.length, now = Date.now();
-  if (!fresh.length) { toast('파일 속 교안이 모두 이미 있어요. 바꾼 것은 없어요.'); return; }
+  const had = (l) => lessons.find((x) => x.id === l.id), same = (l, x) => ['title', 'summary', 'body', 'refs'].every((k) => (x[k] || '') === l[k]) && ['topics', 'situations'].every((k) => (x[k] || []).join() === l[k].join());
+  const now = Date.now(), old = all.map(had), edited = old.filter((x) => x && x.createdAt !== x.updatedAt).length;
+  const fresh = all.filter((l, i) => !old[i] || (old[i].createdAt === old[i].updatedAt && !same(l, old[i])));
+  if (!fresh.length) { toast(edited ? `새로 넣을 교안이 없어요. 직접 고치신 ${edited}개는 그대로 두었어요.` : '파일 속 교안이 모두 이미 있어요. 바꾼 것은 없어요.'); return; }
   if (await save(Object.assign({}, ...fresh.map((l, i) => put('items', { ...l, createdAt: now - i, updatedAt: now - i }))))) {
-    toast(`교안 ${fresh.length}개를 가져왔어요.${skip ? ` 이미 있던 ${skip}개는 그대로 두었어요.` : ''}`, () => save(Object.fromEntries(fresh.map((l) => [`items/${l.id}`, null]))));
+    toast(`교안 ${fresh.length}개를 가져왔어요.${edited ? ` 직접 고치신 ${edited}개는 그대로 두었어요.` : ''}`, () => save(Object.assign({}, ...fresh.map((l) => { const x = old.find((o) => o?.id === l.id); return x ? put('items', x) : { [`items/${l.id}`]: null }; }))));
   }
 };
 
@@ -210,11 +241,20 @@ function drawLesson() {
   const l = current();
   $('notesec').hidden = !l;
   if (!l) { $('lesson').innerHTML = ready ? '<h1>교안을 찾지 못했어요</h1><p>지워졌거나 주소가 바뀐 교안이에요.</p><a class="btn" href="#home">교안 목록 보기</a>' : '<p>교안을 불러오고 있어요.</p>'; return; }
-  const rs = refsOf(l);
+  const rs = refsOf(l), { study, origin } = parts(l), open = $('lesson').querySelector('.origin')?.open;
   $('lesson').innerHTML = `${tags(l)}<h1>${esc(l.title)}</h1>${l.summary ? `<p class="sum">${esc(l.summary)}</p>` : ''}
     <div class="row"><a class="btn ghost small" href="#edit-${esc(l.id)}">고치기</a><button type="button" class="btn ghost small danger" id="del">지우기</button></div>
-    ${rs.length ? `<section class="refs"><h2>근거성구</h2><div>${rs.map((r) => refBtn({ ...r, text: r.label })).join('')}</div></section>` : ''}
-    <div class="text">${rich(l.body)}</div>`;
+    <div class="text">${rich(study)}</div>
+    ${rs.length ? `<section class="refs"><h2>근거성구 모아 보기</h2><div>${rs.map((r) => refBtn({ ...r, text: r.label })).join('')}</div></section>` : ''}
+    ${origin ? `<details class="origin"${open ? ' open' : ''}><summary>원문 보기</summary><div class="text">${rich(origin)}</div></details>` : ''}`;
+  const hs = [...$('lesson').querySelectorAll('.text h2')].filter((h) => !h.closest('.origin'));
+  if (origin && hs.length > 3) {
+    const nav = document.createElement('details');
+    nav.className = 'toc'; nav.innerHTML = `<summary>차례</summary><ol>${hs.map((h, i) => `<li><button type="button" class="link" data-to="${i}">${esc(h.firstChild.textContent)}</button></li>`).join('')}</ol>`;
+    nav.onclick = (e) => { const h = hs[e.target.dataset.to]; if (h) { nav.open = false; h.tabIndex = -1; h.focus({ preventScroll: true }); h.scrollIntoView(); } };
+    $('lesson').querySelector('.text').before(nav);
+  }
+  fillVerses($('lesson'));
 }
 function drawNotes() {
   const l = current(); if (!l || noteEdit) return; // 고치는 중인 글은 다시 그리지 않는다
